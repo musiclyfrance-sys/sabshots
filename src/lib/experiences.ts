@@ -240,11 +240,11 @@ export const EXPERIENCES: Experience[] = [
     "galleryAlbumSlug": "arc-de-triomphe",
     "galleryPhotos": [
       {
-        "src": "https://kzoyeuyblxeailoypohf.supabase.co/storage/v1/object/public/sabshots/street-photography/1781185465968-x1q8cp.jpg",
+        "src": "https://media.sabshots.com/street-photography/1781185465968-x1q8cp.jpg",
         "alt": "Man in a brown leather jacket posing at the Arc de Triomphe, Paris street style photography by SabShots"
       },
       {
-        "src": "https://kzoyeuyblxeailoypohf.supabase.co/storage/v1/object/public/sabshots/instagrammable-paris/1781186919749-vvufel.jpg",
+        "src": "https://media.sabshots.com/instagrammable-paris/1781186919749-vvufel.jpg",
         "alt": "Woman in black leaning on a lamppost at the Arc de Triomphe, an instagrammable Paris moment by SabShots"
       },
       {
@@ -262,7 +262,7 @@ export const EXPERIENCES: Experience[] = [
         "label": "Arc photo spots guide"
       }
     ],
-    "ogImage": "https://kzoyeuyblxeailoypohf.supabase.co/storage/v1/object/public/sabshots/street-photography/1781185465968-x1q8cp.jpg",
+    "ogImage": "https://media.sabshots.com/street-photography/1781185465968-x1q8cp.jpg",
     "metaDescription": "Book an Arc de Triomphe photoshoot with a private Paris photographer, from the top of the Champs-Elysees to the grand avenues of the Place de l'Etoile.",
     "heroSubtitle": "The most monumental backdrop in Paris, the Champs-Elysees at your feet, and a photographer who knows every clean angle of the Etoile.",
     "introH2": "An Arc de Triomphe Photoshoot Above the Champs-Elysees",
@@ -857,7 +857,7 @@ export const EXPERIENCES: Experience[] = [
         "label": "Event photo tips guide"
       }
     ],
-    "ogImage": "https://kzoyeuyblxeailoypohf.supabase.co/storage/v1/object/public/sabshots/crops/1781191892072-78t05j.jpg",
+    "ogImage": "https://media.sabshots.com/crops/1781191892072-78t05j.jpg",
     "metaDescription": "Book an event photographer in Paris for club nights, DJ sets, birthdays, and brand events. Discreet coverage, real-light images, delivered in 24 to 72 hours.",
     "heroSubtitle": "Discreet Paris photography for club nights, DJ sets, birthdays, and brand events, shot in the real light of the room and delivered fast.",
     "introH2": "An Event Photographer in Paris Who Works With Real Light",

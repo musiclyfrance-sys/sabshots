@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
 
+// Admin pages are never cached: the auth check in proxy.ts must run on every request.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'SabShots Admin',
   robots: { index: false, follow: false },

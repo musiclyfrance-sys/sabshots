@@ -48,3 +48,8 @@ next-env.d.ts
 # Local temp files
 temp/
 .env*.local
+
+# Cloudflare
+.open-next/
+.wrangler/
+.dev.vars*

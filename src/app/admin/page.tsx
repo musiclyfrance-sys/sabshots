@@ -2,7 +2,7 @@ import Link from 'next/link'
 import AdminHeader from '@/components/admin/AdminHeader'
 import ChangePasswordCard from '@/components/admin/ChangePasswordCard'
 import { getContent } from '@/lib/cms/store'
-import { isSupabaseConfigured } from '@/lib/cms/supabase'
+import { isStorageConfigured } from '@/lib/cms/storage'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,7 +11,7 @@ export default async function AdminDashboard() {
   const albumCount = content.albums.length
   const photoCount = content.albums.reduce((n, a) => n + a.photos.length, 0)
   const postCount = content.posts.length
-  const configured = isSupabaseConfigured()
+  const configured = await isStorageConfigured()
 
   const cardStyle: React.CSSProperties = {
     display: 'block',

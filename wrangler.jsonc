@@ -1,0 +1,37 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "sabshots-site",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		// Self-reference required by OpenNext for ISR revalidation (name must match the worker name)
+		{ "binding": "WORKER_SELF_REFERENCE", "service": "sabshots-site" }
+	],
+	"r2_buckets": [
+		// Next.js ISR page cache
+		{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "sabshots-next-cache" },
+		// Public photos, served at https://media.sabshots.com
+		{ "binding": "MEDIA", "bucket_name": "sabshots-media" },
+		// Private data: content.json (CMS) and auth.json (admin password hash)
+		{ "binding": "DATA", "bucket_name": "sabshots-data" }
+	],
+	"d1_databases": [
+		// On-demand revalidation (revalidatePath) tag cache
+		{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "sabshots-next-tag-cache", "database_id": "a81487e7-0901-4d18-a7a4-4ce929e7e10f" }
+	],
+	"images": {
+		// next/image optimization through Cloudflare Images
+		"binding": "IMAGES"
+	},
+	// Edge cache in front of the Worker: cached pages are served without running
+	// (or billing CPU for) the Worker. Each new deployment starts with an empty cache.
+	"cache": { "enabled": true },
+	"observability": { "enabled": true },
+	"workers_dev": true,
+	"preview_urls": false
+}

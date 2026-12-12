@@ -1,4 +1,5 @@
 import { revalidatePath } from 'next/cache'
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { getContent, saveContent } from '@/lib/cms/store'
 import { isAdmin } from '@/lib/cms/require-admin'
 import type { CmsContent } from '@/lib/cms/types'
@@ -33,6 +34,19 @@ export async function PUT(request: Request) {
   for (const path of ['/', '/portfolio', '/blog', '/sitemap.xml']) revalidatePath(path)
   revalidatePath('/portfolio/[slug]', 'page')
   revalidatePath('/blog/[slug]', 'page')
+  await purgeEdgeCache()
 
   return Response.json({ ok: true })
+}
+
+// Workers Cache keeps public pages at the edge for up to 5 minutes. Purge it so
+// a change saved in the admin is visible right away.
+async function purgeEdgeCache(): Promise<void> {
+  try {
+    const { ctx } = await getCloudflareContext({ async: true })
+    const cache = (ctx as unknown as { cache?: { purge(o: { purgeEverything: boolean }): Promise<unknown> } }).cache
+    await cache?.purge({ purgeEverything: true })
+  } catch {
+    // Pages still refresh on their own within 5 minutes.
+  }
 }
