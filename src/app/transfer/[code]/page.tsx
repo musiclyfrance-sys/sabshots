@@ -2,6 +2,7 @@
 // The secret code is the only key, so the page is never indexed, never
 // cached and never sends a referrer. Photos are served by the Worker API.
 import type { Metadata } from 'next'
+import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { cookies, headers } from 'next/headers'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
@@ -29,15 +30,40 @@ function chooseLang(acceptLanguage: string | null, fallback: Lang | null): Lang 
   return fallback ?? 'en'
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const lang = chooseLang((await headers()).get('accept-language'), null)
-  const dict = DICTS[lang]
+// One database read per request, shared by the metadata and the page.
+const loadSession = cache(async (code: string) => {
+  if (!isValidCode(code)) return null
+  const { env } = await getCloudflareContext({ async: true })
+  const db = (env as unknown as Bindings).TDB
+  return db ? getSession(db, code) : null
+})
+
+const loadPhotos = cache(async (code: string) => {
+  const { env } = await getCloudflareContext({ async: true })
+  const db = (env as unknown as Bindings).TDB
+  return db ? listPhotos(db, code) : []
+})
+
+export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
+  const { code } = await params
+  const dict = DICTS[chooseLang((await headers()).get('accept-language'), null)]
+  // The link preview (WhatsApp, iMessage) is read by the client: it uses the
+  // language of the delivery, like the WhatsApp message, and shows the starred
+  // photo, or the first one. Anyone holding the link can see the photos anyway.
+  const session = await loadSession(code)
+  const share = DICTS[session?.lang ?? 'en']
+  let cover: number | null = null
+  if (session && effectiveStatus(session) === 'active') {
+    const photos = await loadPhotos(code)
+    cover = photos.some((p) => p.idx === session.cover_idx) ? session.cover_idx : (photos[0]?.idx ?? null)
+  }
+  const images = cover ? [{ url: `/api/t/${code}/p/${cover}/thumb`, alt: share.pageTitle }] : undefined
   return {
     title: dict.pageTitle,
     robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
     referrer: 'no-referrer',
-    openGraph: { title: dict.pageTitle, description: dict.metaDescription },
-    twitter: { title: dict.pageTitle, description: dict.metaDescription },
+    openGraph: { type: 'website', siteName: 'SabShots', title: share.pageTitle, description: share.metaDescription, images },
+    twitter: { card: images ? 'summary_large_image' : 'summary', title: share.pageTitle, description: share.metaDescription, images },
   }
 }
 
@@ -49,7 +75,7 @@ export default async function TransferPage({ params }: { params: Promise<{ code:
   const bindings = env as unknown as Bindings
   if (!bindings.TDB) notFound()
 
-  const session = await getSession(bindings.TDB, code)
+  const session = await loadSession(code)
   if (!session) notFound()
 
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()])
@@ -58,7 +84,7 @@ export default async function TransferPage({ params }: { params: Promise<{ code:
   const canView = status === 'active' || (isAdmin && status !== 'deleted')
 
   const [photos, rawSettings] = await Promise.all([
-    canView ? listPhotos(bindings.TDB, code) : Promise.resolve([]),
+    canView ? loadPhotos(code) : Promise.resolve([]),
     bindings.DATA ? bindings.DATA.get(SETTINGS_KEY).then((o) => (o ? o.json() : null)) : Promise.resolve(null),
   ])
   const settings = normalizeSettings(rawSettings)
