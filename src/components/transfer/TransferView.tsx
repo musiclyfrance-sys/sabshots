@@ -85,8 +85,9 @@ export default function TransferView(props: TransferViewProps) {
   const dict = DICTS[lang]
 
   const detectedMode = useSyncExternalStore<DeviceMode>(noop, detectMode, () => 'zip')
-  const [modeOverride, setModeOverride] = useState<DeviceMode | null>(null)
-  const mode = modeOverride ?? detectedMode
+  // Used by the gallery and the photo viewer: on phones, single photos go
+  // straight to the photo library. "Download all" is always one ZIP.
+  const mode = detectedMode
 
   const [gallery, setGallery] = useState<GalleryState>('closed')
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
@@ -297,13 +298,9 @@ export default function TransferView(props: TransferViewProps) {
         <div className={`${primaryCard} px-4 sm:px-8`}>
           <DownloadPanel
             code={code}
-            photos={photos}
             zip={props.zip}
             dict={dict}
             lang={lang}
-            mode={mode}
-            defaultMode={detectedMode}
-            onMode={setModeOverride}
             whatsapp={props.whatsapp}
             availableUntil={props.expiresAt ? dict.availableUntil(formatDate(lang, props.expiresAt)) : undefined}
             onAllDone={askReview}

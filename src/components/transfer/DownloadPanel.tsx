@@ -1,227 +1,92 @@
 'use client'
 
-// "Download all photos" block, the main action of the client page.
-// iPhone: groups of 10 photos sent to the share sheet ("Save Images").
-// Android: groups of 10 photos downloaded one by one into the gallery.
-// Computer: ZIP files of up to 100 photos.
-// Each button turns green with a small pop when it is done, stays green for
-// a few seconds, then goes back to "Download"; the row keeps a check.
+// "Download all photos" block, the main action of the client page. Like
+// WeTransfer or Smash: one button, one ZIP with every photo, on every device.
+// A second ZIP only appears past 3.5 GB, the limit of the classic ZIP format.
+// The button turns green with a small pop when the download starts, stays
+// green for a few seconds, then goes back to "Download"; the row keeps a check.
 import { useEffect, useRef, useState } from 'react'
 import { WhatsAppGlyph } from '@/components/icons'
 import type { Dict } from '@/lib/transfer/i18n'
-import ActionButton, { type ActionState } from './ActionButton'
-import {
-  fetchPhotoFile,
-  haptic,
-  mapLimit,
-  photoUrl,
-  sizeLabel,
-  track,
-  triggerDownload,
-  wait,
-  zipUrl,
-  type DeviceMode,
-} from './client'
+import ActionButton from './ActionButton'
+import { haptic, sizeLabel, zipUrl } from './client'
 import { CheckIcon, ClockIcon } from './icons'
-import type { ViewPhoto } from './TransferView'
 
-export const BATCH_SIZE = 10
 const DONE_MS = 3000
 
 interface Props {
   code: string
-  photos: ViewPhoto[]
   zip: { count: number; bytes: number }[]
   dict: Dict
   lang: string
-  mode: DeviceMode
-  defaultMode: DeviceMode
-  onMode: (mode: DeviceMode) => void
   whatsapp: string
   availableUntil?: string
   onAllDone: () => void
 }
 
-type Row = { status: 'idle' | 'loading' | 'ready' | 'done' | 'error'; done: number }
-
 const rowClass =
   'flex items-center justify-between gap-2 rounded-[18px] bg-[rgb(245,246,249)] py-2.5 pl-3.5 pr-2.5 tabular-nums sm:gap-3 sm:pl-5'
 
-export default function DownloadPanel({ code, photos, zip, dict, lang, mode, defaultMode, onMode, whatsapp, availableUntil, onAllDone }: Props) {
-  // iPhone: groups of 10, because Safari has to hold every photo of a group in
-  // memory before the share sheet opens. Android: one row, the photos simply
-  // download one after the other.
-  const size = mode === 'share' ? BATCH_SIZE : Math.max(1, photos.length)
-  const batches: ViewPhoto[][] = []
-  for (let i = 0; i < photos.length; i += size) batches.push(photos.slice(i, i + size))
-
-  const [rows, setRows] = useState<Record<string, Row>>({})
-  const [saved, setSaved] = useState<Set<string>>(() => new Set())
-  const savedRef = useRef(new Set<string>())
+export default function DownloadPanel({ code, zip, dict, lang, whatsapp, availableUntil, onAllDone }: Props) {
+  const [green, setGreen] = useState<Set<number>>(() => new Set())
+  const [saved, setSaved] = useState<Set<number>>(() => new Set())
+  const savedRef = useRef(new Set<number>())
   const allDoneSent = useRef(false)
-  // Only one group of full-quality files is kept in memory at a time.
-  const ready = useRef<{ key: string; files: File[] } | null>(null)
-  const busy = useRef(false)
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>())
 
   useEffect(() => {
     const list = timers.current
     return () => list.forEach(clearTimeout)
   }, [])
 
-  const setRow = (key: string, row: Row) => setRows((prev) => ({ ...prev, [key]: row }))
-
-  // Green for a few seconds, then back to "Download". Counts toward "all done".
-  const markDone = (key: string, total: number) => {
-    setRow(key, { status: 'done', done: 0 })
+  // Green for a few seconds, then back to "Download". Asks for a review once
+  // every file has been downloaded.
+  const markDone = (i: number) => {
     haptic()
-    savedRef.current.add(key)
+    setGreen((prev) => new Set(prev).add(i))
+    savedRef.current.add(i)
     setSaved(new Set(savedRef.current))
-    const sameKind = [...savedRef.current].filter((k) => k[0] === key[0]).length
-    if (sameKind >= total && !allDoneSent.current) {
+    if (savedRef.current.size >= zip.length && !allDoneSent.current) {
       allDoneSent.current = true
       setTimeout(onAllDone, 1200)
     }
-    const old = timers.current.get(key)
+    const old = timers.current.get(i)
     if (old) clearTimeout(old)
     timers.current.set(
-      key,
-      setTimeout(() => setRows((prev) => (prev[key]?.status === 'done' ? { ...prev, [key]: { status: 'idle', done: 0 } } : prev)), DONE_MS)
+      i,
+      setTimeout(() => {
+        setGreen((prev) => {
+          const next = new Set(prev)
+          next.delete(i)
+          return next
+        })
+      }, DONE_MS)
     )
   }
-
-  const range = (b: number) => ({ from: b * size + 1, to: b * size + batches[b].length })
-
-  // ---------- iPhone ----------
-  const prepare = async (b: number) => {
-    if (busy.current) return
-    busy.current = true
-    const key = `b${b}`
-    if (ready.current && ready.current.key !== key) {
-      setRow(ready.current.key, { status: 'idle', done: 0 })
-      ready.current = null
-    }
-    setRow(key, { status: 'loading', done: 0 })
-    try {
-      let done = 0
-      const files = await mapLimit(batches[b], 3, async (p) => {
-        const file = await fetchPhotoFile(code, p.idx, p.name)
-        done += 1
-        setRow(key, { status: 'loading', done })
-        return file
-      })
-      ready.current = { key, files }
-      setRow(key, { status: 'ready', done: files.length })
-    } catch {
-      setRow(key, { status: 'error', done: 0 })
-    } finally {
-      busy.current = false
-    }
-  }
-
-  const shareBatch = async (b: number) => {
-    const key = `b${b}`
-    const held = ready.current
-    if (!held || held.key !== key) return prepare(b)
-    try {
-      await navigator.share({ files: held.files })
-      ready.current = null
-      const { from, to } = range(b)
-      track(code, 'save', `${from}-${to}`)
-      markDone(key, batches.length)
-      // Gets the next photos ready so the next tap opens the sheet at once.
-      for (let n = b + 1; n < batches.length; n++) {
-        if (!savedRef.current.has(`b${n}`)) {
-          void prepare(n)
-          break
-        }
-      }
-    } catch {
-      // Cancelled or refused: the files stay ready for another tap.
-      setRow(key, { status: 'ready', done: held.files.length })
-    }
-  }
-
-  // ---------- Android ----------
-  const downloadBatch = async (b: number) => {
-    const key = `b${b}`
-    const list = batches[b]
-    setRow(key, { status: 'loading', done: 0 })
-    for (let i = 0; i < list.length; i++) {
-      triggerDownload(photoUrl(code, list[i].idx, 'orig', true))
-      setRow(key, { status: 'loading', done: i + 1 })
-      await wait(450)
-    }
-    const { from, to } = range(b)
-    track(code, 'save', `${from}-${to}`)
-    markDone(key, batches.length)
-  }
-
-  const onRow = (b: number, status: Row['status']) => {
-    if (status === 'loading') return
-    if (mode === 'share') void (status === 'ready' ? shareBatch(b) : prepare(b))
-    else void downloadBatch(b)
-  }
-
-  const batchesSaved = batches.filter((_, b) => saved.has(`b${b}`)).length
-  const progress = batchesSaved / Math.max(1, batches.length)
 
   return (
     <div className="flex flex-col gap-4">
       <h2 className="m-0 text-[24px] font-medium leading-[1.25] text-[rgb(1,1,1)] sm:text-[28px]">{dict.downloadAll}</h2>
 
-      {mode !== 'zip' && batches.length > 1 && (
-        <div
-          className={`h-1.5 w-full overflow-hidden rounded-full bg-[rgb(232,234,240)] transition-opacity duration-300 ${progress > 0 ? 'opacity-100' : 'opacity-0'}`}
-          aria-hidden="true"
-        >
-          <div
-            className="h-full w-full origin-left rounded-full bg-[rgb(37,211,102)] transition-transform duration-500"
-            style={{ transform: `scaleX(${progress})`, transitionTimingFunction: 'var(--tx-ease-out)' }}
-          />
-        </div>
-      )}
-
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
-        {mode === 'zip'
-          ? zip.map((part, i) => {
-              const key = `z${i}`
-              const state: ActionState = rows[key]?.status === 'done' ? 'done' : 'idle'
-              return (
-                <li key={key} className={rowClass}>
-                  <RowLabel done={saved.has(key)} title={dict.zipPart(i + 1, zip.length)} detail={zip.length > 1 ? dict.zipDetail(part.count, sizeLabel(lang, part.bytes)) : undefined} />
-                  <ActionButton
-                    state={state}
-                    label={state === 'done' ? dict.saved : dict.download}
-                    href={zipUrl(code, i + 1)}
-                    onClick={() => markDone(key, zip.length)}
-                  />
-                </li>
-              )
-            })
-          : batches.map((list, b) => {
-              const key = `b${b}`
-              const row = rows[key] ?? { status: 'idle', done: 0 }
-              const { from, to } = range(b)
-              const state: ActionState =
-                row.status === 'loading' ? 'busy' : row.status === 'ready' ? 'ready' : row.status === 'done' ? 'done' : 'idle'
-              const label =
-                row.status === 'loading'
-                  ? `${row.done}/${list.length}`
-                  : row.status === 'ready'
-                    ? dict.saveNow
-                    : row.status === 'done'
-                      ? dict.saved
-                      : row.status === 'error'
-                        ? dict.retry
-                        : dict.download
-              return (
-                <li key={key} className={rowClass}>
-                  <RowLabel done={saved.has(key)} title={batches.length === 1 ? dict.zipPart(1, 1) : dict.saveBatch(from, to)} />
-                  <ActionButton state={state} label={label} onClick={() => onRow(b, row.status)} />
-                </li>
-              )
-            })}
+        {zip.map((part, i) => {
+          const done = green.has(i)
+          return (
+            <li key={i} className={rowClass}>
+              <RowLabel
+                done={saved.has(i)}
+                title={dict.zipPart(i + 1, zip.length)}
+                detail={zip.length > 1 ? dict.zipDetail(part.count, sizeLabel(lang, part.bytes)) : undefined}
+              />
+              <ActionButton
+                state={done ? 'done' : 'idle'}
+                label={done ? dict.saved : dict.download}
+                href={zipUrl(code, i + 1)}
+                onClick={() => markDone(i)}
+              />
+            </li>
+          )
+        })}
       </ul>
 
       <div className="-mb-2 flex flex-wrap items-center justify-between gap-x-4">
@@ -241,15 +106,6 @@ export default function DownloadPanel({ code, photos, zip, dict, lang, mode, def
           {dict.helpLink}
         </a>
       </div>
-      {defaultMode !== 'zip' && (
-        <button
-          type="button"
-          onClick={() => onMode(mode === 'zip' ? defaultMode : 'zip')}
-          className="-mt-4 min-h-[44px] self-start text-[13px] text-[rgb(124,124,124)] underline underline-offset-4 hover:text-[rgb(1,1,1)]"
-        >
-          {mode === 'zip' ? dict.photosInstead : dict.zipInstead}
-        </button>
-      )}
     </div>
   )
 }

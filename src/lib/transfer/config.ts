@@ -15,9 +15,9 @@ export const DAY = 24 * 60 * 60 * 1000
 export const ACCESS_DAYS = 7 // free access after the link is activated
 export const GRACE_DAYS = 7 // photos kept (hidden) before automatic deletion
 
-// Photos per ZIP file. 100 photos of ~18 MB stay under 4 GB (no ZIP64 needed)
-// and keep each download short enough to resume on a phone.
-export const ZIP_PART_SIZE = 100
+// Photos per ZIP file. A whole session fits in one ZIP, like WeTransfer; in
+// practice only MAX_PART_BYTES (3.5 GB, the classic ZIP limit) splits it.
+export const ZIP_PART_SIZE = 2000
 
 // Labels shown in the admin (French).
 export const SESSION_TYPE_LABELS: Record<SessionType, string> = {
