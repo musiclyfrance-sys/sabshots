@@ -18,12 +18,18 @@
 		// Public photos, served at https://media.sabshots.com
 		{ "binding": "MEDIA", "bucket_name": "sabshots-media" },
 		// Private data: content.json (CMS) and auth.json (admin password hash)
-		{ "binding": "DATA", "bucket_name": "sabshots-data" }
+		{ "binding": "DATA", "bucket_name": "sabshots-data" },
+		// Photo delivery tool: private client photos (never public, served by the Worker)
+		{ "binding": "TRANSFERS", "bucket_name": "sabshots-transfers" }
 	],
 	"d1_databases": [
 		// On-demand revalidation (revalidatePath) tag cache
-		{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "sabshots-next-tag-cache", "database_id": "a81487e7-0901-4d18-a7a4-4ce929e7e10f" }
+		{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "sabshots-next-tag-cache", "database_id": "a81487e7-0901-4d18-a7a4-4ce929e7e10f" },
+		// Photo delivery tool: galleries, photos and client activity
+		{ "binding": "TDB", "database_name": "sabshots-transfer", "database_id": "bc4f4ff2-1492-4a19-9c0a-e0868d06b031" }
 	],
+	// Hourly: erases delivery galleries whose grace period is over
+	"triggers": { "crons": ["17 * * * *"] },
 	"images": {
 		// next/image optimization through Cloudflare Images
 		"binding": "IMAGES"

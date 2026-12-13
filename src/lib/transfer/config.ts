@@ -1,0 +1,150 @@
+// Photo delivery tool (/transfer): shared constants and small helpers.
+// Used by the Worker API (cf-worker.mjs), the Next.js pages and the admin.
+
+export const SESSION_TYPES = ['solo', 'couple', 'proposal', 'honeymoon', 'family', 'friends', 'birthday'] as const
+export type SessionType = (typeof SESSION_TYPES)[number]
+
+// Where the client booked. It picks the review button: each source is one of
+// the review links set in /admin/transfer/settings (google, gyg-eiffel...).
+export type Source = string
+
+export const LANGS = ['en', 'fr', 'es', 'it', 'de', 'pt'] as const
+export type Lang = (typeof LANGS)[number]
+
+export const DAY = 24 * 60 * 60 * 1000
+export const ACCESS_DAYS = 7 // free access after the link is activated
+export const GRACE_DAYS = 7 // photos kept (hidden) before automatic deletion
+
+// Photos per ZIP file. 100 photos of ~18 MB stay under 4 GB (no ZIP64 needed)
+// and keep each download short enough to resume on a phone.
+export const ZIP_PART_SIZE = 100
+
+// Labels shown in the admin (French).
+export const SESSION_TYPE_LABELS: Record<SessionType, string> = {
+  solo: 'Solo',
+  couple: 'Couple',
+  proposal: 'Demande en mariage',
+  honeymoon: 'Lune de miel',
+  family: 'Famille',
+  friends: 'Amis',
+  birthday: 'Anniversaire',
+}
+
+export const LANG_LABELS: Record<Lang, string> = {
+  en: 'English',
+  fr: 'Français',
+  es: 'Español',
+  it: 'Italiano',
+  de: 'Deutsch',
+  pt: 'Português',
+}
+
+// R2 keys of the three versions of a photo, in the private TRANSFERS bucket.
+export type PhotoVariant = 'thumb' | 'view' | 'orig'
+export function photoKey(code: string, idx: number, variant: PhotoVariant): string {
+  const folder = variant === 'thumb' ? 't' : variant === 'view' ? 'v' : 'o'
+  return `${code}/${folder}/${idx}.jpg`
+}
+
+// 12 characters from an alphabet without look-alike characters (no 0/o, 1/l/i):
+// 31^12 is about 7.9e17 possibilities, so links cannot be guessed.
+const CODE_ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz'
+export function generateCode(): string {
+  // Rejection sampling keeps every character equally likely.
+  let out = ''
+  while (out.length < 12) {
+    for (const b of crypto.getRandomValues(new Uint8Array(16))) {
+      if (b < 248 && out.length < 12) out += CODE_ALPHABET[b % CODE_ALPHABET.length]
+    }
+  }
+  return out
+}
+export function isValidCode(code: string): boolean {
+  return /^[23456789abcdefghjkmnpqrstuvwxyz]{12}$/.test(code)
+}
+
+export function isSessionType(v: unknown): v is SessionType {
+  return typeof v === 'string' && (SESSION_TYPES as readonly string[]).includes(v)
+}
+export function isSource(v: unknown): v is Source {
+  return typeof v === 'string' && /^[a-z0-9-]{1,32}$/.test(v)
+}
+
+// Original file name of a photo, made safe to show and to download: no folders,
+// no control characters, at most 120 characters. Falls back to a neutral name.
+export function safeFileName(name: string | null | undefined, idx: number): string {
+  const base = String(name ?? '')
+    .split(/[\\/]/)
+    .pop()!
+    .replace(/[\u0000-\u001f\u007f"<>|:*?]/g, '')
+    .trim()
+    .slice(-120)
+  return base && base !== '.' && base !== '..' ? base : `SabShots-Paris-${String(idx).padStart(3, '0')}.jpg`
+}
+export function isLang(v: unknown): v is Lang {
+  return typeof v === 'string' && (LANGS as readonly string[]).includes(v)
+}
+
+// Picks the best supported language from an Accept-Language header or a
+// navigator.languages list. Falls back to English.
+export function pickLang(preferences: string | readonly string[] | null | undefined): Lang {
+  const list: readonly string[] = Array.isArray(preferences)
+    ? preferences
+    : String(preferences ?? '')
+        .split(',')
+        .map((part) => part.split(';')[0].trim())
+  for (const tag of list) {
+    const base = String(tag).toLowerCase().split('-')[0]
+    if (isLang(base)) return base
+  }
+  return 'en'
+}
+
+export type SessionStatus = 'draft' | 'active' | 'grace' | 'deleted'
+
+export interface TransferSession {
+  code: string
+  client_name: string
+  session_type: SessionType
+  source: Source
+  lang: Lang | null
+  phone: string | null
+  letter: string | null
+  note: string | null
+  shoot_date: string | null
+  cover_idx: number | null
+  status: 'draft' | 'active' | 'deleted'
+  created_at: number
+  activated_at: number | null
+  expires_at: number | null
+  grace_until: number | null
+  deleted_at: number | null
+  photo_count: number
+  total_bytes: number
+}
+
+export interface TransferPhoto {
+  idx: number
+  name: string
+  size: number
+  crc32: number
+  width: number | null
+  height: number | null
+}
+
+// Status as seen by the client at a given time.
+export function effectiveStatus(s: TransferSession, now = Date.now()): SessionStatus {
+  if (s.status === 'deleted') return 'deleted'
+  if (s.status === 'draft') return 'draft'
+  if (s.expires_at !== null && now > s.expires_at) {
+    return s.grace_until !== null && now > s.grace_until ? 'deleted' : 'grace'
+  }
+  return 'active'
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes <= 0) return '0 MB'
+  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`
+  if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`
+  return `${Math.max(1, Math.round(bytes / 1e3))} KB`
+}

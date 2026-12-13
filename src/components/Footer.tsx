@@ -427,7 +427,7 @@ export default function Footer() {
                 </a>
                 {/* WhatsApp */}
                 <a
-                  href="https://wa.me/33652077909?text=Hey%2C%20I%20just%20saw%20your%20website%20and%20I%20want%20to%20book%20a%20photo%20session%20in%20Paris."
+                  href="https://wa.me/33652656404?text=Hey%2C%20I%20just%20saw%20your%20website%20and%20I%20want%20to%20book%20a%20photo%20session%20in%20Paris."
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"

@@ -529,3 +529,64 @@ img {
     justify-content: center;
   }
 }
+/* Photo delivery gallery (/transfer) */
+:root {
+  --tx-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --tx-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --tx-ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes txFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes txFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes txPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+@keyframes txSpin { to { transform: rotate(360deg); } }
+.tx-pulse { animation: txPulse 1.4s ease-in-out infinite; }
+.tx-spin { animation: txSpin 0.8s linear infinite; }
+
+/* Buttons: press feedback, then a short "pop" when a download is done. */
+.tx-press { transition: transform 140ms var(--tx-ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease, opacity 150ms ease; }
+.tx-press:active:not(:disabled) { transform: scale(0.97); }
+@keyframes txPop { 0% { transform: scale(0.94); } 45% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes txRing { from { opacity: 0.6; transform: scale(1); } to { opacity: 0; transform: scale(1.14); } }
+@keyframes txCheckIn { from { opacity: 0; transform: scale(0.4) rotate(-20deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
+.tx-pop { position: relative; animation: txPop 420ms var(--tx-ease-out); }
+.tx-pop::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid rgb(37, 211, 102); pointer-events: none; animation: txRing 650ms var(--tx-ease-out) forwards; }
+.tx-check-in { animation: txCheckIn 380ms var(--tx-ease-back) both; }
+
+/* Gallery page and review sheet */
+@keyframes txPageIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes txPageOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }
+@keyframes txSheetIn { from { transform: translateY(calc(100% + 24px)); } to { transform: none; } }
+@keyframes txSheetOut { from { transform: none; } to { transform: translateY(calc(100% + 24px)); } }
+.tx-page-in { animation: txPageIn 340ms var(--tx-ease-out) both; }
+.tx-page-out { animation: txPageOut 200ms var(--tx-ease-out) both; }
+.tx-sheet-in { animation: txSheetIn 460ms var(--tx-ease-drawer) both; }
+.tx-sheet-out { animation: txSheetOut 220ms var(--tx-ease-out) both; }
+@media (hover: hover) and (pointer: fine) {
+  .tx-thumb img { transition: transform 300ms var(--tx-ease-out); }
+  .tx-thumb:hover img { transform: scale(1.03); }
+  .tx-pile:hover .tx-pile-1 { transform: translate(-14px, 4px) rotate(-12deg); }
+  .tx-pile:hover .tx-pile-3 { transform: translate(14px, 4px) rotate(11deg); }
+}
+.tx-pile-1, .tx-pile-3 { transition: transform 300ms var(--tx-ease-out); }
+
+/* Letter: the envelope flap opens, then the letter unfolds. */
+@keyframes txNudge { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-7deg); } 60% { transform: rotate(5deg); } }
+.tx-nudge { transform-origin: 50% 80%; animation: txNudge 700ms var(--tx-ease-out) 1.4s 1 both; }
+.tx-flap { transform-box: fill-box; transform-origin: 50% 0%; transition: transform 320ms var(--tx-ease-out); }
+.tx-peek { transition: transform 360ms var(--tx-ease-out) 60ms; }
+[data-open='true'] .tx-flap { transform: scaleY(-1); }
+[data-open='true'] .tx-peek { transform: translateY(-7px); }
+.tx-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--tx-ease-out); }
+.tx-collapse[data-open='true'] { grid-template-rows: 1fr; }
+.tx-collapse > div { min-height: 0; overflow: hidden; }
+.tx-letter-paper { opacity: 0; transform: translateY(-8px); transition: opacity 200ms ease, transform 420ms var(--tx-ease-out); }
+[data-open='true'] .tx-letter-paper { opacity: 1; transform: none; transition-delay: 90ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-pulse, .tx-pop, .tx-pop::after, .tx-check-in, .tx-nudge { animation: none; }
+  .tx-page-in, .tx-sheet-in { animation-name: txFade; }
+  .tx-page-out, .tx-sheet-out { animation-name: txFadeOut; }
+  .tx-press:active:not(:disabled) { transform: none; }
+  .tx-flap, .tx-peek, .tx-collapse { transition-duration: 0ms; }
+  .tx-letter-paper, [data-open='true'] .tx-letter-paper { transform: none; }
+}

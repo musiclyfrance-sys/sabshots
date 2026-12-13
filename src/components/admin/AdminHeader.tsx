@@ -8,6 +8,7 @@ const LINKS = [
   { href: '/admin', label: 'Tableau de bord' },
   { href: '/admin/portfolio', label: 'Portfolio' },
   { href: '/admin/blog', label: 'Articles' },
+  { href: '/admin/transfer', label: 'Livraisons' },
 ]
 
 export default function AdminHeader() {

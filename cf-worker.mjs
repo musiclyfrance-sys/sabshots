@@ -4,6 +4,7 @@
 // This is an internal rewrite: Cloudflare refuses (403) a redirect whose
 // Location carries a full URL in its query string.
 import handler from './.open-next/worker.js'
+import { eraseExpired, handleTransfer } from './src/lib/transfer/worker-api.ts'
 
 const OLD_MEDIA = 'https://kzoyeuyblxeailoypohf.supabase.co/storage/v1/object/public/sabshots/'
 const NEW_MEDIA = 'https://media.sabshots.com/'
@@ -26,9 +27,32 @@ function upgradeLegacyImageRequest(request) {
   return changed ? new Request(url.toString(), request) : request
 }
 
+// Client galleries are private: never indexed, cached or leaked through the referrer.
+function privatePage(response) {
+  const headers = new Headers(response.headers)
+  headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive')
+  headers.set('Referrer-Policy', 'no-referrer')
+  headers.set('Cache-Control', 'private, no-store')
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+}
+
 const worker = {
   async fetch(request, env, ctx) {
-    return handler.fetch(upgradeLegacyImageRequest(request), env, ctx)
+    // Photo delivery tool: uploads, downloads and ZIPs are served here,
+    // straight from R2, without going through Next.js.
+    const transfer = await handleTransfer(request, env, ctx)
+    if (transfer) return transfer
+    const response = await handler.fetch(upgradeLegacyImageRequest(request), env, ctx)
+    return new URL(request.url).pathname.startsWith('/transfer/') ? privatePage(response) : response
+  },
+
+  // Hourly cron (wrangler.jsonc): erases galleries whose grace period is over.
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(
+      eraseExpired(env).then((codes) => {
+        if (codes.length > 0) console.log('transfer: erased', codes.length, 'galleries')
+      })
+    )
   },
 }
 
