@@ -46,21 +46,26 @@ export function photoKey(code: string, idx: number, variant: PhotoVariant): stri
   return `${code}/${folder}/${idx}.jpg`
 }
 
-// 12 characters from an alphabet without look-alike characters (no 0/o, 1/l/i):
-// 31^12 is about 7.9e17 possibilities, so links cannot be guessed.
-const CODE_ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz'
+// 5 characters from an alphabet without look-alike characters (no 0/O/o,
+// no 1/I/l/i): 55^5 is about 503 million possible links. The Worker also
+// blocks a visitor for an hour after 20 wrong codes (guard table), so a link
+// cannot be found by trying codes at random.
+const CODE_ALPHABET = '23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ'
+export const CODE_LENGTH = 5
 export function generateCode(): string {
-  // Rejection sampling keeps every character equally likely.
+  // Rejection sampling keeps every character equally likely (220 = 4 x 55).
   let out = ''
-  while (out.length < 12) {
+  while (out.length < CODE_LENGTH) {
     for (const b of crypto.getRandomValues(new Uint8Array(16))) {
-      if (b < 248 && out.length < 12) out += CODE_ALPHABET[b % CODE_ALPHABET.length]
+      if (b < 220 && out.length < CODE_LENGTH) out += CODE_ALPHABET[b % CODE_ALPHABET.length]
     }
   }
   return out
 }
+// Links sent before the switch to 5 characters had 12 lowercase characters:
+// they keep working until their gallery expires.
 export function isValidCode(code: string): boolean {
-  return /^[23456789abcdefghjkmnpqrstuvwxyz]{12}$/.test(code)
+  return /^[2-9a-hjkmnp-zA-HJ-NP-Z]{5}$/.test(code) || /^[23456789abcdefghjkmnpqrstuvwxyz]{12}$/.test(code)
 }
 
 export function isSessionType(v: unknown): v is SessionType {
@@ -113,7 +118,7 @@ export interface TransferSession {
   note: string | null
   shoot_date: string | null
   cover_idx: number | null
-  status: 'draft' | 'active' | 'deleted'
+  status: 'draft' | 'active' | 'deleted' | 'removed' // removed: erased and hidden from the admin, the code is never reused
   created_at: number
   activated_at: number | null
   expires_at: number | null
@@ -134,7 +139,7 @@ export interface TransferPhoto {
 
 // Status as seen by the client at a given time.
 export function effectiveStatus(s: TransferSession, now = Date.now()): SessionStatus {
-  if (s.status === 'deleted') return 'deleted'
+  if (s.status === 'deleted' || s.status === 'removed') return 'deleted'
   if (s.status === 'draft') return 'draft'
   if (s.expires_at !== null && now > s.expires_at) {
     return s.grace_until !== null && now > s.grace_until ? 'deleted' : 'grace'

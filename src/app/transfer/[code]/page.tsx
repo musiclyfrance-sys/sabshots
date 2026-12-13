@@ -1,11 +1,11 @@
 // Private delivery gallery of a client: https://www.sabshots.com/transfer/<code>
-// The 12-character code is the only key, so the page is never indexed, never
+// The secret code is the only key, so the page is never indexed, never
 // cached and never sends a referrer. Photos are served by the Worker API.
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cookies, headers } from 'next/headers'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { effectiveStatus, isLang, isValidCode, type Lang } from '@/lib/transfer/config'
+import { effectiveStatus, isLang, isValidCode, LANGS, type Lang } from '@/lib/transfer/config'
 import { getSession, listPhotos, type D1Like } from '@/lib/transfer/db'
 import { DICTS } from '@/lib/transfer/i18n'
 import { normalizeSettings, OFFER_IDS, resolveReview, SETTINGS_KEY } from '@/lib/transfer/settings'
@@ -71,6 +71,12 @@ export default async function TransferPage({ params }: { params: Promise<{ code:
     sessionType: session.session_type,
     source: session.source,
     customLetter: session.letter,
+    standardLetters: Object.fromEntries(
+      LANGS.flatMap((l) => {
+        const text = settings.letters[l]?.[session.session_type]
+        return text ? [[l, text]] : []
+      })
+    ),
     status,
     canView,
     isAdminPreview: isAdmin && status !== 'active',

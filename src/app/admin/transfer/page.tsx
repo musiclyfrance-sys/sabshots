@@ -1,51 +1,65 @@
 'use client'
 
-// Admin: list of photo deliveries and creation of a new one.
+// Admin: list of photo deliveries. "New delivery" opens the delivery page
+// right away, ready for the photos; the details are filled in there.
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import AdminHeader from '@/components/admin/AdminHeader'
-import {
-  LANG_LABELS,
-  LANGS,
-  SESSION_TYPE_LABELS,
-  SESSION_TYPES,
-  formatBytes,
-  type SessionType,
-  type Source,
-} from '@/lib/transfer/config'
+import DatePicker, { formatIsoDay, todayIso } from '@/components/admin/transfer/DatePicker'
+import { StatusBadge, api, box, btnDark, btnLight, displayName, muted } from '@/components/admin/transfer/ui'
 import type { SessionSummary } from '@/lib/transfer/db'
-import {
-  SourceOptions,
-  StatusBadge,
-  api,
-  box,
-  btnDark,
-  btnLight,
-  formatDateTime,
-  h2,
-  input,
-  label,
-  muted,
-  sourceLabel,
-  useReviewSources,
-} from '@/components/admin/transfer/ui'
+
+type Order = 'desc' | 'asc'
+
+// Date used to sort and filter: the session date, otherwise the creation day.
+function dayOf(s: SessionSummary): string {
+  if (s.shoot_date) return s.shoot_date
+  const d = new Date(s.created_at)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// Trash icon; the first click asks for a second one, without a pop-up.
+function DeleteDelivery({ name, onConfirm }: { name: string; onConfirm: () => void }) {
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (!armed) return
+    const t = window.setTimeout(() => setArmed(false), 4000)
+    return () => window.clearTimeout(t)
+  }, [armed])
+  if (armed) {
+    return (
+      <button
+        type="button"
+        onClick={onConfirm}
+        className="mr-3 min-h-[36px] shrink-0 rounded-full bg-[rgb(220,38,38)] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[rgb(185,28,28)] sm:mr-4"
+      >
+        Supprimer
+      </button>
+    )
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => setArmed(true)}
+      aria-label={`Supprimer la livraison ${name}`}
+      title="Supprimer la livraison"
+      className="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[rgb(156,163,175)] transition-colors hover:bg-[rgb(254,242,242)] hover:text-[rgb(185,28,28)] sm:mr-3"
+    >
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 7h14M10 7V5h4v2m-7 0l1 12h8l1-12" />
+      </svg>
+    </button>
+  )
+}
 
 export default function TransferListPage() {
   const router = useRouter()
-  const sources = useReviewSources()
   const [sessions, setSessions] = useState<SessionSummary[] | null>(null)
   const [error, setError] = useState('')
-  const [creating, setCreating] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [form, setForm] = useState({
-    client_name: '',
-    session_type: 'couple' as SessionType,
-    source: 'gyg-eiffel' as Source,
-    lang: '',
-    phone: '',
-    shoot_date: new Date().toISOString().slice(0, 10),
-  })
+  const [order, setOrder] = useState<Order>('desc')
+  const [day, setDay] = useState('')
 
   useEffect(() => {
     api<SessionSummary[]>('/api/admin/transfer')
@@ -53,14 +67,22 @@ export default function TransferListPage() {
       .catch((e: Error) => setError(e.message))
   }, [])
 
-  const create = async (e: React.FormEvent) => {
-    e.preventDefault()
+  // One click: the delivery is created with today's date and the session type
+  // and platform of the previous delivery, then its page opens on the photos.
+  const create = async () => {
     setBusy(true)
     setError('')
+    const last = sessions?.[0]
     try {
       const { code } = await api<{ code: string }>('/api/admin/transfer', {
         method: 'POST',
-        body: JSON.stringify({ ...form, lang: form.lang || null }),
+        body: JSON.stringify({
+          client_name: '',
+          session_type: last?.session_type ?? 'couple',
+          source: last?.source ?? 'gyg-eiffel',
+          lang: null,
+          shoot_date: todayIso(),
+        }),
       })
       router.push(`/admin/transfer/${code}`)
     } catch (err) {
@@ -68,6 +90,23 @@ export default function TransferListPage() {
       setBusy(false)
     }
   }
+
+  const remove = async (s: SessionSummary) => {
+    setSessions((list) => list?.filter((x) => x.code !== s.code) ?? list)
+    try {
+      await api(`/api/admin/transfer/${s.code}?remove=1`, { method: 'DELETE' })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'La suppression a échoué.')
+      setSessions((list) => (list ? [...list, s].sort((a, b) => b.created_at - a.created_at) : list))
+    }
+  }
+
+  const marked = useMemo(() => new Set((sessions ?? []).map(dayOf)), [sessions])
+  const shown = useMemo(() => {
+    const list = (sessions ?? []).filter((s) => !day || dayOf(s) === day)
+    const sign = order === 'desc' ? -1 : 1
+    return list.sort((a, b) => sign * (dayOf(a).localeCompare(dayOf(b)) || a.created_at - b.created_at))
+  }, [sessions, day, order])
 
   return (
     <>
@@ -82,112 +121,72 @@ export default function TransferListPage() {
             <Link href="/admin/transfer/settings" className={btnLight}>
               Réglages
             </Link>
-            <button type="button" className={btnDark} onClick={() => setCreating((v) => !v)}>
-              Nouvelle livraison
+            <button type="button" className={btnDark} onClick={() => void create()} disabled={busy || sessions === null}>
+              {busy ? 'Création…' : 'Nouvelle livraison'}
             </button>
           </div>
         </div>
 
-        {creating && (
-          <form onSubmit={create} className={`${box} grid grid-cols-1 gap-4 sm:grid-cols-2`}>
-            <h2 className={`${h2} sm:col-span-2`}>Nouvelle livraison</h2>
-            <label className={label}>
-              Prénom du ou des clients
-              <input
-                className={input}
-                required
-                maxLength={80}
-                placeholder="Emma et Lucas"
-                value={form.client_name}
-                onChange={(e) => setForm({ ...form, client_name: e.target.value })}
-              />
-            </label>
-            <label className={label}>
-              Type de séance
-              <select className={input} value={form.session_type} onChange={(e) => setForm({ ...form, session_type: e.target.value as SessionType })}>
-                {SESSION_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {SESSION_TYPE_LABELS[t]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={label}>
-              Le client a réservé sur
-              <select className={input} value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value as Source })}>
-                <SourceOptions links={sources} current={form.source} />
-              </select>
-            </label>
-            <label className={label}>
-              Langue du client
-              <select className={input} value={form.lang} onChange={(e) => setForm({ ...form, lang: e.target.value })}>
-                <option value="">Automatique (langue du téléphone)</option>
-                {LANGS.map((l) => (
-                  <option key={l} value={l}>
-                    {LANG_LABELS[l]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={label}>
-              WhatsApp du client (facultatif)
-              <input
-                className={input}
-                inputMode="tel"
-                placeholder="+1 555 123 4567"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              />
-            </label>
-            <label className={label}>
-              Date de la séance
-              <input className={input} type="date" value={form.shoot_date} onChange={(e) => setForm({ ...form, shoot_date: e.target.value })} />
-            </label>
-            <div className="flex gap-2 sm:col-span-2">
-              <button type="submit" className={btnDark} disabled={busy}>
-                {busy ? 'Création…' : 'Créer et ajouter les photos'}
+        <div className="flex flex-wrap items-center gap-3">
+          <div role="group" aria-label="Ordre des livraisons" className="inline-flex rounded-[12px] bg-[rgb(238,240,243)] p-1">
+            {(
+              [
+                ['desc', 'Plus récentes'],
+                ['asc', 'Plus anciennes'],
+              ] as const
+            ).map(([value, text]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={order === value}
+                onClick={() => setOrder(value)}
+                className={`min-h-[38px] rounded-[9px] px-3.5 text-[14px] font-medium transition-colors duration-150 ${
+                  order === value ? 'bg-white text-[rgb(17,17,19)] shadow-[0_1px_2px_rgba(16,24,40,0.1)]' : 'text-[rgb(107,114,128)] hover:text-[rgb(17,17,19)]'
+                }`}
+              >
+                {text}
               </button>
-              <button type="button" className={btnLight} onClick={() => setCreating(false)}>
-                Annuler
-              </button>
-            </div>
-          </form>
-        )}
+            ))}
+          </div>
+          <div className="w-full sm:ml-auto sm:w-[270px]">
+            <DatePicker value={day} onChange={setDay} placeholder="Filtrer par date de séance" clearable marked={marked} align="right" />
+          </div>
+        </div>
 
         {error && <p className="m-0 text-[14px] text-[rgb(185,28,28)]">{error}</p>}
 
         <div className={`${box} p-0 sm:p-0`}>
           {sessions === null ? (
             <p className={`${muted} p-6`}>Chargement…</p>
-          ) : sessions.length === 0 ? (
-            <p className={`${muted} p-6`}>Aucune livraison pour le moment. Cliquez sur « Nouvelle livraison » pour commencer.</p>
+          ) : shown.length === 0 ? (
+            <p className={`${muted} p-6`}>
+              {day
+                ? `Aucune livraison pour une séance le ${formatIsoDay(day)}.`
+                : 'Aucune livraison pour le moment. Cliquez sur « Nouvelle livraison » pour commencer.'}
+            </p>
           ) : (
             <ul className="m-0 list-none p-0">
-              {sessions.map((s) => (
-                <li key={s.code} className="border-b border-[rgb(240,241,244)] last:border-b-0">
+              {shown.map((s) => (
+                <li key={s.code} className="flex items-center border-b border-[rgb(240,241,244)] last:border-b-0">
                   <Link
                     href={`/admin/transfer/${s.code}`}
-                    className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4 text-[rgb(17,17,19)] hover:bg-[rgb(250,250,252)] sm:px-6"
+                    className="flex min-w-0 flex-1 items-center gap-x-4 px-5 py-4 text-[rgb(17,17,19)] transition-colors hover:bg-[rgb(250,250,252)] sm:px-6"
                   >
-                    <div className="flex min-w-[200px] flex-1 flex-col">
-                      <span className="text-[15px] font-semibold">{s.client_name}</span>
-                      <span className="text-[13px] text-[rgb(107,114,128)]">
-                        {SESSION_TYPE_LABELS[s.session_type]}, {sourceLabel(sources, s.source)}
-                        {s.shoot_date && `, séance du ${new Date(`${s.shoot_date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`}
-                      </span>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-[15px] font-semibold">{displayName(s.client_name)}</span>
+                      <span className="text-[13px] text-[rgb(107,114,128)]">{s.shoot_date ? formatIsoDay(s.shoot_date) : 'Date de séance à renseigner'}</span>
                     </div>
-                    <span className="text-[13px] tabular-nums text-[rgb(75,85,99)]">
-                      {s.photo_count} photos, {formatBytes(s.total_bytes)}
+                    <span className="hidden text-[13px] tabular-nums text-[rgb(75,85,99)] sm:inline">
+                      {s.photo_count} photo{s.photo_count > 1 ? 's' : ''}
                     </span>
-                    <span className="flex gap-3 text-[13px] text-[rgb(75,85,99)]">
-                      <span title="Ouvertures">{s.opens} vue{s.opens > 1 ? 's' : ''}</span>
-                      <span title="Téléchargements">{s.downloads} téléch.</span>
-                      {s.reviews > 0 && <span title="Avis cliqué">Avis cliqué</span>}
-                      {s.offers > 0 && <span title="Offres cliquées">{s.offers} offre{s.offers > 1 ? 's' : ''}</span>}
-                    </span>
-                    {s.last_open && <span className="text-[12px] text-[rgb(140,146,156)]">vu le {formatDateTime(s.last_open)}</span>}
+                    {s.downloads > 0 ? (
+                      <span className="hidden text-[13px] text-[rgb(21,128,61)] md:inline">Téléchargées</span>
+                    ) : s.opens > 0 ? (
+                      <span className="hidden text-[13px] text-[rgb(75,85,99)] md:inline">Ouverte</span>
+                    ) : null}
                     <StatusBadge session={s} />
                   </Link>
+                  <DeleteDelivery name={displayName(s.client_name)} onConfirm={() => void remove(s)} />
                 </li>
               ))}
             </ul>

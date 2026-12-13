@@ -127,6 +127,26 @@
   html {
     @apply font-sans;
   }
+  /* On a computer, the mouse turns into a hand over everything clickable.
+     In the base layer, so utilities such as disabled:cursor-not-allowed win. */
+  button:not(:disabled),
+  [role='button'],
+  [role='checkbox'],
+  [role='option'],
+  [role='tab'],
+  a[href],
+  summary,
+  select:not(:disabled),
+  label:has(> input[type='checkbox']:not(:disabled)),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='file']:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
 }
 
 /* Scrollbar hiding */
@@ -600,4 +620,14 @@ img {
   .tx-press:active:not(:disabled) { transform: none; }
   .tx-env-flap, .tx-env-lid, .tx-collapse, .tx-letter-glass { transition: none; }
   .tx-letter-paper, [data-open='true'] .tx-letter-paper { transform: none; }
+}
+
+/* Delivery admin: calendar popover and the "Undo" message after deleting photos. */
+@keyframes admPopIn { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes admToastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.adm-pop-in { transform-origin: top left; animation: admPopIn 160ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.adm-pop-in-right { transform-origin: top right; animation: admPopIn 160ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.adm-toast { transform: translateX(-50%); animation: admToastIn 200ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .adm-pop-in, .adm-pop-in-right, .adm-toast { animation: none; }
 }

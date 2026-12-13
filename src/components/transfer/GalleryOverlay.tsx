@@ -62,17 +62,15 @@ export default function GalleryOverlay(props: Props) {
   const s = job.state
   const buttonState: ActionState = s.phase === 'busy' ? 'busy' : s.phase === 'ready' ? 'ready' : s.phase === 'done' ? 'done' : 'idle'
   const buttonLabel =
-    s.phase === 'busy'
-      ? dict.preparing(s.done, s.total)
-      : s.phase === 'ready'
-        ? dict.saveStep(s.step, s.steps)
-        : s.phase === 'done'
-          ? dict.saved
-          : s.phase === 'error'
-            ? dict.retry
-            : selected.size > 0
-              ? dict.downloadSelected(selected.size)
-              : dict.downloadAllShort
+    s.phase === 'ready'
+      ? dict.saveNow
+      : s.phase === 'done'
+        ? dict.saved
+        : s.phase === 'error'
+          ? dict.retry
+          : selected.size > 0
+            ? dict.downloadSelected(selected.size)
+            : dict.downloadAllShort
 
   return (
     <div

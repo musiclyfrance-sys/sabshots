@@ -1,11 +1,20 @@
 'use client'
 
-// Admin: settings of the delivery tool (review links, paid offers, WhatsApp).
+// Admin: settings of the delivery tool (review links, standard letters, paid
+// offers, WhatsApp).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import { api, box, btnDark, btnLight, h2, input, label, muted } from '@/components/admin/transfer/ui'
+import { LANG_LABELS, LANGS, SESSION_TYPE_LABELS, SESSION_TYPES, type Lang, type SessionType } from '@/lib/transfer/config'
+import { LETTERS } from '@/lib/transfer/i18n'
 import { GOOGLE_REVIEW_ID, OFFER_IDS, type OfferId, type ReviewLink, type TransferSettings } from '@/lib/transfer/settings'
+
+// French first: the letters are written in French, then translated.
+const LETTER_LANGS: Lang[] = ['fr', ...LANGS.filter((l) => l !== 'fr')]
+const chip = 'min-h-[38px] rounded-full px-3.5 text-[14px] font-medium transition-colors duration-150'
+const chipOn = `${chip} bg-[rgb(17,17,19)] text-white`
+const chipOff = `${chip} border border-[rgb(222,225,231)] bg-white text-[rgb(17,17,19)] hover:bg-[rgb(244,245,248)]`
 
 const OFFER_TEXT: Record<OfferId, { title: string; help: string }> = {
   retouch: { title: 'Retouches', help: 'Lien de paiement Stripe pour commander des retouches.' },
@@ -20,6 +29,8 @@ export default function TransferSettingsPage() {
   const [settings, setSettings] = useState<TransferSettings | null>(null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [letterType, setLetterType] = useState<SessionType>('couple')
+  const [letterLang, setLetterLang] = useState<Lang>('fr')
 
   useEffect(() => {
     api<TransferSettings>('/api/admin/transfer-settings')
@@ -110,6 +121,63 @@ export default function TransferSettingsPage() {
               >
                 Ajouter une plateforme
               </button>
+            </section>
+
+            <section className={`${box} flex flex-col gap-4`}>
+              <h2 className={h2}>Lettres standard</h2>
+              <p className={muted}>
+                Chaque type de séance a sa lettre, la même pour tous les clients. Elle s’affiche dans la langue du téléphone du client.
+                « Bonjour Prénom, » et « À bientôt, Yassir » sont ajoutés automatiquement.
+              </p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Type de séance">
+                {SESSION_TYPES.map((t) => (
+                  <button key={t} type="button" aria-pressed={letterType === t} onClick={() => setLetterType(t)} className={letterType === t ? chipOn : chipOff}>
+                    {SESSION_TYPE_LABELS[t]}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Langue">
+                {LETTER_LANGS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={letterLang === l}
+                    onClick={() => setLetterLang(l)}
+                    className={`min-h-[34px] rounded-[10px] px-3 text-[13px] font-medium transition-colors duration-150 ${
+                      letterLang === l ? 'bg-[rgb(238,240,243)] text-[rgb(17,17,19)]' : 'text-[rgb(107,114,128)] hover:text-[rgb(17,17,19)]'
+                    }`}
+                  >
+                    {LANG_LABELS[l]}
+                  </button>
+                ))}
+              </div>
+              {(() => {
+                const custom = settings.letters[letterLang]?.[letterType]
+                const setText = (text: string) => {
+                  const byType = { ...(settings.letters[letterLang] ?? {}) }
+                  if (text === LETTERS[letterLang][letterType]) delete byType[letterType]
+                  else byType[letterType] = text
+                  setSettings({ ...settings, letters: { ...settings.letters, [letterLang]: byType } })
+                }
+                return (
+                  <>
+                    <textarea
+                      className={`${input} min-h-[220px] leading-[1.6]`}
+                      aria-label={`Lettre ${SESSION_TYPE_LABELS[letterType]}, ${LANG_LABELS[letterLang]}`}
+                      value={custom ?? LETTERS[letterLang][letterType]}
+                      onChange={(e) => setText(e.target.value)}
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className={muted}>{custom === undefined ? 'Texte d’origine.' : 'Texte modifié, enregistré avec les réglages.'}</p>
+                      {custom !== undefined && (
+                        <button type="button" className={btnLight} onClick={() => setText(LETTERS[letterLang][letterType])}>
+                          Revenir au texte d’origine
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )
+              })()}
             </section>
 
             <section className={`${box} flex flex-col gap-4`}>

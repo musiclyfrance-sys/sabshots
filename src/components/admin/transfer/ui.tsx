@@ -15,6 +15,8 @@ export const btnLight =
   'inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[12px] border border-[rgb(222,225,231)] bg-white px-4 text-[14px] font-medium text-[rgb(17,17,19)] transition-colors hover:bg-[rgb(244,245,248)] disabled:opacity-40'
 export const btnDanger =
   'inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[12px] border border-[rgb(254,202,202)] bg-white px-4 text-[14px] font-medium text-[rgb(185,28,28)] transition-colors hover:bg-[rgb(254,242,242)] disabled:opacity-40'
+export const btnDangerArmed =
+  'inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[12px] border border-transparent bg-[rgb(220,38,38)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[rgb(185,28,28)] disabled:opacity-40'
 export const h2 = 'm-0 text-[17px] font-bold tracking-[-0.01em] text-[rgb(17,17,19)]'
 export const muted = 'm-0 text-[13px] leading-[1.55] text-[rgb(107,114,128)]'
 
@@ -64,15 +66,59 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return data
 }
 
-// Where the client booked: the review links set in the settings page.
-export function useReviewSources(): ReviewLink[] {
-  const [links, setLinks] = useState<ReviewLink[]>(DEFAULT_SETTINGS.reviewLinks)
+// Settings of the delivery tool (review links, standard letters...), with the
+// defaults while they load.
+export function useTransferSettings(): TransferSettings {
+  const [settings, setSettings] = useState<TransferSettings>(DEFAULT_SETTINGS)
   useEffect(() => {
     api<TransferSettings>('/api/admin/transfer-settings')
-      .then((s) => setLinks(s.reviewLinks))
+      .then(setSettings)
       .catch(() => {})
   }, [])
-  return links
+  return settings
+}
+
+// Button for heavy actions, without the browser's pop-up: the first click
+// turns it red with the confirmation text, a second click within 4 seconds
+// does it.
+export function ConfirmButton({
+  children,
+  confirm,
+  onConfirm,
+  disabled,
+  className = '',
+}: {
+  children: React.ReactNode
+  confirm: string
+  onConfirm: () => void
+  disabled?: boolean
+  className?: string
+}) {
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (!armed) return
+    const t = window.setTimeout(() => setArmed(false), 4000)
+    return () => window.clearTimeout(t)
+  }, [armed])
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => {
+        if (!armed) return setArmed(true)
+        setArmed(false)
+        onConfirm()
+      }}
+      className={`${armed ? btnDangerArmed : btnDanger} ${className}`}
+    >
+      {armed ? confirm : children}
+    </button>
+  )
+}
+
+// A new delivery has no name until Yassir types it.
+export function displayName(name: string): string {
+  return name.trim() || 'Sans nom'
 }
 
 export function sourceLabel(links: ReviewLink[], id: string): string {

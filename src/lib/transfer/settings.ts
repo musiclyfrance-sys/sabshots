@@ -1,5 +1,6 @@
 // Settings of the delivery tool, editable in /admin/transfer/settings and stored
 // as transfer-settings.json in the private DATA bucket.
+import { LANGS, SESSION_TYPES, type Lang, type SessionType } from './config'
 
 export const SETTINGS_KEY = 'transfer-settings.json'
 
@@ -21,10 +22,15 @@ export interface ReviewLink {
   url: string // https link, empty while not available
 }
 
+// Standard letter of each session type, written by Yassir in the settings.
+// A missing text falls back to the built-in letter (LETTERS in i18n.ts).
+export type LetterOverrides = Partial<Record<Lang, Partial<Record<SessionType, string>>>>
+
 export interface TransferSettings {
   whatsapp: string // international number without +, e.g. 33652656404
   reviewLinks: ReviewLink[]
   offers: Record<OfferId, Offer>
+  letters: LetterOverrides
 }
 
 export const GOOGLE_REVIEW_ID = 'google'
@@ -53,6 +59,22 @@ export const DEFAULT_SETTINGS: TransferSettings = {
     activities: { enabled: false, url: '', price: '' },
     reopen: { enabled: false, url: '', price: '' },
   },
+  letters: {},
+}
+
+function normalizeLetters(raw: unknown): LetterOverrides {
+  const out: LetterOverrides = {}
+  if (!raw || typeof raw !== 'object') return out
+  for (const lang of LANGS) {
+    const byType = (raw as Record<string, unknown>)[lang]
+    if (!byType || typeof byType !== 'object') continue
+    for (const type of SESSION_TYPES) {
+      const text = (byType as Record<string, unknown>)[type]
+      if (typeof text !== 'string' || !text.trim()) continue
+      out[lang] = { ...out[lang], [type]: text.replace(/\r\n/g, '\n').trim().slice(0, 2000) }
+    }
+  }
+  return out
 }
 
 const isHttpUrl = (v: unknown): v is string => typeof v === 'string' && /^https:\/\/[^\s]+$/.test(v.trim())
@@ -108,6 +130,7 @@ export function normalizeSettings(raw: unknown): TransferSettings {
     whatsapp: whatsapp || DEFAULT_SETTINGS.whatsapp,
     reviewLinks: normalizeReviewLinks(r.reviewLinks),
     offers,
+    letters: normalizeLetters(r.letters),
   }
 }
 

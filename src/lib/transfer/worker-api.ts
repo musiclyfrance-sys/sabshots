@@ -9,8 +9,9 @@
 //   POST /api/t/<code>/event
 // Admin routes (admin session cookie, checked here too):
 //   GET|POST            /api/admin/transfer
-//   GET|PATCH|DELETE    /api/admin/transfer/<code>
+//   GET|PATCH|DELETE    /api/admin/transfer/<code>   (DELETE ?remove=1 also hides it)
 //   POST                /api/admin/transfer/<code>/open
+//   POST                /api/admin/transfer/<code>/photos/delete   { idx: [3, 7] }
 //   PUT                 /api/admin/transfer/<code>/photo/<idx>/<variant>
 //   POST|DELETE         /api/admin/transfer/<code>/photo/<idx>
 //   GET|PUT             /api/admin/transfer-settings
@@ -29,14 +30,19 @@ import {
 } from './config'
 import {
   addEvent,
+  cleanGuard,
   createSession,
   deletePhoto,
+  deletePhotos,
   getSession,
   listEvents,
   listPhotos,
   listSessions,
+  lookupSession,
   markDeleted,
   openAccess,
+  recordMiss,
+  removeSession,
   sessionsToErase,
   updateSession,
   upsertPhoto,
@@ -88,6 +94,33 @@ function json(data: unknown, status = 200): Response {
   })
 }
 const notFound = () => json({ error: 'not_found' }, 404)
+const tooManyTries = () => json({ error: 'too_many_tries' }, 429)
+
+function clientIp(request: Request): string {
+  return request.headers.get('CF-Connecting-IP') ?? 'unknown'
+}
+
+// Page /transfer/<code> (rendered by Next.js): counts wrong codes and blocks a
+// visitor who tries too many. Returns null to let Next.js render the page.
+async function guardPage(request: Request, env: TransferEnv, code: string): Promise<Response | null> {
+  if (!env.TDB || !isValidCode(code)) return null
+  try {
+    const ip = clientIp(request)
+    const { session, blocked } = await lookupSession(env.TDB, code, ip)
+    if (blocked) {
+      return new Response(
+        '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SabShots</title>' +
+          '<body style="font-family:system-ui;padding:48px 24px;text-align:center;color:#111">' +
+          '<p>Too many attempts. Please try again in an hour.</p><p>Trop d’essais. Réessayez dans une heure.</p></body>',
+        { status: 429, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '3600', ...PRIVATE_HEADERS } }
+      )
+    }
+    if (!session) await recordMiss(env.TDB, ip)
+  } catch {
+    // The guard must never break the page.
+  }
+  return null
+}
 
 async function isAdmin(request: Request, env: TransferEnv): Promise<boolean> {
   const secret = env.SESSION_SECRET ?? (globalThis as { process?: { env?: Record<string, string> } }).process?.env?.SESSION_SECRET
@@ -114,6 +147,8 @@ function deviceOf(request: Request): string {
 export async function handleTransfer(request: Request, env: TransferEnv, ctx: Ctx): Promise<Response | null> {
   const url = new URL(request.url)
   const path = url.pathname
+  const page = request.method === 'GET' ? path.match(/^\/transfer\/([^/]+)\/?$/) : null
+  if (page) return guardPage(request, env, page[1])
   if (!path.startsWith('/api/t/') && !path.startsWith('/api/admin/transfer')) return null
   if (!env.TRANSFERS || !env.TDB) return json({ error: 'storage_not_configured' }, 503)
   try {
@@ -132,8 +167,13 @@ async function clientRoute(request: Request, env: TransferEnv, ctx: Ctx, url: UR
   const parts = url.pathname.split('/').filter(Boolean) // api, t, code, ...
   const code = parts[2] ?? ''
   if (!isValidCode(code)) return notFound()
-  const session = await getSession(env.TDB, code)
-  if (!session) return notFound()
+  const ip = clientIp(request)
+  const { session, blocked } = await lookupSession(env.TDB, code, ip)
+  if (blocked) return tooManyTries()
+  if (!session) {
+    await recordMiss(env.TDB, ip)
+    return notFound()
+  }
   const admin = await isAdmin(request, env)
   const status = effectiveStatus(session)
   const canView = admin || status === 'active'
@@ -249,8 +289,10 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
     if (method === 'GET') return json(await listSessions(env.TDB))
     if (method === 'POST') {
       const b = (await request.json().catch(() => ({}))) as Record<string, unknown>
+      // The name can be left empty: "New delivery" opens the page right away
+      // and the details are filled in while the photos upload.
       const clientName = typeof b.client_name === 'string' ? b.client_name.trim().slice(0, 80) : ''
-      if (!clientName || !isSessionType(b.session_type) || !isSource(b.source)) return json({ error: 'invalid' }, 400)
+      if (!isSessionType(b.session_type) || !isSource(b.source)) return json({ error: 'invalid' }, 400)
       const code = await createSession(env.TDB, {
         client_name: clientName,
         session_type: b.session_type,
@@ -283,6 +325,7 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
     }
     if (method === 'DELETE') {
       await eraseSession(env, code)
+      if (url.searchParams.get('remove') === '1') await removeSession(env.TDB, code)
       return json({ ok: true })
     }
     return json({ error: 'method_not_allowed' }, 405)
@@ -294,6 +337,19 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
     if (session.photo_count === 0) return json({ error: 'no_photos' }, 409)
     await openAccess(env.TDB, code)
     return json({ session: await getSession(env.TDB, code) })
+  }
+
+  // POST /api/admin/transfer/<code>/photos/delete : several photos at once
+  if (parts[4] === 'photos' && parts[5] === 'delete' && parts.length === 6 && method === 'POST') {
+    const b = (await request.json().catch(() => ({}))) as { idx?: unknown }
+    const idxs = Array.isArray(b.idx)
+      ? [...new Set(b.idx.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 5000))]
+      : []
+    if (idxs.length === 0) return json({ error: 'invalid' }, 400)
+    const keys = idxs.flatMap((idx) => (['orig', 'view', 'thumb'] as const).map((v) => photoKey(code, idx, v)))
+    for (let i = 0; i < keys.length; i += 1000) await env.TRANSFERS.delete(keys.slice(i, i + 1000))
+    await deletePhotos(env.TDB, code, idxs)
+    return json({ ok: true })
   }
 
   if (parts[4] === 'photo') {
@@ -368,9 +424,8 @@ function cleanText(v: unknown, max: number): string | null {
 function cleanPatch(b: Record<string, unknown>): SessionPatch | null {
   const patch: SessionPatch = {}
   if ('client_name' in b) {
-    const name = cleanText(b.client_name, 80)
-    if (!name) return null
-    patch.client_name = name
+    if (typeof b.client_name !== 'string') return null
+    patch.client_name = b.client_name.trim().slice(0, 80)
   }
   if ('session_type' in b) {
     if (!isSessionType(b.session_type)) return null
@@ -407,5 +462,6 @@ export async function eraseExpired(env: TransferEnv): Promise<string[]> {
   if (!env.TRANSFERS || !env.TDB) return []
   const codes = await sessionsToErase(env.TDB)
   for (const code of codes) await eraseSession(env, code)
+  await cleanGuard(env.TDB)
   return codes
 }

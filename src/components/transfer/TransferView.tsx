@@ -39,6 +39,7 @@ export interface TransferViewProps {
   sessionType: SessionType
   source: Source
   customLetter: string | null
+  standardLetters: Partial<Record<Lang, string>> // letters chosen in the settings for this session type
   status: SessionStatus
   canView: boolean
   isAdminPreview: boolean
@@ -275,7 +276,7 @@ export default function TransferView(props: TransferViewProps) {
   // ---------- gallery ----------
   const cover = photos.find((p) => p.idx === props.coverIdx) ?? photos[0]
   const pile = [cover, ...photos.filter((p) => p !== cover)].filter(Boolean).slice(0, 3)
-  const letter = props.customLetter ? letterBody(props.customLetter) : letterFor(lang, props.sessionType, props.name)
+  const letter = props.customLetter ? letterBody(props.customLetter) : letterFor(lang, props.sessionType, props.name, props.standardLetters[lang])
   const offers = props.offers.filter((o) => o.id !== 'reopen')
 
   return (

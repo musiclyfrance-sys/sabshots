@@ -17,7 +17,6 @@ export interface Dict {
   helpLink: string
   zipPart: (i: number, n: number) => string
   zipDetail: (count: number, size: string) => string
-  preparing: (done: number, total: number) => string
   saveNow: string
   saved: string
   retry: string
@@ -31,7 +30,6 @@ export interface Dict {
   selectPhoto: (name: string) => string
   downloadAllShort: string
   downloadSelected: (n: number) => string
-  saveStep: (i: number, n: number) => string
   close: string
   previous: string
   next: string
@@ -74,7 +72,6 @@ const en: Dict = {
   selectPhoto: (name) => `Select ${name}`,
   downloadAllShort: 'Download all',
   downloadSelected: (n) => `Download (${n})`,
-  saveStep: (i, n) => (n > 1 ? `Save (${i}/${n})` : 'Save'),
   reviewButton: {
     google: 'Leave a review on Google',
     gyg: 'Leave a review on GetYourGuide',
@@ -98,7 +95,6 @@ const en: Dict = {
   downloadAll: 'Download all photos',
   zipPart: (i, n) => (n > 1 ? `File ${i} of ${n}` : 'All your photos'),
   zipDetail: (count, size) => `${count} photos, ${size}`,
-  preparing: (done, total) => `Preparing ${done} of ${total}`,
   saveNow: 'Save',
   saved: 'Done',
   retry: 'Try again',
@@ -167,7 +163,6 @@ const fr: Dict = {
   selectPhoto: (name) => `Sélectionner ${name}`,
   downloadAllShort: 'Tout télécharger',
   downloadSelected: (n) => `Télécharger (${n})`,
-  saveStep: (i, n) => (n > 1 ? `Enregistrer (${i}/${n})` : 'Enregistrer'),
   reviewButton: {
     google: 'Laisser un avis sur Google',
     gyg: 'Laisser un avis sur GetYourGuide',
@@ -191,7 +186,6 @@ const fr: Dict = {
   downloadAll: 'Télécharger toutes les photos',
   zipPart: (i, n) => (n > 1 ? `Fichier ${i} sur ${n}` : 'Toutes vos photos'),
   zipDetail: (count, size) => `${count} photos, ${size}`,
-  preparing: (done, total) => `Préparation ${done} sur ${total}`,
   saveNow: 'Enregistrer',
   saved: "C'est fait",
   retry: 'Réessayer',
@@ -260,7 +254,6 @@ const es: Dict = {
   selectPhoto: (name) => `Seleccionar ${name}`,
   downloadAllShort: 'Descargar todo',
   downloadSelected: (n) => `Descargar (${n})`,
-  saveStep: (i, n) => (n > 1 ? `Guardar (${i}/${n})` : 'Guardar'),
   reviewButton: {
     google: 'Dejar una reseña en Google',
     gyg: 'Dejar una reseña en GetYourGuide',
@@ -284,7 +277,6 @@ const es: Dict = {
   downloadAll: 'Descargar todas las fotos',
   zipPart: (i, n) => (n > 1 ? `Archivo ${i} de ${n}` : 'Todas tus fotos'),
   zipDetail: (count, size) => `${count} fotos, ${size}`,
-  preparing: (done, total) => `Preparando ${done} de ${total}`,
   saveNow: 'Guardar',
   saved: 'Listo',
   retry: 'Reintentar',
@@ -353,7 +345,6 @@ const it: Dict = {
   selectPhoto: (name) => `Seleziona ${name}`,
   downloadAllShort: 'Scarica tutto',
   downloadSelected: (n) => `Scarica (${n})`,
-  saveStep: (i, n) => (n > 1 ? `Salva (${i}/${n})` : 'Salva'),
   reviewButton: {
     google: 'Lascia una recensione su Google',
     gyg: 'Lascia una recensione su GetYourGuide',
@@ -377,7 +368,6 @@ const it: Dict = {
   downloadAll: 'Scarica tutte le foto',
   zipPart: (i, n) => (n > 1 ? `File ${i} di ${n}` : 'Tutte le tue foto'),
   zipDetail: (count, size) => `${count} foto, ${size}`,
-  preparing: (done, total) => `Preparazione ${done} di ${total}`,
   saveNow: 'Salva',
   saved: 'Fatto',
   retry: 'Riprova',
@@ -446,7 +436,6 @@ const de: Dict = {
   selectPhoto: (name) => `${name} auswählen`,
   downloadAllShort: 'Alle herunterladen',
   downloadSelected: (n) => `Herunterladen (${n})`,
-  saveStep: (i, n) => (n > 1 ? `Sichern (${i}/${n})` : 'Sichern'),
   reviewButton: {
     google: 'Bewertung auf Google schreiben',
     gyg: 'Bewertung auf GetYourGuide schreiben',
@@ -470,7 +459,6 @@ const de: Dict = {
   downloadAll: 'Alle Fotos herunterladen',
   zipPart: (i, n) => (n > 1 ? `Datei ${i} von ${n}` : 'Alle Ihre Fotos'),
   zipDetail: (count, size) => `${count} Fotos, ${size}`,
-  preparing: (done, total) => `Vorbereitung ${done} von ${total}`,
   saveNow: 'Sichern',
   saved: 'Erledigt',
   retry: 'Erneut versuchen',
@@ -539,7 +527,6 @@ const pt: Dict = {
   selectPhoto: (name) => `Selecionar ${name}`,
   downloadAllShort: 'Baixar tudo',
   downloadSelected: (n) => `Baixar (${n})`,
-  saveStep: (i, n) => (n > 1 ? `Salvar (${i}/${n})` : 'Salvar'),
   reviewButton: {
     google: 'Deixar uma avaliação no Google',
     gyg: 'Deixar uma avaliação no GetYourGuide',
@@ -563,7 +550,6 @@ const pt: Dict = {
   downloadAll: 'Baixar todas as fotos',
   zipPart: (i, n) => (n > 1 ? `Arquivo ${i} de ${n}` : 'Todas as suas fotos'),
   zipDetail: (count, size) => `${count} fotos, ${size}`,
-  preparing: (done, total) => `Preparando ${done} de ${total}`,
   saveNow: 'Salvar',
   saved: 'Pronto',
   retry: 'Tentar de novo',
@@ -785,8 +771,10 @@ Espero que estas fotos levem você de volta a esse dia sempre que olhar para ela
   },
 }
 
-export function letterFor(lang: Lang, type: SessionType, name: string): string {
-  return `${GREETING[lang](name.trim())}\n\n${LETTERS[lang][type]}\n\n${CLOSING[lang]}`
+// The letter of a session type: the text chosen in the settings when there is
+// one, otherwise the built-in text, between the greeting and the closing.
+export function letterFor(lang: Lang, type: SessionType, name: string, standard?: string | null): string {
+  return `${GREETING[lang](name.trim())}\n\n${standard?.trim() || LETTERS[lang][type]}\n\n${CLOSING[lang]}`
 }
 
 // Removes a typed signature at the end of a custom letter, since the page adds
@@ -797,13 +785,14 @@ export function letterBody(text: string): string {
 
 // Message Yassir copies into WhatsApp to send the link.
 export function whatsappMessage(lang: Lang, name: string, url: string, until: string): string {
+  const n = name.trim()
   const m: Record<Lang, string> = {
-    en: `Hi ${name}, your photos from our session in Paris are ready. You can view and download them here:\n${url}\n\nThe link stays open for 7 days, until ${until}. I hope you love them!\nYassir, SabShots`,
-    fr: `Bonjour ${name}, vos photos de notre séance à Paris sont prêtes. Vous pouvez les voir et les télécharger ici :\n${url}\n\nLe lien reste ouvert pendant 7 jours, jusqu'au ${until}. J'espère qu'elles vous plairont !\nYassir, SabShots`,
-    es: `Hola, ${name}, tus fotos de nuestra sesión en París ya están listas. Puedes verlas y descargarlas aquí:\n${url}\n\nEl enlace estará disponible durante 7 días, hasta el ${until}. ¡Espero que te encanten!\nYassir, SabShots`,
-    it: `Ciao ${name}, le foto del nostro servizio a Parigi sono pronte. Puoi vederle e scaricarle qui:\n${url}\n\nIl link resta attivo per 7 giorni, fino al ${until}. Spero che ti piacciano!\nYassir, SabShots`,
-    de: `Hallo ${name}, Ihre Fotos von unserem Shooting in Paris sind fertig. Hier können Sie sie ansehen und herunterladen:\n${url}\n\nDer Link ist 7 Tage lang aktiv, bis zum ${until}. Ich hoffe, sie gefallen Ihnen!\nYassir, SabShots`,
-    pt: `Olá, ${name}, as suas fotos da nossa sessão em Paris estão prontas. Você pode ver e baixar aqui:\n${url}\n\nO link fica disponível por 7 dias, até ${until}. Espero que você goste!\nYassir, SabShots`,
+    en: `Hey${n ? ` ${n}` : ''},\n\nYour photos are ready 🎉\n\nYou can view and download them here: ${url}\n\nThere are plenty of shots from different angles, so you have lots to choose from!\n\nThe link stays open for 7 days, until ${until}.\n\nI hope you love them 😄`,
+    fr: `Hello${n ? ` ${n}` : ''},\n\nVos photos sont prêtes 🎉\n\nVous pouvez les voir et les télécharger ici : ${url}\n\nIl y a plein de photos sous différents angles, vous avez largement de quoi choisir !\n\nLe lien reste ouvert 7 jours, jusqu'au ${until}.\n\nJ'espère qu'elles vous plairont 😄`,
+    es: `¡Hola${n ? `, ${n}` : ''}!\n\nTus fotos ya están listas 🎉\n\nPuedes verlas y descargarlas aquí: ${url}\n\nHay muchísimas fotos desde distintos ángulos, ¡así que tienes mucho donde elegir!\n\nEl enlace estará abierto 7 días, hasta el ${until}.\n\nEspero que te encanten 😄`,
+    it: `Ciao${n ? ` ${n}` : ''},\n\nLe tue foto sono pronte 🎉\n\nPuoi vederle e scaricarle qui: ${url}\n\nCi sono tantissimi scatti da angolazioni diverse, quindi hai l'imbarazzo della scelta!\n\nIl link resta attivo per 7 giorni, fino al ${until}.\n\nSpero che ti piacciano 😄`,
+    de: `Hallo${n ? ` ${n}` : ''},\n\nIhre Fotos sind fertig 🎉\n\nHier können Sie sie ansehen und herunterladen: ${url}\n\nEs gibt viele Aufnahmen aus verschiedenen Blickwinkeln, Sie haben also reichlich Auswahl!\n\nDer Link ist 7 Tage lang aktiv, bis zum ${until}.\n\nIch hoffe, sie gefallen Ihnen 😄`,
+    pt: `Oi${n ? `, ${n}` : ''}!\n\nSuas fotos estão prontas 🎉\n\nVocê pode ver e baixar aqui: ${url}\n\nTem muitas fotos de ângulos diferentes, então você tem bastante para escolher!\n\nO link fica aberto por 7 dias, até ${until}.\n\nEspero que você ame 😄`,
   }
   return m[lang]
 }

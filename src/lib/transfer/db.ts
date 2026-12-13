@@ -28,7 +28,51 @@ export interface D1Like {
 }
 
 export async function getSession(db: D1Like, code: string): Promise<TransferSession | null> {
-  return db.prepare('SELECT * FROM sessions WHERE code = ?').bind(code).first<TransferSession>()
+  return db.prepare("SELECT * FROM sessions WHERE code = ? AND status != 'removed'").bind(code).first<TransferSession>()
+}
+
+// ---------- protection against guessed links ----------
+
+const GUARD_WINDOW = 60 * 60 * 1000
+export const GUARD_MAX_MISSES = 20
+
+// Looks a code up and, in the same round trip, tells whether this visitor
+// tried too many wrong codes in the last hour. Without the guard table (not
+// created yet), the lookup still works.
+export async function lookupSession(db: D1Like, code: string, ip: string): Promise<{ session: TransferSession | null; blocked: boolean }> {
+  try {
+    const [found, guard] = (await db.batch([
+      db.prepare("SELECT * FROM sessions WHERE code = ? AND status != 'removed'").bind(code),
+      db.prepare('SELECT misses FROM guard WHERE ip = ? AND since > ?').bind(ip, Date.now() - GUARD_WINDOW),
+    ])) as [D1Result<TransferSession>, D1Result<{ misses: number }>]
+    return { session: found.results[0] ?? null, blocked: (guard.results[0]?.misses ?? 0) >= GUARD_MAX_MISSES }
+  } catch {
+    return { session: await getSession(db, code), blocked: false }
+  }
+}
+
+// Counts a wrong code for this visitor (a new one-hour window starts when the
+// previous one is over).
+export async function recordMiss(db: D1Like, ip: string): Promise<void> {
+  const now = Date.now()
+  await db
+    .prepare(
+      `INSERT INTO guard (ip, misses, since) VALUES (?1, 1, ?2)
+       ON CONFLICT (ip) DO UPDATE SET
+         misses = CASE WHEN since > ?3 THEN misses + 1 ELSE 1 END,
+         since = CASE WHEN since > ?3 THEN since ELSE ?2 END`
+    )
+    .bind(ip, now, now - GUARD_WINDOW)
+    .run()
+    .catch(() => {})
+}
+
+export async function cleanGuard(db: D1Like, now = Date.now()): Promise<void> {
+  await db
+    .prepare('DELETE FROM guard WHERE since < ?')
+    .bind(now - DAY)
+    .run()
+    .catch(() => {})
 }
 
 export interface SessionSummary extends TransferSession {
@@ -49,7 +93,7 @@ export async function listSessions(db: D1Like): Promise<SessionSummary[]> {
         (SELECT COUNT(*) FROM events e WHERE e.code = s.code AND e.type = 'offer') AS offers,
         (SELECT MAX(at) FROM events e WHERE e.code = s.code AND e.type = 'open') AS last_open
        FROM sessions s
-       WHERE s.status != 'deleted' OR s.deleted_at > ?
+       WHERE s.status != 'removed' AND (s.status != 'deleted' OR s.deleted_at > ?)
        ORDER BY s.created_at DESC
        LIMIT 200`
     )
@@ -68,8 +112,9 @@ export interface NewSession {
 }
 
 export async function createSession(db: D1Like, s: NewSession): Promise<string> {
-  // A collision is astronomically unlikely, but the primary key makes it safe.
-  for (let attempt = 0; attempt < 3; attempt++) {
+  // A collision is very unlikely, and the primary key makes it safe: removed
+  // deliveries keep their row, so an old link never opens someone else's photos.
+  for (let attempt = 0; attempt < 6; attempt++) {
     const code = generateCode()
     try {
       await db
@@ -81,7 +126,7 @@ export async function createSession(db: D1Like, s: NewSession): Promise<string> 
         .run()
       return code
     } catch (err) {
-      if (attempt === 2) throw err
+      if (attempt === 5) throw err
     }
   }
   throw new Error('code generation failed')
@@ -121,6 +166,22 @@ export async function markDeleted(db: D1Like, code: string): Promise<void> {
   ])
 }
 
+// "Delete the delivery": photos already erased, personal details and history
+// removed, hidden from the admin. The row stays so its code is never reused.
+export async function removeSession(db: D1Like, code: string): Promise<void> {
+  await db.batch([
+    db
+      .prepare(
+        `UPDATE sessions SET status = 'removed', client_name = '', phone = NULL, letter = NULL, note = NULL,
+           deleted_at = COALESCE(deleted_at, ?), photo_count = 0, total_bytes = 0
+         WHERE code = ?`
+      )
+      .bind(Date.now(), code),
+    db.prepare('DELETE FROM photos WHERE code = ?').bind(code),
+    db.prepare('DELETE FROM events WHERE code = ?').bind(code),
+  ])
+}
+
 export async function listPhotos(db: D1Like, code: string): Promise<TransferPhoto[]> {
   const { results } = await db
     .prepare('SELECT idx, name, size, crc32, width, height FROM photos WHERE code = ? ORDER BY idx')
@@ -144,6 +205,17 @@ export async function upsertPhoto(db: D1Like, code: string, p: TransferPhoto): P
 
 export async function deletePhoto(db: D1Like, code: string, idx: number): Promise<void> {
   await db.batch([db.prepare('DELETE FROM photos WHERE code = ? AND idx = ?').bind(code, idx), refreshCounts(db, code)])
+}
+
+// Several photos at once (selection in the admin). The cover falls back to the
+// first photo when it is among them.
+export async function deletePhotos(db: D1Like, code: string, idxs: number[]): Promise<void> {
+  const list = JSON.stringify(idxs)
+  await db.batch([
+    db.prepare('DELETE FROM photos WHERE code = ?1 AND idx IN (SELECT value FROM json_each(?2))').bind(code, list),
+    db.prepare('UPDATE sessions SET cover_idx = NULL WHERE code = ?1 AND cover_idx IN (SELECT value FROM json_each(?2))').bind(code, list),
+    refreshCounts(db, code),
+  ])
 }
 
 function refreshCounts(db: D1Like, code: string): D1Statement {
@@ -193,7 +265,7 @@ export async function sessionsToErase(db: D1Like, now = Date.now()): Promise<str
   const { results } = await db
     .prepare(
       `SELECT code FROM sessions
-       WHERE status != 'deleted' AND (
+       WHERE status NOT IN ('deleted', 'removed') AND (
          (grace_until IS NOT NULL AND grace_until < ?) OR
          (status = 'draft' AND created_at < ?)
        )
