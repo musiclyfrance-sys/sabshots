@@ -113,8 +113,8 @@ const en: Dict = {
   close: 'Close',
   previous: 'Previous photo',
   next: 'Next photo',
-  reviewTitle: 'Did you enjoy your session?',
-  reviewText: 'A review only takes a minute, and it helps other travellers find me. Thank you so much for your support.',
+  reviewTitle: 'The last word is yours',
+  reviewText: 'Somewhere, a traveller is still wondering whether to book a photo session in Paris. A few words from you could help them say yes, and it would be the loveliest thank-you I could ask for.',
   offersTitle: 'To make the most of your photos',
   offers: {
     retouch: {
@@ -209,8 +209,8 @@ const fr: Dict = {
   close: 'Fermer',
   previous: 'Photo précédente',
   next: 'Photo suivante',
-  reviewTitle: 'Votre séance vous a plu ?',
-  reviewText: "Un avis ne prend qu'une minute et aide d'autres voyageurs à me trouver. Merci infiniment pour votre soutien.",
+  reviewTitle: 'À vous le mot de la fin',
+  reviewText: "Quelque part, un voyageur hésite encore à réserver sa séance photo à Paris. Quelques mots de votre part peuvent l'aider à se lancer, et ce serait pour moi le plus beau des mercis.",
   offersTitle: 'Pour profiter encore plus de vos photos',
   offers: {
     retouch: {
@@ -305,8 +305,8 @@ const es: Dict = {
   close: 'Cerrar',
   previous: 'Foto anterior',
   next: 'Foto siguiente',
-  reviewTitle: '¿Te gustó tu sesión?',
-  reviewText: 'Una reseña solo lleva un minuto y ayuda a otros viajeros a encontrarme. Muchísimas gracias por tu apoyo.',
+  reviewTitle: 'La última palabra es tuya',
+  reviewText: 'En algún lugar, un viajero todavía duda si reservar su sesión de fotos en París. Unas palabras tuyas pueden ayudarle a decidirse, y para mí sería el mejor de los agradecimientos.',
   offersTitle: 'Para sacar aún más partido a tus fotos',
   offers: {
     retouch: {
@@ -401,8 +401,8 @@ const it: Dict = {
   close: 'Chiudi',
   previous: 'Foto precedente',
   next: 'Foto successiva',
-  reviewTitle: 'Ti è piaciuto il servizio?',
-  reviewText: 'Una recensione richiede solo un minuto e aiuta altri viaggiatori a trovarmi. Grazie di cuore per il tuo sostegno.',
+  reviewTitle: "L'ultima parola è tua",
+  reviewText: 'Da qualche parte, un viaggiatore è ancora indeciso se prenotare il suo servizio fotografico a Parigi. Poche parole da parte tua possono aiutarlo a decidersi, e per me sarebbe il grazie più bello.',
   offersTitle: 'Per goderti ancora di più le tue foto',
   offers: {
     retouch: {
@@ -497,8 +497,8 @@ const de: Dict = {
   close: 'Schließen',
   previous: 'Vorheriges Foto',
   next: 'Nächstes Foto',
-  reviewTitle: 'Hat Ihnen das Shooting gefallen?',
-  reviewText: 'Eine Bewertung dauert nur eine Minute und hilft anderen Reisenden, mich zu finden. Vielen herzlichen Dank für Ihre Unterstützung.',
+  reviewTitle: 'Das letzte Wort haben Sie',
+  reviewText: 'Irgendwo überlegt gerade jemand, ob er ein Fotoshooting in Paris buchen soll. Ein paar Worte von Ihnen können ihm die Entscheidung leichter machen, und für mich wäre das das schönste Dankeschön.',
   offersTitle: 'Damit Sie noch mehr von Ihren Fotos haben',
   offers: {
     retouch: {
@@ -593,8 +593,8 @@ const pt: Dict = {
   close: 'Fechar',
   previous: 'Foto anterior',
   next: 'Próxima foto',
-  reviewTitle: 'Você gostou da sua sessão?',
-  reviewText: 'Uma avaliação leva só um minuto e ajuda outros viajantes a me encontrar. Muito obrigado pelo seu apoio.',
+  reviewTitle: 'A última palavra é sua',
+  reviewText: 'Em algum lugar, um viajante ainda está em dúvida se reserva a sua sessão de fotos em Paris. Algumas palavras suas podem ajudá-lo a se decidir, e para mim seria o melhor agradecimento.',
   offersTitle: 'Para aproveitar ainda mais as suas fotos',
   offers: {
     retouch: {

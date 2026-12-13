@@ -289,7 +289,7 @@ export default function TransferView(props: TransferViewProps) {
       {/* Title and letter */}
       <section className="mx-auto flex w-full max-w-[720px] flex-col items-center gap-6 px-5 pb-2 pt-12 text-center sm:px-8 sm:pt-16">
         <h1 className="m-0 text-[clamp(32px,8vw,52px)] font-medium leading-[1.1] text-[rgb(1,1,1)]">{dict.heroTitle}</h1>
-        <LetterEnvelope dict={dict} text={letter} signature={SIGNATURE} />
+        <LetterEnvelope dict={dict} text={letter} signature={SIGNATURE} tint={pile[0] ? photoUrl(code, pile[0].idx, 'thumb') : undefined} />
       </section>
 
       {/* Download */}

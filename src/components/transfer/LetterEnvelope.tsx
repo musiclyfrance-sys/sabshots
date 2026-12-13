@@ -11,10 +11,13 @@ interface Props {
   dict: Dict
   text: string
   signature: string
+  // A photo of the session, blurred behind frosted glass so the letter card
+  // takes the colours of the client's own pictures.
+  tint?: string
   onOpen?: () => void
 }
 
-export default function LetterEnvelope({ dict, text, signature, onOpen }: Props) {
+export default function LetterEnvelope({ dict, text, signature, tint, onOpen }: Props) {
   const [open, setOpen] = useState(false)
   const id = useId()
 
@@ -24,10 +27,14 @@ export default function LetterEnvelope({ dict, text, signature, onOpen }: Props)
   }
 
   return (
-    <div
-      data-open={open}
-      className="group w-full max-w-[560px] rounded-[22px] border border-[rgb(226,229,235)] bg-white/70 text-left transition-colors duration-300 data-[open=true]:bg-white"
-    >
+    <div data-open={open} className="tx-letter-card group relative isolate w-full max-w-[560px] overflow-hidden rounded-[22px] text-left">
+      {tint && (
+        <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element -- private photo served by the Worker */}
+          <img src={tint} alt="" className="tx-letter-tint h-full w-full object-cover" />
+        </span>
+      )}
+      <span className="tx-letter-glass pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
       <button
         type="button"
         aria-expanded={open}
@@ -47,7 +54,7 @@ export default function LetterEnvelope({ dict, text, signature, onOpen }: Props)
       <div className="tx-collapse" data-open={open} id={id} inert={!open}>
         <div>
           <div className="tx-letter-paper px-5 pb-6 sm:px-7">
-            <div className="mb-5 h-px bg-[rgb(236,238,242)]" />
+            <div className="mb-5 h-px bg-[rgba(16,24,40,0.08)]" />
             <p className="m-0 whitespace-pre-line text-[16px] leading-[1.75] text-[rgb(38,38,38)]">{text}</p>
             <p className={`${signatureFont.className} m-0 mt-3 text-[34px] leading-none text-[rgb(20,20,20)]`}>{signature}</p>
           </div>
@@ -57,20 +64,21 @@ export default function LetterEnvelope({ dict, text, signature, onOpen }: Props)
   )
 }
 
-// Small envelope in the same black line style as the site icons: the flap
-// flips up and the letter slides out when it opens.
+// Closed envelope in the line style of the site icons: one soft V and round
+// corners. When it opens, the front flap folds away, the back flap rises and
+// the letter slides out.
 function Envelope() {
-  const line = { stroke: 'rgb(1,1,1)', strokeWidth: 1.4, strokeLinejoin: 'round' as const }
+  const line = { stroke: 'rgb(1,1,1)', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
   return (
     <span className="tx-nudge block shrink-0" aria-hidden="true">
       <svg width="44" height="36" viewBox="0 0 44 36" fill="none" overflow="visible">
-        <rect x="2" y="9" width="40" height="25" rx="3" fill="white" {...line} />
-        <path className="tx-flap" d="M5 9h34a3 3 0 013 3v.4L22 24 2 12.4V12a3 3 0 013-3z" fill="white" {...line} />
+        <path className="tx-flap-back" d="M5.5 8.7L19.6-1.4Q22-3.1 24.4-1.4L38.5 8.7" {...line} />
         <g className="tx-peek">
-          <rect x="8" y="11" width="28" height="19" rx="1.5" fill="white" {...line} />
-          <path d="M12.5 16.5h15M12.5 20.5h19" stroke="rgb(1,1,1)" strokeWidth="1.2" strokeLinecap="round" opacity="0.35" />
+          <rect x="11.5" y="12" width="21" height="17" rx="2.5" fill="white" {...line} />
+          <path d="M15 14.5h14" {...line} strokeWidth="1.3" opacity="0.35" />
         </g>
-        <path d="M2 15l20 11 20-11v16a3 3 0 01-3 3H5a3 3 0 01-3-3V15z" fill="white" {...line} />
+        <rect x="3" y="8" width="38" height="26" rx="5.5" fill="white" {...line} />
+        <path className="tx-flap-front" d="M5.5 9.5L19.6 19.6Q22 21.3 24.4 19.6L38.5 9.5" {...line} />
       </svg>
     </span>
   )
