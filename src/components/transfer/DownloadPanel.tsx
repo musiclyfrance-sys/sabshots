@@ -45,11 +45,15 @@ interface Props {
 type Row = { status: 'idle' | 'loading' | 'ready' | 'done' | 'error'; done: number }
 
 const rowClass =
-  'flex items-center justify-between gap-3 rounded-[18px] bg-[rgb(245,246,249)] py-2.5 pl-3.5 pr-2.5 tabular-nums sm:pl-5'
+  'flex items-center justify-between gap-2 rounded-[18px] bg-[rgb(245,246,249)] py-2.5 pl-3.5 pr-2.5 tabular-nums sm:gap-3 sm:pl-5'
 
 export default function DownloadPanel({ code, photos, zip, dict, lang, mode, defaultMode, onMode, whatsapp, availableUntil, onAllDone }: Props) {
+  // iPhone: groups of 10, because Safari has to hold every photo of a group in
+  // memory before the share sheet opens. Android: one row, the photos simply
+  // download one after the other.
+  const size = mode === 'share' ? BATCH_SIZE : Math.max(1, photos.length)
   const batches: ViewPhoto[][] = []
-  for (let i = 0; i < photos.length; i += BATCH_SIZE) batches.push(photos.slice(i, i + BATCH_SIZE))
+  for (let i = 0; i < photos.length; i += size) batches.push(photos.slice(i, i + size))
 
   const [rows, setRows] = useState<Record<string, Row>>({})
   const [saved, setSaved] = useState<Set<string>>(() => new Set())
@@ -86,7 +90,7 @@ export default function DownloadPanel({ code, photos, zip, dict, lang, mode, def
     )
   }
 
-  const range = (b: number) => ({ from: b * BATCH_SIZE + 1, to: b * BATCH_SIZE + batches[b].length })
+  const range = (b: number) => ({ from: b * size + 1, to: b * size + batches[b].length })
 
   // ---------- iPhone ----------
   const prepare = async (b: number) => {
@@ -168,7 +172,7 @@ export default function DownloadPanel({ code, photos, zip, dict, lang, mode, def
 
       {mode !== 'zip' && batches.length > 1 && (
         <div
-          className={`h-1.5 w-full overflow-hidden rounded-full bg-[rgb(232,234,240)] transition-opacity duration-300 ${batchesSaved > 0 ? 'opacity-100' : 'opacity-0'}`}
+          className={`h-1.5 w-full overflow-hidden rounded-full bg-[rgb(232,234,240)] transition-opacity duration-300 ${progress > 0 ? 'opacity-100' : 'opacity-0'}`}
           aria-hidden="true"
         >
           <div
@@ -213,7 +217,7 @@ export default function DownloadPanel({ code, photos, zip, dict, lang, mode, def
                         : dict.download
               return (
                 <li key={key} className={rowClass}>
-                  <RowLabel done={saved.has(key)} title={dict.saveBatch(from, to)} />
+                  <RowLabel done={saved.has(key)} title={batches.length === 1 ? dict.zipPart(1, 1) : dict.saveBatch(from, to)} />
                   <ActionButton state={state} label={label} onClick={() => onRow(b, row.status)} />
                 </li>
               )
@@ -262,7 +266,7 @@ function RowLabel({ done, title, detail }: { done: boolean; title: string; detai
         <CheckIcon size={12} />
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-[15px] text-[rgb(1,1,1)]">{title}</span>
+        <span className="text-[15px] leading-[1.3] text-[rgb(1,1,1)]">{title}</span>
         {detail && <span className="text-[13px] text-[rgb(124,124,124)]">{detail}</span>}
       </span>
     </span>

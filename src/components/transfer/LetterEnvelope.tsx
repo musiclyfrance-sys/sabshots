@@ -27,7 +27,7 @@ export default function LetterEnvelope({ dict, text, signature, tint, onOpen }: 
   }
 
   return (
-    <div data-open={open} className="tx-letter-card group relative isolate w-full max-w-[560px] overflow-hidden rounded-[22px] text-left">
+    <div data-open={open} className="tx-letter-card group relative isolate w-full overflow-hidden rounded-[24px] text-left">
       {tint && (
         <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element -- private photo served by the Worker */}
@@ -40,7 +40,7 @@ export default function LetterEnvelope({ dict, text, signature, tint, onOpen }: 
         aria-expanded={open}
         aria-controls={id}
         onClick={toggle}
-        className="flex min-h-[64px] w-full items-center gap-3.5 rounded-[22px] px-4 py-2.5 text-left sm:px-5"
+        className="flex min-h-[68px] w-full items-center gap-3.5 rounded-[24px] px-4 py-3 text-left sm:px-6"
       >
         <Envelope />
         <span className="flex min-w-0 flex-1 flex-col">
@@ -64,21 +64,24 @@ export default function LetterEnvelope({ dict, text, signature, tint, onOpen }: 
   )
 }
 
-// Closed envelope in the line style of the site icons: one soft V and round
-// corners. When it opens, the front flap folds away, the back flap rises and
-// the letter slides out.
+// Envelope in the line style of the site icons. Closed: one soft V. Open: the
+// same flap tips up into a point and the fold of the pocket stays visible,
+// like the open envelope of iOS.
 function Envelope() {
   const line = { stroke: 'rgb(1,1,1)', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  // The flap hinges where the rounded top corners turn (45 degrees on the arc).
+  const v = 'M4.6 9.6L19.6 19.6Q22 21.2 24.4 19.6L39.4 9.6'
   return (
     <span className="tx-nudge block shrink-0" aria-hidden="true">
       <svg width="44" height="36" viewBox="0 0 44 36" fill="none" overflow="visible">
-        <path className="tx-flap-back" d="M5.5 8.7L19.6-1.4Q22-3.1 24.4-1.4L38.5 8.7" {...line} />
-        <g className="tx-peek">
-          <rect x="11.5" y="12" width="21" height="17" rx="2.5" fill="white" {...line} />
-          <path d="M15 14.5h14" {...line} strokeWidth="1.3" opacity="0.35" />
+        <rect x="3" y="8" width="38" height="26" rx="5.5" fill="white" />
+        <g className="tx-env-flap">
+          <path d="M4.6 9.6L19.6 19.6Q22 21.2 24.4 19.6L39.4 9.6Z" fill="white" />
+          <path d={v} {...line} />
         </g>
-        <rect x="3" y="8" width="38" height="26" rx="5.5" fill="white" {...line} />
-        <path className="tx-flap-front" d="M5.5 9.5L19.6 19.6Q22 21.3 24.4 19.6L38.5 9.5" {...line} />
+        <path d={v} {...line} />
+        <path d="M4.6 9.6A5.5 5.5 0 003 13.5v15A5.5 5.5 0 008.5 34h27a5.5 5.5 0 005.5-5.5v-15a5.5 5.5 0 00-1.6-3.9" {...line} />
+        <path className="tx-env-lid" d="M4.6 9.6A5.5 5.5 0 018.5 8h27a5.5 5.5 0 013.9 1.6" {...line} />
       </svg>
     </span>
   )

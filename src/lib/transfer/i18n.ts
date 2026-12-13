@@ -114,7 +114,7 @@ const en: Dict = {
   previous: 'Previous photo',
   next: 'Next photo',
   reviewTitle: 'The last word is yours',
-  reviewText: 'Somewhere, a traveller is still wondering whether to book a photo session in Paris. A few words from you could help them say yes, and it would be the loveliest thank-you I could ask for.',
+  reviewText: "Your review helps the next traveller make up their mind. It's the best thank-you you could give me.",
   offersTitle: 'To make the most of your photos',
   offers: {
     retouch: {
@@ -210,7 +210,7 @@ const fr: Dict = {
   previous: 'Photo précédente',
   next: 'Photo suivante',
   reviewTitle: 'À vous le mot de la fin',
-  reviewText: "Quelque part, un voyageur hésite encore à réserver sa séance photo à Paris. Quelques mots de votre part peuvent l'aider à se lancer, et ce serait pour moi le plus beau des mercis.",
+  reviewText: "Votre avis aide le prochain voyageur à se décider. C'est le plus beau merci que vous puissiez me faire.",
   offersTitle: 'Pour profiter encore plus de vos photos',
   offers: {
     retouch: {
@@ -306,7 +306,7 @@ const es: Dict = {
   previous: 'Foto anterior',
   next: 'Foto siguiente',
   reviewTitle: 'La última palabra es tuya',
-  reviewText: 'En algún lugar, un viajero todavía duda si reservar su sesión de fotos en París. Unas palabras tuyas pueden ayudarle a decidirse, y para mí sería el mejor de los agradecimientos.',
+  reviewText: 'Tu reseña ayuda al próximo viajero a decidirse. Es el mejor agradecimiento que podrías darme.',
   offersTitle: 'Para sacar aún más partido a tus fotos',
   offers: {
     retouch: {
@@ -402,7 +402,7 @@ const it: Dict = {
   previous: 'Foto precedente',
   next: 'Foto successiva',
   reviewTitle: "L'ultima parola è tua",
-  reviewText: 'Da qualche parte, un viaggiatore è ancora indeciso se prenotare il suo servizio fotografico a Parigi. Poche parole da parte tua possono aiutarlo a decidersi, e per me sarebbe il grazie più bello.',
+  reviewText: 'La tua recensione aiuta il prossimo viaggiatore a decidersi. È il grazie più bello che potresti farmi.',
   offersTitle: 'Per goderti ancora di più le tue foto',
   offers: {
     retouch: {
@@ -498,7 +498,7 @@ const de: Dict = {
   previous: 'Vorheriges Foto',
   next: 'Nächstes Foto',
   reviewTitle: 'Das letzte Wort haben Sie',
-  reviewText: 'Irgendwo überlegt gerade jemand, ob er ein Fotoshooting in Paris buchen soll. Ein paar Worte von Ihnen können ihm die Entscheidung leichter machen, und für mich wäre das das schönste Dankeschön.',
+  reviewText: 'Ihre Bewertung hilft dem nächsten Reisenden bei seiner Entscheidung. Ein schöneres Dankeschön gibt es für mich nicht.',
   offersTitle: 'Damit Sie noch mehr von Ihren Fotos haben',
   offers: {
     retouch: {
@@ -594,7 +594,7 @@ const pt: Dict = {
   previous: 'Foto anterior',
   next: 'Próxima foto',
   reviewTitle: 'A última palavra é sua',
-  reviewText: 'Em algum lugar, um viajante ainda está em dúvida se reserva a sua sessão de fotos em Paris. Algumas palavras suas podem ajudá-lo a se decidir, e para mim seria o melhor agradecimento.',
+  reviewText: 'Sua avaliação ajuda o próximo viajante a se decidir. É o melhor agradecimento que você pode me dar.',
   offersTitle: 'Para aproveitar ainda mais as suas fotos',
   offers: {
     retouch: {

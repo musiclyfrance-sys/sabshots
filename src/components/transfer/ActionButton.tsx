@@ -18,7 +18,7 @@ interface Props {
 }
 
 const base = 'tx-press inline-flex shrink-0 items-center justify-center gap-2 rounded-full no-underline select-none disabled:cursor-default'
-const sizes = { md: 'min-h-[44px] px-5 text-[14px]', lg: 'min-h-[48px] px-6 text-[15px]' }
+const sizes = { md: 'min-h-[44px] px-4 text-[14px] min-[400px]:px-5', lg: 'min-h-[48px] px-6 text-[15px]' }
 
 function look(state: ActionState, tone: 'dark' | 'light'): string {
   if (state === 'done') return 'tx-pop bg-[rgb(220,246,229)] text-[rgb(20,120,60)]'
@@ -30,16 +30,17 @@ function look(state: ActionState, tone: 'dark' | 'light'): string {
 export default function ActionButton({ state, label, onClick, href, size = 'md', tone = 'dark', className = '' }: Props) {
   // The green class is added each time the button turns green, which replays
   // the pop animation.
+  // On narrow phones the label alone keeps the row on one line, whatever the state.
+  const narrowHidden = size === 'md' ? 'hidden min-[400px]:block' : 'block'
   const icon =
     state === 'done' ? (
-      <span className="tx-check-in">
+      <span className={`tx-check-in ${narrowHidden}`}>
         <CheckIcon size={17} />
       </span>
     ) : state === 'busy' ? (
       <SpinnerIcon size={16} />
     ) : (
-      // On narrow phones the label alone keeps the row readable.
-      <span className={size === 'md' ? 'hidden min-[400px]:block' : 'block'}>
+      <span className={narrowHidden}>
         <DownloadIcon size={16} />
       </span>
     )

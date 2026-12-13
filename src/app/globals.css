@@ -576,20 +576,17 @@ img {
 /* Letter card: frosted glass over a blurred photo of the session. */
 .tx-letter-card { background: #fff; box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.06), 0 12px 32px -20px rgba(16, 24, 40, 0.28); }
 .tx-letter-tint { transform: scale(1.6); filter: blur(26px) saturate(1.9) brightness(1.08); }
-.tx-letter-glass { background: rgba(255, 255, 255, 0.58); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9); transition: background-color 400ms ease; }
+.tx-letter-glass { background: rgba(255, 255, 255, 0.58); transition: background-color 400ms ease; }
 [data-open='true'] > .tx-letter-glass { background: rgba(255, 255, 255, 0.86); }
 
-/* Envelope: the front flap folds away, the back flap rises, then the letter
-   slides out. Closing plays the same steps backwards. */
+/* Envelope: the flap tips up on its hinge and the top edge fades away.
+   Closing plays it backwards. */
 @keyframes txNudge { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-7deg); } 60% { transform: rotate(5deg); } }
 .tx-nudge { transform-origin: 50% 80%; animation: txNudge 700ms var(--tx-ease-out) 1.4s 1 both; }
-.tx-flap-front, .tx-flap-back { transform-box: view-box; transform-origin: 22px 9px; }
-.tx-flap-front { opacity: 1; transform: none; transition: transform 200ms var(--tx-ease-out) 220ms, opacity 0ms linear 220ms; }
-.tx-flap-back { opacity: 0; transform: scaleY(0); transition: transform 140ms cubic-bezier(0.55, 0, 1, 0.45) 100ms, opacity 0ms linear 240ms; }
-.tx-peek { opacity: 0; transform: none; transition: transform 160ms ease-in, opacity 120ms ease 40ms; }
-[data-open='true'] .tx-flap-front { opacity: 0; transform: scaleY(0); transition: transform 140ms cubic-bezier(0.55, 0, 1, 0.45), opacity 0ms linear 140ms; }
-[data-open='true'] .tx-flap-back { opacity: 1; transform: none; transition: transform 200ms var(--tx-ease-out) 130ms, opacity 0ms linear 130ms; }
-[data-open='true'] .tx-peek { opacity: 1; transform: translateY(-8px); transition: transform 280ms var(--tx-ease-out) 250ms, opacity 160ms ease 250ms; }
+.tx-env-flap { transform-box: view-box; transform-origin: 22px 9.6px; transition: transform 300ms cubic-bezier(0.65, 0, 0.35, 1); }
+.tx-env-lid { transition: opacity 160ms ease 170ms; }
+[data-open='true'] .tx-env-flap { transform: scaleY(-1); }
+[data-open='true'] .tx-env-lid { opacity: 0; transition: opacity 120ms ease; }
 .tx-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--tx-ease-out); }
 .tx-collapse[data-open='true'] { grid-template-rows: 1fr; }
 .tx-collapse > div { min-height: 0; overflow: hidden; }
@@ -601,6 +598,6 @@ img {
   .tx-page-in, .tx-sheet-in, .tx-menu-in { animation-name: txFade; }
   .tx-page-out, .tx-sheet-out { animation-name: txFadeOut; }
   .tx-press:active:not(:disabled) { transform: none; }
-  .tx-flap-front, .tx-flap-back, .tx-peek, .tx-collapse, .tx-letter-glass { transition: none; }
+  .tx-env-flap, .tx-env-lid, .tx-collapse, .tx-letter-glass { transition: none; }
   .tx-letter-paper, [data-open='true'] .tx-letter-paper { transform: none; }
 }

@@ -287,13 +287,13 @@ export default function TransferView(props: TransferViewProps) {
       {header}
 
       {/* Title and letter */}
-      <section className="mx-auto flex w-full max-w-[720px] flex-col items-center gap-6 px-5 pb-2 pt-12 text-center sm:px-8 sm:pt-16">
+      <section className="mx-auto flex w-full max-w-[720px] flex-col items-center gap-8 px-5 pt-12 text-center sm:gap-10 sm:px-8 sm:pt-16">
         <h1 className="m-0 text-[clamp(32px,8vw,52px)] font-medium leading-[1.1] text-[rgb(1,1,1)]">{dict.heroTitle}</h1>
         <LetterEnvelope dict={dict} text={letter} signature={SIGNATURE} tint={pile[0] ? photoUrl(code, pile[0].idx, 'thumb') : undefined} />
       </section>
 
       {/* Download */}
-      <section id="download" className="mx-auto w-full max-w-[720px] scroll-mt-6 px-5 pt-6 sm:px-8">
+      <section id="download" className="mx-auto w-full max-w-[720px] scroll-mt-6 px-5 pt-10 sm:px-8 sm:pt-12">
         <div className={`${primaryCard} px-4 sm:px-8`}>
           <DownloadPanel
             code={code}
@@ -312,14 +312,14 @@ export default function TransferView(props: TransferViewProps) {
       </section>
 
       {/* Gallery entry */}
-      <section className="mx-auto w-full max-w-[720px] px-5 pt-5 sm:px-8">
-        <button type="button" onClick={openGallery} className={`${primaryCard} tx-press tx-pile flex w-full items-center gap-5 text-left`}>
+      <section className="mx-auto w-full max-w-[720px] px-5 pt-6 sm:px-8">
+        <button type="button" onClick={openGallery} className={`${primaryCard} tx-press tx-pile flex w-full items-center gap-4 text-left sm:gap-5`}>
           <PhotoPile code={code} photos={pile} />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-[19px] font-medium text-[rgb(1,1,1)] sm:text-[21px]">{dict.galleryOpen}</span>
+            <span className="text-[18px] font-medium text-[rgb(1,1,1)] min-[380px]:text-[19px] sm:text-[21px]">{dict.galleryOpen}</span>
             <span className="text-[14px] leading-[1.45] text-[rgb(110,110,110)]">{dict.gallerySub}</span>
           </span>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgb(1,1,1)] text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgb(1,1,1)] text-white sm:h-10 sm:w-10">
             <ChevronRightIcon size={18} />
           </span>
         </button>
