@@ -632,142 +632,142 @@ export const SIGNATURE = 'Yassir'
 
 export const LETTERS: Record<Lang, Record<SessionType, string>> = {
   en: {
-    solo: `Thank you for that walk through Paris. A solo session is never easy, and yet you found your rhythm very quickly. My favourite shots are the ones where you forgot about the camera.
+    solo: `Thank you for that walk through Paris. Posing in front of a camera is never easy, and yet you found your feet very quickly. I looked for the angles and the light that suited you best.
 
-Take your time going through them. I hope they bring you back to Paris a little, every time you look.`,
-    couple: `Thank you for letting me tag along on your walk together. I spent the session watching for the moments between poses, when you stopped paying attention to me. Those are often the best photos.
+I hope you enjoy looking at these photos as much as I enjoyed taking them.`,
+    couple: `Thank you for making a little room for me in your day in Paris. It was a real pleasure to photograph you together, and I chose every image with care.
 
-They are yours now. Print one or two, and come back to them on the days you miss Paris.`,
-    proposal: `I think I was almost as nervous as you were. Thank you for trusting me with that moment, there is no second take on a proposal. And that yes is one I won't forget.
+I hope these photos take you back to that moment, and that one or two end up framed at home.`,
+    proposal: `Congratulations to you both! There is no second take on a proposal, so thank you for trusting me with that moment. I was happy to be there to see it.
 
-Congratulations to you both. I hope these photos let you relive the scene every time you open them.`,
-    honeymoon: `Congratulations on your wedding! Thank you for saving a little of your honeymoon for a session with me. You were easy to photograph, you never stopped smiling.
+I hope these photos remind you for a long time of what you felt right then.`,
+    honeymoon: `Congratulations on your wedding! Thank you for setting aside a little of your honeymoon for this session. It is always a pleasure to photograph two people who have just said yes.
 
-I hope these photos find a place next to your wedding album, and that you look at them again on every anniversary.`,
-    family: `Thank you for this family session. Not everything went to plan, and that's a good thing: the most honest photos often happen in those moments.
+I hope these photos find a place next to your wedding pictures, and that you bring them out again on every anniversary.`,
+    family: `Thank you for this family session. It was a pleasure to spend this time with you in Paris, and I made sure everyone had their place in the photos.
 
-I hope a few of them end up on a wall or in an album, and that they remind you of this trip to Paris for a long time.`,
-    friends: `Thank you for this session with your friends. I rarely laugh that much at work. You were relaxed from the very first photo, which made my job very easy.
+I hope they make you smile for a long time, and that one of them ends up in a frame at home.`,
+    friends: `Thank you for the lovely time together in Paris. I made sure everyone looked their best in the photos. Feel free to share them with each other, that is what they are for.
 
-Share them with the whole group. I hope they remind you of this trip and of all the jokes only you understand.`,
-    birthday: `Happy birthday once more! Thank you for celebrating with me in the streets of Paris. I really enjoyed being part of your day.
+I hope they bring this day back with a smile, every time you look at them.`,
+    birthday: `Happy birthday once more! Thank you for choosing to spend part of your day with me in the streets of Paris. I was glad to be part of it.
 
-I hope these photos take you back to that day every time you look at them, and that they make you want to do it again next year.`,
+I hope these photos take you back to that day every time you look at them.`,
   },
   fr: {
-    solo: `Merci pour cette balade dans Paris. Une séance en solo, ce n'est jamais évident, et pourtant vous avez vite trouvé vos marques. Mes photos préférées sont celles où vous avez oublié l'appareil.
+    solo: `Merci pour cette balade dans Paris. Poser devant un appareil n'a rien d'évident, et vous avez pourtant trouvé vos marques très vite. J'ai cherché les angles et la lumière qui vous mettaient le plus en valeur.
 
-Prenez le temps de les regarder tranquillement. J'espère qu'elles vous ramèneront un peu à Paris à chaque fois.`,
-    couple: `Merci de m'avoir embarqué dans votre balade à deux. J'ai passé la séance à guetter les moments entre deux poses, quand vous ne faisiez plus attention à moi. Ce sont souvent les plus belles photos.
+J'espère que vous aurez autant de plaisir à regarder ces photos que j'en ai eu à les prendre.`,
+    couple: `Merci de m'avoir fait une petite place dans votre journée à Paris. C'était un vrai plaisir de vous photographier ensemble, et j'ai choisi chaque image avec soin.
 
-Elles sont à vous maintenant. Imprimez-en une ou deux, et revenez les voir les jours où Paris vous manque.`,
-    proposal: `Je crois que j'avais le trac presque autant que vous. Merci de m'avoir fait confiance pour ce moment-là, on n'a pas droit à une deuxième prise. Et ce oui, je ne suis pas près de l'oublier.
+J'espère que ces photos vous ramèneront à ce moment, et qu'une ou deux finiront encadrées chez vous.`,
+    proposal: `Toutes mes félicitations à vous deux ! Une demande, ça ne se refait pas, alors merci de m'avoir confié ce moment. J'ai été heureux d'être là pour le voir.
 
-Toutes mes félicitations à tous les deux. J'espère que ces photos vous feront revivre la scène chaque fois que vous les ouvrirez.`,
-    honeymoon: `Félicitations pour votre mariage ! Merci d'avoir gardé un peu de votre lune de miel pour une séance avec moi. Vous photographier était facile, vous n'arrêtiez pas de sourire.
+J'espère que ces photos vous rappelleront longtemps ce que vous avez ressenti à cet instant.`,
+    honeymoon: `Félicitations pour votre mariage ! Merci d'avoir pris un peu de votre lune de miel pour cette séance. C'est toujours un plaisir de photographier deux personnes qui viennent de se dire oui.
 
 J'espère que ces photos trouveront leur place à côté de celles du mariage, et que vous les ressortirez à chaque anniversaire.`,
-    family: `Merci pour cette séance en famille. Tout ne s'est pas passé comme prévu, et c'est tant mieux : les photos les plus vraies arrivent souvent dans ces moments-là.
+    family: `Merci pour cette séance en famille. C'était un plaisir de passer ce moment avec vous à Paris, et j'ai veillé à ce que chacun ait sa place sur les photos.
 
-J'espère que quelques-unes finiront sur un mur ou dans un album, et qu'elles vous rappelleront ce voyage à Paris pendant longtemps.`,
-    friends: `Merci pour cette séance entre amis. J'ai rarement autant ri en travaillant. Vous étiez à l'aise dès la première photo, et ça m'a beaucoup facilité la tâche.
+J'espère qu'elles vous feront sourire longtemps, et que l'une d'elles finira dans un cadre à la maison.`,
+    friends: `Merci pour ce bon moment passé ensemble à Paris. J'ai fait attention à ce que chacun soit à son avantage sur les photos. Vous pouvez bien sûr les partager entre vous, elles sont faites pour ça.
 
-Partagez-les avec toute la bande. J'espère qu'elles vous rappelleront ce voyage et toutes les blagues que vous êtes seuls à comprendre.`,
-    birthday: `Encore joyeux anniversaire ! Merci de l'avoir fêté avec moi dans les rues de Paris. J'ai beaucoup aimé faire partie de cette journée.
+J'espère qu'elles vous rappelleront cette journée avec le sourire, chaque fois que vous les regarderez.`,
+    birthday: `Encore joyeux anniversaire ! Merci d'avoir choisi de passer un moment de cette journée avec moi dans les rues de Paris. J'ai été content d'en faire partie.
 
-J'espère que ces photos vous y ramèneront chaque fois que vous les regarderez, et qu'elles vous donneront envie de recommencer l'année prochaine.`,
+J'espère que ces photos vous ramèneront à ce jour chaque fois que vous les regarderez.`,
   },
   es: {
-    solo: `Gracias por ese paseo por París. Una sesión en solitario nunca es fácil, y aun así encontraste tu ritmo muy rápido. Mis fotos favoritas son las que tomé cuando te olvidaste de la cámara.
+    solo: `Gracias por ese paseo por París. Posar delante de una cámara nunca es fácil, y aun así encontraste tu sitio muy rápido. Busqué los ángulos y la luz que más te favorecían.
 
-Míralas con calma. Ojalá te lleven un poco de vuelta a París cada vez que las veas.`,
-    couple: `Gracias por dejarme acompañarlos en su paseo juntos. Pasé la sesión atento a los momentos entre pose y pose, cuando ya no me prestaban atención. Esas suelen ser las mejores fotos.
+Ojalá disfrutes viendo estas fotos tanto como yo disfruté haciéndolas.`,
+    couple: `Gracias por hacerme un hueco en su día en París. Fue un verdadero placer hacer estas fotos con ustedes, y elegí cada imagen con cuidado.
 
-Ahora son suyas. Impriman una o dos, y vuelvan a mirarlas los días en que echen de menos París.`,
-    proposal: `Creo que yo estaba casi tan nervioso como ustedes. Gracias por confiarme ese momento, en una pedida no hay segunda toma. Y ese sí no lo voy a olvidar.
+Ojalá estas fotos les recuerden ese momento, y que una o dos terminen enmarcadas en casa.`,
+    proposal: `¡Muchísimas felicidades a ustedes dos! Una pedida no se repite, así que gracias por confiarme ese momento. Me alegró mucho estar ahí para verlo.
 
-Muchísimas felicidades a los dos. Ojalá estas fotos les hagan revivir la escena cada vez que las abran.`,
-    honeymoon: `¡Felicidades por su boda! Gracias por guardar un poco de su luna de miel para una sesión conmigo. Fotografiarlos fue fácil, no dejaban de sonreír.
+Ojalá estas fotos les recuerden durante mucho tiempo lo que sintieron en ese instante.`,
+    honeymoon: `¡Felicidades por su boda! Gracias por dedicar un poco de su luna de miel a esta sesión. Siempre es un placer fotografiar a dos personas que acaban de darse el sí.
 
 Ojalá estas fotos encuentren su sitio junto a las de la boda, y que las vuelvan a mirar en cada aniversario.`,
-    family: `Gracias por esta sesión en familia. No todo salió según el plan, y menos mal: las fotos más auténticas suelen nacer en esos momentos.
+    family: `Gracias por esta sesión en familia. Fue un placer pasar este rato con ustedes en París, y me aseguré de que cada uno tuviera su lugar en las fotos.
 
-Ojalá algunas terminen en una pared o en un álbum, y que les recuerden este viaje a París durante mucho tiempo.`,
-    friends: `Gracias por esta sesión con sus amigos. Pocas veces me río tanto trabajando. Estaban a gusto desde la primera foto, y eso me lo puso muy fácil.
+Ojalá les saquen una sonrisa durante mucho tiempo, y que una de ellas termine en un marco en casa.`,
+    friends: `Gracias por este buen rato en París. Me fijé en que cada uno saliera favorecido en las fotos. Por supuesto, pueden compartirlas entre ustedes, para eso están.
 
-Compártanlas con todo el grupo. Ojalá les recuerden este viaje y todas las bromas que solo ustedes entienden.`,
-    birthday: `¡Feliz cumpleaños otra vez! Gracias por celebrarlo conmigo por las calles de París. Me encantó formar parte de tu día.
+Ojalá les recuerden este día con una sonrisa, cada vez que las miren.`,
+    birthday: `¡Feliz cumpleaños otra vez! Gracias por elegir pasar un rato de tu día conmigo por las calles de París. Me alegró formar parte de él.
 
-Ojalá estas fotos te lleven de vuelta a ese día cada vez que las mires, y que te den ganas de repetir el año que viene.`,
+Ojalá estas fotos te lleven de vuelta a ese día cada vez que las mires.`,
   },
   it: {
-    solo: `Grazie per quella passeggiata a Parigi. Un servizio fotografico in solitaria non è mai facile, eppure hai trovato subito il tuo ritmo. Le mie foto preferite sono quelle in cui la macchina fotografica non esisteva più per te.
+    solo: `Grazie per quella passeggiata a Parigi. Posare davanti a una macchina fotografica non è mai facile, eppure hai trovato subito il tuo ritmo. Ho cercato le angolazioni e la luce che ti valorizzavano di più.
 
-Guardale con calma. Spero che ti riportino un po' a Parigi ogni volta.`,
-    couple: `Grazie per avermi portato con voi nella vostra passeggiata a due. Ho passato il servizio a cercare i momenti tra una posa e l'altra, quando non mi guardavate più. Spesso sono le foto più belle.
+Spero che ti divertirai a guardare queste foto quanto io mi sono divertito a scattarle.`,
+    couple: `Grazie per avermi fatto un po' di posto nella vostra giornata a Parigi. È stato un vero piacere fotografarvi insieme, e ho scelto ogni immagine con cura.
 
-Adesso sono vostre. Stampatene una o due, e tornate a guardarle nei giorni in cui Parigi vi manca.`,
-    proposal: `Credo di essere stato emozionato quasi quanto voi. Grazie per avermi affidato quel momento, in una proposta non esiste una seconda occasione. E quel sì non lo dimenticherò.
+Spero che queste foto vi riportino a quel momento, e che una o due finiscano incorniciate a casa vostra.`,
+    proposal: `Congratulazioni a voi due! Una proposta non si ripete, quindi grazie per avermi affidato quel momento. Sono stato felice di esserci.
 
-Congratulazioni a entrambi. Spero che queste foto vi facciano rivivere la scena ogni volta che le aprite.`,
-    honeymoon: `Congratulazioni per il matrimonio! Grazie per aver tenuto un po' della vostra luna di miele per un servizio con me. Fotografarvi è stato facile, non smettevate di sorridere.
+Spero che queste foto vi ricordino a lungo quello che avete provato in quell'istante.`,
+    honeymoon: `Congratulazioni per il matrimonio! Grazie per aver dedicato un po' della vostra luna di miele a questo servizio. È sempre un piacere fotografare due persone che si sono appena dette sì.
 
 Spero che queste foto trovino posto accanto a quelle del matrimonio, e che le riguardiate a ogni anniversario.`,
-    family: `Grazie per questo servizio in famiglia. Non tutto è andato come previsto, ed è meglio così: le foto più vere nascono spesso in quei momenti.
+    family: `Grazie per questo servizio in famiglia. È stato un piacere passare questo momento con voi a Parigi, e ho fatto in modo che ognuno avesse il suo posto nelle foto.
 
-Spero che qualcuna finisca su una parete o in un album, e che vi ricordi a lungo questo viaggio a Parigi.`,
-    friends: `Grazie per questo servizio con i vostri amici. Raramente rido così tanto mentre lavoro. Eravate a vostro agio dalla prima foto, e mi avete reso il lavoro facilissimo.
+Spero che vi facciano sorridere a lungo, e che una di loro finisca in una cornice a casa.`,
+    friends: `Grazie per il bel momento passato insieme a Parigi. Ho fatto attenzione che ognuno venisse bene nelle foto. Potete naturalmente condividerle tra voi, sono fatte apposta.
 
-Condividetele con tutto il gruppo. Spero che vi ricordino questo viaggio e tutte le battute che capite solo voi.`,
-    birthday: `Ancora buon compleanno! Grazie per averlo festeggiato con me per le strade di Parigi. Mi ha fatto davvero piacere far parte della tua giornata.
+Spero che vi ricordino questa giornata con un sorriso, ogni volta che le guardate.`,
+    birthday: `Ancora buon compleanno! Grazie per aver scelto di passare un momento della tua giornata con me per le strade di Parigi. Sono stato contento di farne parte.
 
-Spero che queste foto ti riportino a quel giorno ogni volta che le guardi, e che ti facciano venire voglia di rifarlo l'anno prossimo.`,
+Spero che queste foto ti riportino a quel giorno ogni volta che le guardi.`,
   },
   de: {
-    solo: `vielen Dank für diesen Spaziergang durch Paris. Ein Shooting allein ist nie ganz einfach, und trotzdem haben Sie sehr schnell Ihren Rhythmus gefunden. Meine Lieblingsfotos sind die, auf denen Sie die Kamera vergessen haben.
+    solo: `vielen Dank für diesen Spaziergang durch Paris. Vor einer Kamera zu posieren ist nie ganz einfach, und trotzdem haben Sie sehr schnell Ihren Rhythmus gefunden. Ich habe nach den Blickwinkeln und dem Licht gesucht, die Sie am besten zur Geltung bringen.
 
-Nehmen Sie sich Zeit, sie in Ruhe anzuschauen. Ich hoffe, sie bringen Sie jedes Mal ein kleines Stück zurück nach Paris.`,
-    couple: `vielen Dank, dass ich Sie auf Ihrem Spaziergang zu zweit begleiten durfte. Ich habe das ganze Shooting über auf die Momente zwischen den Posen gewartet, wenn Sie nicht mehr auf mich geachtet haben. Das sind oft die schönsten Fotos.
+Ich hoffe, Sie haben beim Anschauen dieser Fotos so viel Freude wie ich beim Fotografieren.`,
+    couple: `vielen Dank, dass Sie mir an Ihrem Tag in Paris ein wenig Platz gemacht haben. Es war eine echte Freude, Sie zusammen zu fotografieren, und ich habe jedes Bild mit Sorgfalt ausgewählt.
 
-Jetzt gehören sie Ihnen. Drucken Sie ein oder zwei aus und schauen Sie sie an den Tagen an, an denen Ihnen Paris fehlt.`,
-    proposal: `ich glaube, ich war fast so nervös wie Sie. Danke, dass Sie mir diesen Moment anvertraut haben, bei einem Antrag gibt es keine zweite Aufnahme. Und dieses Ja werde ich so schnell nicht vergessen.
+Ich hoffe, diese Fotos bringen Sie zurück zu diesem Moment, und ein oder zwei davon landen gerahmt bei Ihnen zu Hause.`,
+    proposal: `herzlichen Glückwunsch an Sie beide! Einen Antrag gibt es nur einmal, deshalb danke, dass Sie mir diesen Moment anvertraut haben. Ich habe mich sehr gefreut, dabei zu sein.
 
-Herzlichen Glückwunsch an Sie beide. Ich hoffe, diese Fotos lassen Sie die Szene jedes Mal neu erleben, wenn Sie sie öffnen.`,
-    honeymoon: `herzlichen Glückwunsch zur Hochzeit! Danke, dass Sie ein Stück Ihrer Flitterwochen für ein Shooting mit mir reserviert haben. Sie zu fotografieren war leicht, Sie haben die ganze Zeit gelächelt.
+Ich hoffe, diese Fotos erinnern Sie noch lange daran, was Sie in diesem Augenblick gefühlt haben.`,
+    honeymoon: `herzlichen Glückwunsch zur Hochzeit! Danke, dass Sie sich in Ihren Flitterwochen etwas Zeit für dieses Shooting genommen haben. Es ist immer schön, zwei Menschen zu fotografieren, die sich gerade das Jawort gegeben haben.
 
-Ich hoffe, diese Fotos bekommen einen Platz neben Ihrem Hochzeitsalbum und Sie schauen sie an jedem Hochzeitstag wieder an.`,
-    family: `vielen Dank für dieses Familienshooting. Es lief nicht immer alles nach Plan, und das ist gut so: Die ehrlichsten Fotos entstehen oft genau in solchen Momenten.
+Ich hoffe, diese Fotos bekommen einen Platz neben Ihren Hochzeitsbildern und Sie holen sie an jedem Hochzeitstag wieder hervor.`,
+    family: `vielen Dank für dieses Familienshooting. Es war schön, diese Zeit mit Ihnen in Paris zu verbringen, und ich habe darauf geachtet, dass jeder seinen Platz auf den Fotos hat.
 
-Ich hoffe, einige davon landen an einer Wand oder in einem Album und erinnern Sie noch lange an diese Reise nach Paris.`,
-    friends: `vielen Dank für dieses Shooting mit Ihren Freunden. Ich lache selten so viel bei der Arbeit. Sie waren vom ersten Foto an locker, und das hat mir die Arbeit sehr leicht gemacht.
+Ich hoffe, sie bringen Sie noch lange zum Lächeln und eines davon landet in einem Rahmen bei Ihnen zu Hause.`,
+    friends: `vielen Dank für die schöne gemeinsame Zeit in Paris. Ich habe darauf geachtet, dass jeder auf den Fotos gut aussieht. Sie können sie natürlich untereinander teilen, dafür sind sie da.
 
-Teilen Sie die Bilder mit der ganzen Gruppe. Ich hoffe, sie erinnern Sie an diese Reise und an all die Witze, die nur Sie verstehen.`,
-    birthday: `noch einmal alles Gute zum Geburtstag! Danke, dass Sie ihn mit mir in den Straßen von Paris gefeiert haben. Es war schön, Teil Ihres Tages zu sein.
+Ich hoffe, sie erinnern Sie mit einem Lächeln an diesen Tag, jedes Mal wenn Sie sie anschauen.`,
+    birthday: `noch einmal alles Gute zum Geburtstag! Danke, dass Sie einen Teil Ihres Tages mit mir in den Straßen von Paris verbracht haben. Ich habe mich gefreut, dabei zu sein.
 
-Ich hoffe, diese Fotos bringen Sie jedes Mal zurück zu diesem Tag und machen Lust, es nächstes Jahr wieder zu tun.`,
+Ich hoffe, diese Fotos bringen Sie jedes Mal zurück zu diesem Tag, wenn Sie sie anschauen.`,
   },
   pt: {
-    solo: `Obrigado por aquele passeio por Paris. Uma sessão individual nunca é fácil, e mesmo assim você encontrou o seu ritmo muito rápido. As minhas fotos preferidas são aquelas em que você esqueceu da câmera.
+    solo: `Obrigado por aquele passeio por Paris. Posar diante de uma câmera nunca é fácil, e mesmo assim você se soltou muito rápido. Procurei os ângulos e a luz que mais valorizavam você.
 
-Veja as fotos com calma. Espero que elas levem você um pouco de volta a Paris a cada vez.`,
-    couple: `Obrigado por me deixar acompanhar o passeio de vocês dois. Passei a sessão esperando os momentos entre uma pose e outra, quando vocês já não prestavam atenção em mim. Muitas vezes são as fotos mais bonitas.
+Espero que você tenha tanto prazer em ver estas fotos quanto eu tive em tirá-las.`,
+    couple: `Obrigado por abrirem um espacinho para mim no dia de vocês em Paris. Foi um prazer de verdade fazer estas fotos com vocês, e escolhi cada imagem com carinho.
 
-Agora elas são de vocês. Imprimam uma ou duas, e voltem a olhar para elas nos dias em que sentirem saudade de Paris.`,
-    proposal: `Acho que eu estava quase tão nervoso quanto vocês. Obrigado por me confiarem esse momento, num pedido não existe segunda tomada. E esse sim eu não vou esquecer.
+Espero que estas fotos levem vocês de volta a esse momento, e que uma ou duas acabem num porta-retratos em casa.`,
+    proposal: `Parabéns a vocês! Um pedido não se repete, então obrigado por me confiarem esse momento. Fiquei feliz de estar lá para ver.
 
-Parabéns aos dois. Espero que estas fotos façam vocês reviverem a cena toda vez que as abrirem.`,
-    honeymoon: `Parabéns pelo casamento! Obrigado por guardarem um pedacinho da lua de mel para uma sessão comigo. Fotografar vocês foi fácil, vocês não paravam de sorrir.
+Espero que estas fotos lembrem vocês, por muito tempo, do que sentiram naquele instante.`,
+    honeymoon: `Parabéns pelo casamento! Obrigado por reservarem um pouco da lua de mel para esta sessão. É sempre um prazer fotografar duas pessoas que acabaram de dizer sim.
 
 Espero que estas fotos ganhem um lugar ao lado das do casamento, e que vocês voltem a vê-las a cada aniversário.`,
-    family: `Obrigado por esta sessão em família. Nem tudo saiu como planejado, e ainda bem: as fotos mais verdadeiras costumam nascer nesses momentos.
+    family: `Obrigado por esta sessão em família. Foi um prazer passar este momento com vocês em Paris, e cuidei para que cada um tivesse o seu lugar nas fotos.
 
-Espero que algumas acabem numa parede ou num álbum, e que lembrem vocês desta viagem a Paris por muito tempo.`,
-    friends: `Obrigado por esta sessão com os seus amigos. Raramente rio tanto trabalhando. Vocês estavam à vontade desde a primeira foto, e isso facilitou muito o meu trabalho.
+Espero que elas façam vocês sorrirem por muito tempo, e que uma delas acabe num porta-retratos em casa.`,
+    friends: `Obrigado pelo ótimo momento em Paris. Prestei atenção para que cada um saísse bem nas fotos. Vocês podem, claro, compartilhar as fotos entre vocês, elas foram feitas para isso.
 
-Compartilhem com o grupo todo. Espero que elas lembrem vocês desta viagem e de todas as piadas que só vocês entendem.`,
-    birthday: `Feliz aniversário mais uma vez! Obrigado por comemorar comigo pelas ruas de Paris. Adorei fazer parte do seu dia.
+Espero que elas lembrem vocês deste dia com um sorriso, sempre que olharem para elas.`,
+    birthday: `Feliz aniversário mais uma vez! Obrigado por escolher passar um momento do seu dia comigo pelas ruas de Paris. Fiquei feliz de fazer parte dele.
 
-Espero que estas fotos levem você de volta a esse dia sempre que olhar para elas, e que deem vontade de repetir no ano que vem.`,
+Espero que estas fotos levem você de volta a esse dia sempre que olhar para elas.`,
   },
 }
 
