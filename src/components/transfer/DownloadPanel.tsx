@@ -22,7 +22,7 @@ import {
   zipUrl,
   type DeviceMode,
 } from './client'
-import { CheckIcon, DownloadIcon } from './icons'
+import { CheckIcon, ClockIcon } from './icons'
 import type { ViewPhoto } from './TransferView'
 
 export const BATCH_SIZE = 10
@@ -38,18 +38,18 @@ interface Props {
   defaultMode: DeviceMode
   onMode: (mode: DeviceMode) => void
   whatsapp: string
+  availableUntil?: string
   onAllDone: () => void
 }
 
 type Row = { status: 'idle' | 'loading' | 'ready' | 'done' | 'error'; done: number }
 
 const rowClass =
-  'flex items-center justify-between gap-3 rounded-[18px] border border-[rgb(236,238,242)] bg-white py-2.5 pl-3.5 pr-2.5 tabular-nums sm:pl-5'
+  'flex items-center justify-between gap-3 rounded-[18px] bg-[rgb(245,246,249)] py-2.5 pl-3.5 pr-2.5 tabular-nums sm:pl-5'
 
-export default function DownloadPanel({ code, photos, zip, dict, lang, mode, defaultMode, onMode, whatsapp, onAllDone }: Props) {
+export default function DownloadPanel({ code, photos, zip, dict, lang, mode, defaultMode, onMode, whatsapp, availableUntil, onAllDone }: Props) {
   const batches: ViewPhoto[][] = []
   for (let i = 0; i < photos.length; i += BATCH_SIZE) batches.push(photos.slice(i, i + BATCH_SIZE))
-  const totalBytes = photos.reduce((sum, p) => sum + p.size, 0)
 
   const [rows, setRows] = useState<Record<string, Row>>({})
   const [saved, setSaved] = useState<Set<string>>(() => new Set())
@@ -164,26 +164,13 @@ export default function DownloadPanel({ code, photos, zip, dict, lang, mode, def
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <h2 className="m-0 text-[24px] font-medium leading-[1.25] text-[rgb(1,1,1)] sm:text-[28px]">
-          {mode === 'share' ? dict.saveToPhotos : dict.downloadAll}
-        </h2>
-        <p className="m-0 text-[15px] leading-[1.5] text-[rgb(110,110,110)]">
-          {mode === 'download' ? dict.downloadSubPhone(photos.length) : dict.downloadSub(photos.length, sizeLabel(lang, totalBytes))}
-        </p>
-        {mode === 'share' && (
-          <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[14px] text-[rgb(110,110,110)]">
-            {dict.iosHint}
-            <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-[rgb(225,227,232)] bg-white px-2.5 py-1 text-[13px] text-[rgb(1,1,1)]">
-              <DownloadIcon size={14} />
-              {dict.iosAction}
-            </span>
-          </p>
-        )}
-      </div>
+      <h2 className="m-0 text-[24px] font-medium leading-[1.25] text-[rgb(1,1,1)] sm:text-[28px]">{dict.downloadAll}</h2>
 
       {mode !== 'zip' && batches.length > 1 && (
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[rgb(232,234,240)]" aria-hidden="true">
+        <div
+          className={`h-1.5 w-full overflow-hidden rounded-full bg-[rgb(232,234,240)] transition-opacity duration-300 ${batchesSaved > 0 ? 'opacity-100' : 'opacity-0'}`}
+          aria-hidden="true"
+        >
           <div
             className="h-full w-full origin-left rounded-full bg-[rgb(37,211,102)] transition-transform duration-500"
             style={{ transform: `scaleX(${progress})`, transitionTimingFunction: 'var(--tx-ease-out)' }}
@@ -233,26 +220,32 @@ export default function DownloadPanel({ code, photos, zip, dict, lang, mode, def
             })}
       </ul>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="-mb-2 flex flex-wrap items-center justify-between gap-x-4">
+        {availableUntil && (
+          <span className="inline-flex items-center gap-1.5 py-1 text-[13px] text-[rgb(124,124,124)]">
+            <ClockIcon size={14} />
+            {availableUntil}
+          </span>
+        )}
         <a
           href={`https://wa.me/${whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-2 text-[14px] text-[rgb(110,110,110)] no-underline hover:text-[rgb(1,1,1)]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] text-[rgb(124,124,124)] no-underline hover:text-[rgb(1,1,1)]"
         >
-          <WhatsAppGlyph size={15} />
+          <WhatsAppGlyph size={14} />
           {dict.helpLink}
         </a>
-        {defaultMode !== 'zip' && (
-          <button
-            type="button"
-            onClick={() => onMode(mode === 'zip' ? defaultMode : 'zip')}
-            className="min-h-[44px] text-[14px] text-[rgb(110,110,110)] underline underline-offset-4 hover:text-[rgb(1,1,1)]"
-          >
-            {mode === 'zip' ? dict.photosInstead : dict.zipInstead}
-          </button>
-        )}
       </div>
+      {defaultMode !== 'zip' && (
+        <button
+          type="button"
+          onClick={() => onMode(mode === 'zip' ? defaultMode : 'zip')}
+          className="-mt-4 min-h-[44px] self-start text-[13px] text-[rgb(124,124,124)] underline underline-offset-4 hover:text-[rgb(1,1,1)]"
+        >
+          {mode === 'zip' ? dict.photosInstead : dict.zipInstead}
+        </button>
+      )}
     </div>
   )
 }

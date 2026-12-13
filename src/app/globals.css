@@ -569,13 +569,17 @@ img {
 }
 .tx-pile-1, .tx-pile-3 { transition: transform 300ms var(--tx-ease-out); }
 
+/* Language menu */
+@keyframes txMenuIn { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }
+.tx-menu-in { transform-origin: top right; animation: txMenuIn 160ms var(--tx-ease-out) both; }
+
 /* Letter: the envelope flap opens, then the letter unfolds. */
 @keyframes txNudge { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-7deg); } 60% { transform: rotate(5deg); } }
 .tx-nudge { transform-origin: 50% 80%; animation: txNudge 700ms var(--tx-ease-out) 1.4s 1 both; }
 .tx-flap { transform-box: fill-box; transform-origin: 50% 0%; transition: transform 320ms var(--tx-ease-out); }
-.tx-peek { transition: transform 360ms var(--tx-ease-out) 60ms; }
+.tx-peek { opacity: 0; transition: transform 360ms var(--tx-ease-out) 60ms, opacity 160ms ease 60ms; }
 [data-open='true'] .tx-flap { transform: scaleY(-1); }
-[data-open='true'] .tx-peek { transform: translateY(-7px); }
+[data-open='true'] .tx-peek { opacity: 1; transform: translateY(-9px); }
 .tx-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--tx-ease-out); }
 .tx-collapse[data-open='true'] { grid-template-rows: 1fr; }
 .tx-collapse > div { min-height: 0; overflow: hidden; }
@@ -584,7 +588,7 @@ img {
 
 @media (prefers-reduced-motion: reduce) {
   .tx-pulse, .tx-pop, .tx-pop::after, .tx-check-in, .tx-nudge { animation: none; }
-  .tx-page-in, .tx-sheet-in { animation-name: txFade; }
+  .tx-page-in, .tx-sheet-in, .tx-menu-in { animation-name: txFade; }
   .tx-page-out, .tx-sheet-out { animation-name: txFadeOut; }
   .tx-press:active:not(:disabled) { transform: none; }
   .tx-flap, .tx-peek, .tx-collapse { transition-duration: 0ms; }

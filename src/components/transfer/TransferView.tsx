@@ -8,8 +8,6 @@ import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   isLang,
-  LANG_LABELS,
-  LANGS,
   type Lang,
   type SessionStatus,
   type SessionType,
@@ -22,9 +20,10 @@ import { detectMode, photoUrl, track, type DeviceMode } from './client'
 import DownloadPanel from './DownloadPanel'
 import GalleryOverlay from './GalleryOverlay'
 import LetterEnvelope from './LetterEnvelope'
+import LangMenu from './LangMenu'
 import Lightbox from './Lightbox'
 import ReviewPrompt from './ReviewPrompt'
-import { ArrowUpRight, ChevronRightIcon, ClockIcon, ShareIcon, StarIcon } from './icons'
+import { ArrowUpRight, ChevronRightIcon, ShareIcon, StarIcon } from './icons'
 
 export interface ViewPhoto {
   idx: number
@@ -60,6 +59,9 @@ const SITE_URL = 'https://www.sabshots.com/'
 const noop = () => () => {}
 
 const card = 'rounded-[26px] border border-[rgb(236,238,242)] bg-white p-5 sm:p-8'
+// The two blocks that matter most (download, gallery) sit above the rest.
+const primaryCard =
+  'rounded-[28px] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05),0_18px_44px_-18px_rgba(16,24,40,0.20)] ring-1 ring-[rgb(234,236,241)] sm:p-8'
 const blackBtn =
   'tx-press inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[rgb(1,1,1)] px-6 text-[15px] font-light text-white no-underline hover:opacity-85'
 const whiteBtn =
@@ -217,23 +219,7 @@ export default function TransferView(props: TransferViewProps) {
       <a href={SITE_URL} target="_blank" rel="noopener" className="flex h-11 items-center" aria-label="SabShots">
         <Image src="/assets/logo-dark.svg" alt="SabShots" width={1500} height={293} style={{ width: 116, height: 'auto' }} priority />
       </a>
-      <label className="relative flex items-center">
-        <span className="sr-only">{dict.language}</span>
-        <select
-          value={lang}
-          onChange={(e) => isLang(e.target.value) && changeLang(e.target.value)}
-          className="min-h-[44px] cursor-pointer appearance-none rounded-full border border-[rgb(225,227,232)] bg-white py-2 pl-4 pr-9 text-[14px] text-[rgb(1,1,1)]"
-        >
-          {LANGS.map((l) => (
-            <option key={l} value={l}>
-              {LANG_LABELS[l]}
-            </option>
-          ))}
-        </select>
-        <svg className="pointer-events-none absolute right-3.5" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </label>
+      <LangMenu lang={lang} label={dict.language} onChange={changeLang} />
     </header>
   )
 
@@ -301,20 +287,14 @@ export default function TransferView(props: TransferViewProps) {
       {header}
 
       {/* Title and letter */}
-      <section className="mx-auto flex w-full max-w-[720px] flex-col items-center gap-5 px-5 pb-2 pt-10 text-center sm:px-8 sm:pt-14">
-        {props.expiresAt && (
-          <span className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] text-[rgb(110,110,110)]">
-            <ClockIcon size={14} />
-            {dict.availableUntil(formatDate(lang, props.expiresAt))}
-          </span>
-        )}
+      <section className="mx-auto flex w-full max-w-[720px] flex-col items-center gap-6 px-5 pb-2 pt-12 text-center sm:px-8 sm:pt-16">
         <h1 className="m-0 text-[clamp(32px,8vw,52px)] font-medium leading-[1.1] text-[rgb(1,1,1)]">{dict.heroTitle}</h1>
         <LetterEnvelope dict={dict} text={letter} signature={SIGNATURE} />
       </section>
 
       {/* Download */}
       <section id="download" className="mx-auto w-full max-w-[720px] scroll-mt-6 px-5 pt-6 sm:px-8">
-        <div className={`${card} px-4 sm:px-8`}>
+        <div className={`${primaryCard} px-4 sm:px-8`}>
           <DownloadPanel
             code={code}
             photos={photos}
@@ -325,29 +305,30 @@ export default function TransferView(props: TransferViewProps) {
             defaultMode={detectedMode}
             onMode={setModeOverride}
             whatsapp={props.whatsapp}
+            availableUntil={props.expiresAt ? dict.availableUntil(formatDate(lang, props.expiresAt)) : undefined}
             onAllDone={askReview}
           />
         </div>
       </section>
 
       {/* Gallery entry */}
-      <section className="mx-auto w-full max-w-[720px] px-5 pt-4 sm:px-8">
-        <button type="button" onClick={openGallery} className={`${card} tx-press tx-pile flex w-full items-center gap-5 text-left hover:border-[rgb(220,223,230)]`}>
+      <section className="mx-auto w-full max-w-[720px] px-5 pt-5 sm:px-8">
+        <button type="button" onClick={openGallery} className={`${primaryCard} tx-press tx-pile flex w-full items-center gap-5 text-left`}>
           <PhotoPile code={code} photos={pile} />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="text-[19px] font-medium text-[rgb(1,1,1)] sm:text-[21px]">{dict.galleryOpen}</span>
-            <span className="text-[14px] leading-[1.45] text-[rgb(110,110,110)]">
-              {dict.photoCount(photos.length)}. {dict.gallerySub}
-            </span>
+            <span className="text-[14px] leading-[1.45] text-[rgb(110,110,110)]">{dict.gallerySub}</span>
           </span>
-          <ChevronRightIcon size={20} className="shrink-0 text-[rgb(124,124,124)]" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgb(1,1,1)] text-white">
+            <ChevronRightIcon size={18} />
+          </span>
         </button>
       </section>
 
       {/* Review */}
       {props.reviewUrl && (
-        <section className="mx-auto w-full max-w-[720px] px-5 pt-10 sm:px-8">
-          <div className={`${card} flex flex-col items-center gap-4 text-center`}>
+        <section className="mx-auto w-full max-w-[720px] px-5 pt-16 sm:px-8">
+          <div className="flex flex-col items-center gap-4 text-center">
             <div className="flex gap-1 text-[rgb(1,1,1)]" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((i) => (
                 <StarIcon key={i} size={20} />
@@ -390,14 +371,6 @@ export default function TransferView(props: TransferViewProps) {
           </ul>
         </section>
       )}
-
-      {/* Contact */}
-      <section className="flex justify-center px-5 pt-10">
-        <a href={contactUrl} target="_blank" rel="noopener noreferrer" className={blackBtn}>
-          <WhatsAppGlyph size={16} />
-          {dict.contact}
-        </a>
-      </section>
 
       {footer}
 
@@ -497,31 +470,39 @@ function SoftFooter({ dict, code }: { dict: Dict; code: string }) {
       // Cancelled by the client.
     }
   }
-  const link = 'min-h-[44px] inline-flex items-center text-[14px] text-[rgb(110,110,110)] no-underline hover:text-[rgb(1,1,1)]'
+  const link = 'min-h-[44px] inline-flex items-center text-[14px] text-white/65 no-underline transition-colors hover:text-white'
   return (
-    <footer className="mx-auto mt-14 flex w-full max-w-[720px] flex-col items-center gap-4 px-5 pb-14 sm:px-8">
-      <div className="mb-4 h-px w-full bg-[rgb(232,234,240)]" />
-      <a href={SITE_URL} target="_blank" rel="noopener" aria-label="SabShots" className="flex items-center">
-        <Image src="/assets/logo-dark.svg" alt="SabShots" width={1500} height={293} style={{ width: 96, height: 'auto' }} />
-      </a>
-      <nav className="flex flex-wrap justify-center gap-x-6">
-        <a className={link} href={SITE_URL} target="_blank" rel="noopener">
-          {dict.footerHome}
+    <footer className="mt-20 w-full rounded-t-[32px] bg-[rgb(1,1,1)] text-white">
+      <div
+        className="mx-auto flex w-full max-w-[720px] flex-col items-center gap-5 px-5 pt-12 sm:px-8"
+        style={{ paddingBottom: 'calc(48px + env(safe-area-inset-bottom))' }}
+      >
+        <a href={SITE_URL} target="_blank" rel="noopener" aria-label="SabShots" className="flex items-center">
+          <Image src="/assets/logo-white.svg" alt="SabShots" width={1500} height={293} style={{ width: 112, height: 'auto' }} />
         </a>
-        <a className={link} href={`${SITE_URL}experiences`} target="_blank" rel="noopener">
-          {dict.footerSessions}
-        </a>
-        <a className={link} href={`${SITE_URL}blog`} target="_blank" rel="noopener">
-          {dict.footerBlog}
-        </a>
-        <a className={link} href="https://www.instagram.com/sab.shots/" target="_blank" rel="noopener noreferrer">
-          Instagram
-        </a>
-      </nav>
-      <button type="button" onClick={() => void share()} className={`${whiteBtn} min-h-[44px] px-5 text-[14px]`}>
-        <ShareIcon size={16} />
-        {copied ? dict.linkCopied : dict.footerShare}
-      </button>
+        <nav className="flex flex-wrap justify-center gap-x-6">
+          <a className={link} href={SITE_URL} target="_blank" rel="noopener">
+            {dict.footerHome}
+          </a>
+          <a className={link} href={`${SITE_URL}experiences`} target="_blank" rel="noopener">
+            {dict.footerSessions}
+          </a>
+          <a className={link} href={`${SITE_URL}blog`} target="_blank" rel="noopener">
+            {dict.footerBlog}
+          </a>
+          <a className={link} href="https://www.instagram.com/sab.shots/" target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+        </nav>
+        <button
+          type="button"
+          onClick={() => void share()}
+          className="tx-press inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full border border-white/25 px-5 text-[14px] text-white hover:bg-white/10"
+        >
+          <ShareIcon size={16} />
+          {copied ? dict.linkCopied : dict.footerShare}
+        </button>
+      </div>
     </footer>
   )
 }

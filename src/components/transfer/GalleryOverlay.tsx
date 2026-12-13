@@ -122,11 +122,7 @@ export default function GalleryOverlay(props: Props) {
                 id={`tx-card-${p.idx}`}
                 className="[contain-intrinsic-size:auto_320px] [content-visibility:auto]"
               >
-                <div
-                  className={`overflow-hidden rounded-[16px] bg-white ring-2 transition-shadow duration-150 sm:rounded-[20px] ${
-                    isOn ? 'ring-[rgb(1,1,1)]' : 'ring-transparent'
-                  }`}
-                >
+                <div className="overflow-hidden rounded-[16px] bg-white sm:rounded-[20px]">
                   <button
                     type="button"
                     onClick={() => props.onOpenPhoto(i)}

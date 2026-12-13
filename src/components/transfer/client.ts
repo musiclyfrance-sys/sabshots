@@ -44,12 +44,17 @@ export function canShareFiles(): boolean {
   }
 }
 
+// Decided once per visit, so the page never switches mode while it is open.
+let detected: DeviceMode | null = null
+
 export function detectMode(): DeviceMode {
+  if (detected) return detected
   const ua = navigator.userAgent
   const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
-  if (ios && canShareFiles()) return 'share'
-  if (/Android/i.test(ua)) return 'download'
-  return 'zip'
+  if (ios && canShareFiles()) detected = 'share'
+  else if (/Android/i.test(ua)) detected = 'download'
+  else detected = 'zip'
+  return detected
 }
 
 export async function fetchPhotoFile(code: string, idx: number, name: string): Promise<File> {
