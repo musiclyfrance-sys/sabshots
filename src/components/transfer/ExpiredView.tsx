@@ -108,7 +108,7 @@ export default function ExpiredView(props: Props) {
         </span>
 
         <h1
-          className="tx-rise m-0 mt-5 text-[clamp(34px,8.5vw,56px)] font-medium leading-[1.05] tracking-[-0.025em] text-[rgb(1,1,1)]"
+          className="tx-rise m-0 mt-5 text-balance text-[clamp(34px,8.5vw,56px)] font-medium leading-[1.05] tracking-[-0.025em] text-[rgb(1,1,1)]"
           style={{ ['--d' as string]: '140ms' }}
         >
           {t.headline}
