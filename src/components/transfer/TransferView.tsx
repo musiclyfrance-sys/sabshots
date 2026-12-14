@@ -20,14 +20,13 @@ import { WhatsAppGlyph } from '@/components/icons'
 import { detectMode, photoUrl, track, type DeviceMode } from './client'
 import DownloadPanel from './DownloadPanel'
 import ExpiredView from './ExpiredView'
-import ExtendSheet, { ExpiryNote } from './ExtendSheet'
 import PaidCelebration from './PaidCelebration'
 import GalleryOverlay from './GalleryOverlay'
 import LetterEnvelope from './LetterEnvelope'
 import LangMenu from './LangMenu'
 import Lightbox from './Lightbox'
 import ReviewPrompt from './ReviewPrompt'
-import { ArrowUpRight, ChevronRightIcon, ShareIcon, StarIcon } from './icons'
+import { ArrowUpRight, ChevronRightIcon, ClockIcon, ShareIcon, StarIcon } from './icons'
 
 export interface ViewPhoto {
   idx: number
@@ -105,9 +104,7 @@ export default function TransferView(props: TransferViewProps) {
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
   const [prompt, setPrompt] = useState<PromptState>('hidden')
-  const [extendSheet, setExtendSheet] = useState<PromptState>('hidden')
   const [celebrate, setCelebrate] = useState<PromptState>(props.paidReturn && props.canView ? 'open' : 'hidden')
-  const closeExtend = useCallback(() => setExtendSheet((s) => (s === 'open' ? 'closing' : s)), [])
   const lastPhoto = useRef<number | null>(null)
   const reviewKey = `sabshots-review-${code}`
 
@@ -341,15 +338,10 @@ export default function TransferView(props: TransferViewProps) {
             whatsapp={props.whatsapp}
             expiry={
               props.expiresAt ? (
-                <ExpiryNote
-                  lang={lang}
-                  dict={dict}
-                  t={ext}
-                  expiresAt={props.expiresAt}
-                  serverNow={props.serverNow}
-                  canExtend={props.payEnabled && props.status === 'active'}
-                  onExtend={() => setExtendSheet('open')}
-                />
+                <span className="inline-flex items-center gap-1.5 py-1 text-[13px] text-[rgb(124,124,124)]">
+                  <ClockIcon size={14} />
+                  {dict.availableUntil(formatDate(lang, props.expiresAt))}
+                </span>
               ) : undefined
             }
             onAllDone={askReview}
@@ -452,19 +444,6 @@ export default function TransferView(props: TransferViewProps) {
           onToggle={toggleSelected}
           onIndex={showPhoto}
           onClose={closePhoto}
-        />
-      )}
-
-      {extendSheet !== 'hidden' && props.expiresAt && (
-        <ExtendSheet
-          code={code}
-          lang={lang}
-          dict={dict}
-          t={ext}
-          expiresAt={props.expiresAt}
-          closing={extendSheet === 'closing'}
-          onClose={closeExtend}
-          onClosed={() => setExtendSheet('hidden')}
         />
       )}
 

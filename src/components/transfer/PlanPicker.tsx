@@ -14,11 +14,10 @@ interface Props {
   code: string
   lang: Lang
   t: ExtendTexts
-  mode: 'reopen' | 'extend'
   from: number // the chosen days are counted from this date
 }
 
-export default function PlanPicker({ code, lang, t, mode, from }: Props) {
+export default function PlanPicker({ code, lang, t, from }: Props) {
   const [days, setDays] = useState<number>(BEST_PLAN_DAYS)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
@@ -57,7 +56,7 @@ export default function PlanPicker({ code, lang, t, mode, from }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label={mode === 'reopen' ? t.reopenTitle : t.extendTitle} className="grid gap-2.5 sm:grid-cols-3" onKeyDown={onKey}>
+      <div role="radiogroup" aria-label={t.reopenTitle} className="grid gap-2.5 sm:grid-cols-3" onKeyDown={onKey}>
         {EXTEND_PLANS.map((p) => {
           const checked = p.days === days
           const best = p.days === BEST_PLAN_DAYS
@@ -114,10 +113,8 @@ export default function PlanPicker({ code, lang, t, mode, from }: Props) {
             <SpinnerIcon size={18} />
             {t.redirecting}
           </>
-        ) : mode === 'reopen' ? (
-          t.ctaReopen(plan.days, price)
         ) : (
-          t.ctaExtend(plan.days, price)
+          t.ctaReopen(plan.days, price)
         )}
       </button>
 

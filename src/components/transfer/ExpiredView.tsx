@@ -141,7 +141,7 @@ export default function ExpiredView(props: Props) {
             <h2 className="m-0 text-[24px] font-medium leading-[1.2] text-[rgb(1,1,1)] sm:text-[28px]">{t.reopenTitle}</h2>
             <p className="m-0 text-[15px] leading-[1.5] text-[rgb(110,110,110)]">{t.reopenSub}</p>
           </div>
-          <PlanPicker code={code} lang={lang} t={t} mode="reopen" from={props.serverNow} />
+          <PlanPicker code={code} lang={lang} t={t} from={props.serverNow} />
         </div>
       </section>
 

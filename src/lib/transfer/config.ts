@@ -29,9 +29,6 @@ export const BEST_PLAN_DAYS = 30
 export function planFor(days: unknown): ExtendPlan | undefined {
   return EXTEND_PLANS.find((p) => p.days === days)
 }
-// The client page starts the countdown (and offers to extend) this long
-// before the link expires.
-export const EXPIRING_SOON_MS = 3 * DAY
 
 // Photos per ZIP file. A whole session fits in one ZIP, like WeTransfer; in
 // practice only MAX_PART_BYTES (3.5 GB, the classic ZIP limit) splits it.

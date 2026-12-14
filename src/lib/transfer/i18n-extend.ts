@@ -18,7 +18,6 @@ export interface ExtendTexts {
   planUntil: (date: string) => string
   bestValue: string
   ctaReopen: (days: number, price: string) => string
-  ctaExtend: (days: number, price: string) => string
   secure: string
   perks: [string, string, string]
   redirecting: string
@@ -28,10 +27,6 @@ export interface ExtendTexts {
   successTitle: string
   successText: (date: string) => string
   successCta: string
-  soonLeft: (left: string) => string
-  extendLink: string
-  extendTitle: string
-  extendSub: (date: string) => string
   checkoutItem: (days: number) => string
   checkoutDescription: string
   checkoutNote: string
@@ -54,7 +49,6 @@ const fr: ExtendTexts = {
   planUntil: (date) => `Jusqu'au ${date}`,
   bestValue: 'Le plus avantageux',
   ctaReopen: (d, price) => `Rouvrir pour ${d} jours · ${price}`,
-  ctaExtend: (d, price) => `Ajouter ${d} jours · ${price}`,
   secure: 'Paiement sécurisé par Stripe, par carte bancaire ou Apple Pay.',
   perks: ['Vous retrouvez toutes vos photos en pleine qualité.', 'Votre lien reste le même.', "C'est un paiement unique, sans abonnement."],
   redirecting: 'Ouverture du paiement sécurisé…',
@@ -65,10 +59,6 @@ const fr: ExtendTexts = {
   successTitle: 'Votre galerie est prolongée',
   successText: (date) => `Vos photos sont disponibles jusqu'au ${date}. Merci beaucoup !`,
   successCta: 'Voir mes photos',
-  soonLeft: (left) => `Encore ${left} pour télécharger`,
-  extendLink: 'Prolonger',
-  extendTitle: 'Gardez vos photos plus longtemps',
-  extendSub: (date) => `Votre galerie est ouverte jusqu'au ${date}. Les jours choisis s'ajoutent à cette date.`,
   checkoutItem: (d) => `Galerie photo prolongée de ${d} jours`,
   checkoutDescription: 'SabShots, votre séance photo à Paris',
   checkoutNote: "Les jours s'ajoutent à votre galerie dès la fin du paiement.",
@@ -89,7 +79,6 @@ const en: ExtendTexts = {
   planUntil: (date) => `Until ${date}`,
   bestValue: 'Best value',
   ctaReopen: (d, price) => `Reopen for ${d} days · ${price}`,
-  ctaExtend: (d, price) => `Add ${d} days · ${price}`,
   secure: 'Secure payment by Stripe, with a card or Apple Pay.',
   perks: ['You get every photo back in full quality.', 'Your link stays the same.', 'It is a one-time payment, with no subscription.'],
   redirecting: 'Opening secure payment…',
@@ -100,10 +89,6 @@ const en: ExtendTexts = {
   successTitle: 'Your gallery has been extended',
   successText: (date) => `Your photos are available until ${date}. Thank you so much!`,
   successCta: 'See my photos',
-  soonLeft: (left) => `${left} left to download`,
-  extendLink: 'Extend',
-  extendTitle: 'Keep your photos longer',
-  extendSub: (date) => `Your gallery is open until ${date}. The days you choose are added to that date.`,
   checkoutItem: (d) => `Photo gallery extended by ${d} days`,
   checkoutDescription: 'SabShots, your photo session in Paris',
   checkoutNote: 'The days are added to your gallery as soon as the payment is complete.',
@@ -124,7 +109,6 @@ const es: ExtendTexts = {
   planUntil: (date) => `Hasta el ${date}`,
   bestValue: 'La más ventajosa',
   ctaReopen: (d, price) => `Reabrir por ${d} días · ${price}`,
-  ctaExtend: (d, price) => `Añadir ${d} días · ${price}`,
   secure: 'Pago seguro con Stripe, con tarjeta o Apple Pay.',
   perks: ['Recuperas todas tus fotos en calidad completa.', 'Tu enlace sigue siendo el mismo.', 'Es un pago único, sin suscripción.'],
   redirecting: 'Abriendo el pago seguro…',
@@ -134,10 +118,6 @@ const es: ExtendTexts = {
   successTitle: 'Tu galería se ha ampliado',
   successText: (date) => `Tus fotos están disponibles hasta el ${date}. ¡Muchas gracias!`,
   successCta: 'Ver mis fotos',
-  soonLeft: (left) => `Quedan ${left} para descargarlas`,
-  extendLink: 'Ampliar',
-  extendTitle: 'Conserva tus fotos más tiempo',
-  extendSub: (date) => `Tu galería está abierta hasta el ${date}. Los días que elijas se suman a esa fecha.`,
   checkoutItem: (d) => `Galería de fotos ampliada ${d} días`,
   checkoutDescription: 'SabShots, tu sesión de fotos en París',
   checkoutNote: 'Los días se añaden a tu galería en cuanto termina el pago.',
@@ -158,7 +138,6 @@ const it: ExtendTexts = {
   planUntil: (date) => `Fino al ${date}`,
   bestValue: 'Più conveniente',
   ctaReopen: (d, price) => `Riapri per ${d} giorni · ${price}`,
-  ctaExtend: (d, price) => `Aggiungi ${d} giorni · ${price}`,
   secure: 'Pagamento sicuro con Stripe, con carta o Apple Pay.',
   perks: ['Ritrovi tutte le tue foto in piena qualità.', 'Il tuo link resta lo stesso.', 'È un pagamento unico, senza abbonamento.'],
   redirecting: 'Apertura del pagamento sicuro…',
@@ -169,10 +148,6 @@ const it: ExtendTexts = {
   successTitle: 'La tua galleria è stata prolungata',
   successText: (date) => `Le tue foto sono disponibili fino al ${date}. Grazie mille!`,
   successCta: 'Vedi le mie foto',
-  soonLeft: (left) => `Ancora ${left} per scaricarle`,
-  extendLink: 'Prolunga',
-  extendTitle: 'Conserva le tue foto più a lungo',
-  extendSub: (date) => `La tua galleria è aperta fino al ${date}. I giorni scelti si aggiungono a questa data.`,
   checkoutItem: (d) => `Galleria foto prolungata di ${d} giorni`,
   checkoutDescription: 'SabShots, il tuo servizio fotografico a Parigi',
   checkoutNote: 'I giorni vengono aggiunti alla tua galleria appena il pagamento è completato.',
@@ -193,7 +168,6 @@ const de: ExtendTexts = {
   planUntil: (date) => `Bis zum ${date}`,
   bestValue: 'Bester Preis pro Tag',
   ctaReopen: (d, price) => `Für ${d} Tage öffnen · ${price}`,
-  ctaExtend: (d, price) => `${d} Tage hinzufügen · ${price}`,
   secure: 'Sichere Zahlung über Stripe, mit Karte oder Apple Pay.',
   perks: ['Sie erhalten alle Fotos in voller Qualität zurück.', 'Ihr Link bleibt derselbe.', 'Es ist eine einmalige Zahlung, ohne Abo.'],
   redirecting: 'Sichere Zahlung wird geöffnet…',
@@ -204,10 +178,6 @@ const de: ExtendTexts = {
   successTitle: 'Ihre Galerie wurde verlängert',
   successText: (date) => `Ihre Fotos sind bis zum ${date} verfügbar. Vielen Dank!`,
   successCta: 'Meine Fotos ansehen',
-  soonLeft: (left) => `Noch ${left} zum Herunterladen`,
-  extendLink: 'Verlängern',
-  extendTitle: 'Fotos länger behalten',
-  extendSub: (date) => `Ihre Galerie ist bis zum ${date} geöffnet. Die gewählten Tage kommen zu diesem Datum hinzu.`,
   checkoutItem: (d) => `Fotogalerie um ${d} Tage verlängert`,
   checkoutDescription: 'SabShots, Ihr Fotoshooting in Paris',
   checkoutNote: 'Die Tage werden Ihrer Galerie gleich nach der Zahlung hinzugefügt.',
@@ -228,7 +198,6 @@ const pt: ExtendTexts = {
   planUntil: (date) => `Até ${date}`,
   bestValue: 'Melhor custo-benefício',
   ctaReopen: (d, price) => `Reabrir por ${d} dias · ${price}`,
-  ctaExtend: (d, price) => `Adicionar ${d} dias · ${price}`,
   secure: 'Pagamento seguro pela Stripe, com cartão ou Apple Pay.',
   perks: ['Você recupera todas as suas fotos em qualidade máxima.', 'O seu link continua o mesmo.', 'É um pagamento único, sem assinatura.'],
   redirecting: 'Abrindo o pagamento seguro…',
@@ -239,10 +208,6 @@ const pt: ExtendTexts = {
   successTitle: 'Sua galeria foi prolongada',
   successText: (date) => `Suas fotos estão disponíveis até ${date}. Muito obrigado!`,
   successCta: 'Ver minhas fotos',
-  soonLeft: (left) => `Faltam ${left} para baixar`,
-  extendLink: 'Prolongar',
-  extendTitle: 'Guarde suas fotos por mais tempo',
-  extendSub: (date) => `Sua galeria está aberta até ${date}. Os dias escolhidos são somados a essa data.`,
   checkoutItem: (d) => `Galeria de fotos prolongada por ${d} dias`,
   checkoutDescription: 'SabShots, a sua sessão de fotos em Paris',
   checkoutNote: 'Os dias são adicionados à sua galeria assim que o pagamento é concluído.',
@@ -258,15 +223,4 @@ export function formatPrice(lang: Lang, cents: number): string {
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(cents / 100)
-}
-
-// "2 jours 14 heures", or "5 heures 12 minutes" on the last day.
-export function formatLeft(t: ExtendTexts, ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 60000))
-  const d = Math.floor(total / 1440)
-  const h = Math.floor((total % 1440) / 60)
-  const m = total % 60
-  if (d > 0) return `${d} ${t.unit('d', d)} ${h} ${t.unit('h', h)}`
-  if (h > 0) return `${h} ${t.unit('h', h)} ${m} ${t.unit('m', m)}`
-  return `${m} ${t.unit('m', m)}`
 }
