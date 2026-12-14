@@ -60,11 +60,24 @@ const OFFER_LABELS: Record<string, string> = {
   reopen: 'réouverture',
 }
 
+const euros = (cents: string | undefined) =>
+  new Intl.NumberFormat('fr', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 }).format(Number(cents ?? 0) / 100)
+
 function eventText(e: TransferEvent, count: number): string {
   const meta = e.meta ?? ''
   switch (e.type) {
     case 'open':
-      return 'A ouvert la galerie'
+      return meta === 'expired' ? "A vu la page d'expiration" : 'A ouvert la galerie'
+    case 'checkout':
+      return `A ouvert le paiement pour ${meta} jours`
+    case 'extend': {
+      const [days, cents] = meta.split('|')
+      return `A payé ${euros(cents)} et prolongé sa galerie de ${days} jours`
+    }
+    case 'extend_orphan': {
+      const [days, cents] = meta.split('|')
+      return `A payé ${euros(cents)} (${days} jours) alors que la galerie était déjà effacée : à rembourser dans Stripe`
+    }
     case 'save': {
       const n = Number(meta.startsWith('gallery:') ? meta.slice(8) : NaN)
       if (Number.isInteger(n)) return n > 1 ? `A enregistré ${n} photos dans son téléphone` : 'A enregistré une photo dans son téléphone'

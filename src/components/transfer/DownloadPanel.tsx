@@ -5,12 +5,12 @@
 // A second ZIP only appears past 3.5 GB, the limit of the classic ZIP format.
 // The button turns green with a small pop when the download starts, stays
 // green for a few seconds, then goes back to "Download"; the row keeps a check.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { WhatsAppGlyph } from '@/components/icons'
 import type { Dict } from '@/lib/transfer/i18n'
 import ActionButton from './ActionButton'
 import { haptic, sizeLabel, zipUrl } from './client'
-import { CheckIcon, ClockIcon } from './icons'
+import { CheckIcon } from './icons'
 
 const DONE_MS = 3000
 
@@ -20,14 +20,14 @@ interface Props {
   dict: Dict
   lang: string
   whatsapp: string
-  availableUntil?: string
+  expiry?: ReactNode // "Available until..." or the countdown of the last days
   onAllDone: () => void
 }
 
 const rowClass =
   'flex items-center justify-between gap-2 rounded-[18px] bg-[rgb(245,246,249)] py-2.5 pl-3.5 pr-2.5 tabular-nums sm:gap-3 sm:pl-5'
 
-export default function DownloadPanel({ code, zip, dict, lang, whatsapp, availableUntil, onAllDone }: Props) {
+export default function DownloadPanel({ code, zip, dict, lang, whatsapp, expiry, onAllDone }: Props) {
   const [green, setGreen] = useState<Set<number>>(() => new Set())
   const [saved, setSaved] = useState<Set<number>>(() => new Set())
   const savedRef = useRef(new Set<number>())
@@ -90,12 +90,7 @@ export default function DownloadPanel({ code, zip, dict, lang, whatsapp, availab
       </ul>
 
       <div className="-mb-2 flex flex-wrap items-center justify-between gap-x-4">
-        {availableUntil && (
-          <span className="inline-flex items-center gap-1.5 py-1 text-[13px] text-[rgb(124,124,124)]">
-            <ClockIcon size={14} />
-            {availableUntil}
-          </span>
-        )}
+        {expiry}
         <a
           href={`https://wa.me/${whatsapp}`}
           target="_blank"

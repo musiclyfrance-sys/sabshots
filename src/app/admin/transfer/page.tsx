@@ -179,6 +179,11 @@ export default function TransferListPage() {
                     <span className="hidden text-[13px] tabular-nums text-[rgb(75,85,99)] sm:inline">
                       {s.photo_count} photo{s.photo_count > 1 ? 's' : ''}
                     </span>
+                    {s.paid_cents > 0 && (
+                      <span className="rounded-full bg-[rgb(236,253,243)] px-2.5 py-0.5 text-[12px] font-medium tabular-nums text-[rgb(21,128,61)]">
+                        +{new Intl.NumberFormat('fr', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 }).format(s.paid_cents / 100)}
+                      </span>
+                    )}
                     {s.downloads > 0 ? (
                       <span className="hidden text-[13px] text-[rgb(21,128,61)] md:inline">Téléchargées</span>
                     ) : s.opens > 0 ? (

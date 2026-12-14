@@ -7,6 +7,8 @@
 //   GET  /api/t/<code>/zip/<part>
 //   GET  /api/t/<code>/zip/sel?i=3,7,12   (photos chosen in the gallery)
 //   POST /api/t/<code>/event
+//   POST /api/t/<code>/checkout { days, lang }   (paid extension, see stripe.ts)
+//   GET  /transfer/<code>?paid=<session>      (back from Stripe: confirms, then Next.js renders)
 // Admin routes (admin session cookie, checked here too):
 //   GET|POST            /api/admin/transfer
 //   GET|PATCH|DELETE    /api/admin/transfer/<code>   (DELETE ?remove=1 also hides it)
@@ -50,6 +52,7 @@ import {
   type SessionPatch,
 } from './db'
 import { normalizeSettings, SETTINGS_KEY } from './settings'
+import { confirmReturn, createCheckout, reconcilePayments, type StripeEnv } from './stripe'
 import { contentDisposition, MAX_PART_BYTES, uniqueNames, zipParts, zipStream } from './zip'
 
 interface R2ObjectLike {
@@ -69,7 +72,7 @@ interface DataBucketLike {
   get(key: string): Promise<{ json(): Promise<unknown> } | null>
   put(key: string, value: string, options?: { httpMetadata?: Record<string, string> }): Promise<unknown>
 }
-export interface TransferEnv {
+export interface TransferEnv extends StripeEnv {
   TRANSFERS: R2BucketLike
   TDB: D1Like
   DATA: DataBucketLike
@@ -148,7 +151,15 @@ export async function handleTransfer(request: Request, env: TransferEnv, ctx: Ct
   const url = new URL(request.url)
   const path = url.pathname
   const page = request.method === 'GET' ? path.match(/^\/transfer\/([^/]+)\/?$/) : null
-  if (page) return guardPage(request, env, page[1])
+  if (page) {
+    // Back from the Stripe payment page: the gallery is extended before the
+    // page renders, so the client lands straight on the open gallery.
+    const paid = url.searchParams.get('paid')
+    if (paid && env.TDB && isValidCode(page[1])) {
+      await confirmReturn(env, page[1], paid).catch((err) => console.error('transfer: payment confirmation failed', err))
+    }
+    return guardPage(request, env, page[1])
+  }
   if (!path.startsWith('/api/t/') && !path.startsWith('/api/admin/transfer')) return null
   if (!env.TRANSFERS || !env.TDB) return json({ error: 'storage_not_configured' }, 503)
   try {
@@ -190,7 +201,43 @@ async function clientRoute(request: Request, env: TransferEnv, ctx: Ctx, url: UR
     return json({ ok: true })
   }
 
+  // POST /api/t/<code>/checkout : opens the Stripe payment page of a plan
+  if (parts[3] === 'checkout' && parts.length === 4 && request.method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { days?: unknown; lang?: unknown }
+    const result = await createCheckout(env, {
+      code,
+      days: body.days,
+      lang: body.lang,
+      origin: url.origin,
+      clientName: session.client_name,
+      status,
+      photoCount: session.photo_count,
+    })
+    if ('error' in result) return json(result, result.error === 'too_many' ? 429 : 409)
+    if (!admin) {
+      const lang = isLang(body.lang) ? body.lang : null
+      ctx.waitUntil(addEvent(env.TDB, code, 'checkout', String(body.days), deviceOf(request), lang).catch(() => {}))
+    }
+    return json(result)
+  }
+
   if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405)
+
+  // Expired page: the small version of the cover photo stays visible, blurred
+  // behind frosted glass, so the client sees what is waiting for them.
+  if (!canView && status === 'grace' && parts[3] === 'p' && parts[5] === 'thumb' && parts.length === 6) {
+    const cover = await env.TDB.prepare('SELECT idx FROM photos WHERE code = ?1 ORDER BY (idx = ?2) DESC, idx LIMIT 1')
+      .bind(code, session.cover_idx ?? 0)
+      .first<{ idx: number }>()
+    if (cover && Number(parts[4]) === cover.idx) {
+      const obj = await env.TRANSFERS.get(photoKey(code, cover.idx, 'thumb'))
+      if (obj) {
+        return new Response(obj.body, {
+          headers: { ...PRIVATE_HEADERS, 'Content-Type': 'image/jpeg', 'Content-Length': String(obj.size), 'Cache-Control': 'private, max-age=3600' },
+        })
+      }
+    }
+  }
   if (!canView) return json({ error: 'gallery_closed' }, 403)
 
   // GET /api/t/<code>/p/<idx>/<variant>
@@ -457,9 +504,11 @@ async function eraseSession(env: TransferEnv, code: string): Promise<void> {
   await markDeleted(env.TDB, code)
 }
 
-// Hourly cron: erases galleries whose grace period is over.
+// Hourly cron: confirms payments first (a client who paid and closed the page
+// must never lose the photos), then erases galleries whose grace period is over.
 export async function eraseExpired(env: TransferEnv): Promise<string[]> {
   if (!env.TRANSFERS || !env.TDB) return []
+  await reconcilePayments(env).catch((err) => console.error('transfer: payment check failed', err))
   const codes = await sessionsToErase(env.TDB)
   for (const code of codes) await eraseSession(env, code)
   await cleanGuard(env.TDB)

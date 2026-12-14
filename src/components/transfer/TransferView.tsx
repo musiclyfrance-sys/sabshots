@@ -14,10 +14,14 @@ import {
   type Source,
 } from '@/lib/transfer/config'
 import { DICTS, formatDate, letterBody, letterFor, SIGNATURE, type Dict } from '@/lib/transfer/i18n'
+import { EXTEND_TEXTS } from '@/lib/transfer/i18n-extend'
 import type { OfferId, ReviewPlatform } from '@/lib/transfer/settings'
 import { WhatsAppGlyph } from '@/components/icons'
 import { detectMode, photoUrl, track, type DeviceMode } from './client'
 import DownloadPanel from './DownloadPanel'
+import ExpiredView from './ExpiredView'
+import ExtendSheet, { ExpiryNote } from './ExtendSheet'
+import PaidCelebration from './PaidCelebration'
 import GalleryOverlay from './GalleryOverlay'
 import LetterEnvelope from './LetterEnvelope'
 import LangMenu from './LangMenu'
@@ -53,6 +57,12 @@ export interface TransferViewProps {
   reviewUrl: string
   reviewPlatform: ReviewPlatform
   offers: { id: OfferId; url: string; price: string }[]
+  payEnabled: boolean // Stripe is set up: the client can buy more days
+  veilIdx: number | null // cover photo shown blurred on the expired page
+  photoCount: number
+  serverNow: number // first frame of the countdowns
+  paidReturn: boolean // back from the Stripe payment page
+  isAdmin: boolean
 }
 
 const LANG_KEY = 'sabshots-transfer-lang'
@@ -84,6 +94,7 @@ export default function TransferView(props: TransferViewProps) {
   )
   const lang: Lang = chosenLang ?? (isLang(storedLang) ? storedLang : props.initialLang)
   const dict = DICTS[lang]
+  const ext = EXTEND_TEXTS[lang]
 
   const detectedMode = useSyncExternalStore<DeviceMode>(noop, detectMode, () => 'zip')
   // Used by the gallery and the photo viewer: on phones, single photos go
@@ -94,6 +105,9 @@ export default function TransferView(props: TransferViewProps) {
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
   const [prompt, setPrompt] = useState<PromptState>('hidden')
+  const [extendSheet, setExtendSheet] = useState<PromptState>('hidden')
+  const [celebrate, setCelebrate] = useState<PromptState>(props.paidReturn && props.canView ? 'open' : 'hidden')
+  const closeExtend = useCallback(() => setExtendSheet((s) => (s === 'open' ? 'closing' : s)), [])
   const lastPhoto = useRef<number | null>(null)
   const reviewKey = `sabshots-review-${code}`
 
@@ -228,7 +242,29 @@ export default function TransferView(props: TransferViewProps) {
   const contactUrl = `https://wa.me/${props.whatsapp}`
   const footer = <SoftFooter dict={dict} code={code} />
 
-  // ---------- gallery not available (draft, expired, deleted) ----------
+  // ---------- expired, photos still kept: countdown and paid reopening ----------
+  if (!props.canView && props.status === 'grace' && props.payEnabled && props.expiresAt && props.graceUntil) {
+    return (
+      <ExpiredView
+        code={code}
+        lang={lang}
+        dict={dict}
+        t={ext}
+        photoCount={props.photoCount}
+        expiresAt={props.expiresAt}
+        graceUntil={props.graceUntil}
+        veilIdx={props.veilIdx}
+        serverNow={props.serverNow}
+        paidReturn={props.paidReturn}
+        isAdmin={props.isAdmin}
+        whatsapp={props.whatsapp}
+        header={header}
+        footer={footer}
+      />
+    )
+  }
+
+  // ---------- gallery not available (draft, deleted, or expired without payments) ----------
   if (!props.canView) {
     const reopen = props.offers.find((o) => o.id === 'reopen')
     let title = dict.draftTitle
@@ -303,7 +339,19 @@ export default function TransferView(props: TransferViewProps) {
             dict={dict}
             lang={lang}
             whatsapp={props.whatsapp}
-            availableUntil={props.expiresAt ? dict.availableUntil(formatDate(lang, props.expiresAt)) : undefined}
+            expiry={
+              props.expiresAt ? (
+                <ExpiryNote
+                  lang={lang}
+                  dict={dict}
+                  t={ext}
+                  expiresAt={props.expiresAt}
+                  serverNow={props.serverNow}
+                  canExtend={props.payEnabled && props.status === 'active'}
+                  onExtend={() => setExtendSheet('open')}
+                />
+              ) : undefined
+            }
             onAllDone={askReview}
           />
         </div>
@@ -404,6 +452,34 @@ export default function TransferView(props: TransferViewProps) {
           onToggle={toggleSelected}
           onIndex={showPhoto}
           onClose={closePhoto}
+        />
+      )}
+
+      {extendSheet !== 'hidden' && props.expiresAt && (
+        <ExtendSheet
+          code={code}
+          lang={lang}
+          dict={dict}
+          t={ext}
+          expiresAt={props.expiresAt}
+          closing={extendSheet === 'closing'}
+          onClose={closeExtend}
+          onClosed={() => setExtendSheet('hidden')}
+        />
+      )}
+
+      {celebrate !== 'hidden' && props.expiresAt && (
+        <PaidCelebration
+          code={code}
+          lang={lang}
+          t={ext}
+          expiresAt={props.expiresAt}
+          closing={celebrate === 'closing'}
+          onClose={() => setCelebrate('closing')}
+          onClosed={() => {
+            setCelebrate('hidden')
+            document.getElementById('download')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }}
         />
       )}
 

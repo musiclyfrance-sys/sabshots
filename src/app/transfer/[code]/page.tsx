@@ -10,6 +10,7 @@ import { effectiveStatus, isLang, isValidCode, LANGS, type Lang } from '@/lib/tr
 import { getSession, listPhotos, type D1Like } from '@/lib/transfer/db'
 import { DICTS } from '@/lib/transfer/i18n'
 import { normalizeSettings, OFFER_IDS, resolveReview, SETTINGS_KEY } from '@/lib/transfer/settings'
+import { paymentsEnabled } from '@/lib/transfer/stripe'
 import { uniqueNames, zipParts } from '@/lib/transfer/zip'
 import { SESSION_COOKIE, verifySession } from '@/lib/cms/session'
 import TransferView, { type TransferViewProps } from '@/components/transfer/TransferView'
@@ -18,6 +19,7 @@ export const dynamic = 'force-dynamic'
 
 interface Bindings {
   TDB?: D1Like
+  STRIPE_SECRET_KEY?: string
   DATA?: { get(key: string): Promise<{ json(): Promise<unknown> } | null> }
 }
 
@@ -28,6 +30,12 @@ function chooseLang(acceptLanguage: string | null, fallback: Lang | null): Lang 
     if (isLang(base)) return base
   }
   return fallback ?? 'en'
+}
+
+// Time of the request (the page is dynamic: rendered once per visit). It also
+// starts the countdowns, so the first frame matches the server.
+function requestTime(): number {
+  return Date.now()
 }
 
 // One database read per request, shared by the metadata and the page.
@@ -67,8 +75,14 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   }
 }
 
-export default async function TransferPage({ params }: { params: Promise<{ code: string }> }) {
-  const { code } = await params
+export default async function TransferPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ code: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const [{ code }, query] = await Promise.all([params, searchParams])
   if (!isValidCode(code)) notFound()
 
   const { env } = await getCloudflareContext({ async: true })
@@ -80,15 +94,22 @@ export default async function TransferPage({ params }: { params: Promise<{ code:
 
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()])
   const isAdmin = (await verifySession(cookieStore.get(SESSION_COOKIE)?.value)) !== null
-  const status = effectiveStatus(session)
-  const canView = status === 'active' || (isAdmin && status !== 'deleted')
+  const now = requestTime()
+  const status = effectiveStatus(session, now)
+  // Yassir sees a draft before sending it. Once expired, he sees exactly what
+  // the client sees (the expired page), which is what he wants to check.
+  const canView = status === 'active' || (isAdmin && status === 'draft')
+  const payEnabled = paymentsEnabled(bindings)
 
   const [photos, rawSettings] = await Promise.all([
-    canView ? loadPhotos(code) : Promise.resolve([]),
+    canView || status === 'grace' ? loadPhotos(code) : Promise.resolve([]),
     bindings.DATA ? bindings.DATA.get(SETTINGS_KEY).then((o) => (o ? o.json() : null)) : Promise.resolve(null),
   ])
   const settings = normalizeSettings(rawSettings)
-  const names = uniqueNames(photos)
+  // Expired page: only the cover is used (blurred), the other photos stay hidden.
+  const veilIdx = photos.some((p) => p.idx === session.cover_idx) ? session.cover_idx : (photos[0]?.idx ?? null)
+  const shown = canView ? photos : []
+  const names = uniqueNames(shown)
   const review = resolveReview(settings, session.source)
 
   const props: TransferViewProps = {
@@ -105,12 +126,12 @@ export default async function TransferPage({ params }: { params: Promise<{ code:
     ),
     status,
     canView,
-    isAdminPreview: isAdmin && status !== 'active',
+    isAdminPreview: isAdmin && status === 'draft',
     expiresAt: session.expires_at,
     graceUntil: session.grace_until,
     coverIdx: session.cover_idx,
-    photos: photos.map((p, i) => ({ idx: p.idx, w: p.width ?? 3, h: p.height ?? 2, size: p.size, name: names[i] })),
-    zip: zipParts(photos).map((part) => ({
+    photos: shown.map((p, i) => ({ idx: p.idx, w: p.width ?? 3, h: p.height ?? 2, size: p.size, name: names[i] })),
+    zip: zipParts(shown).map((part) => ({
       count: part.length,
       bytes: part.reduce((sum, p) => sum + p.size, 0),
     })),
@@ -123,6 +144,12 @@ export default async function TransferPage({ params }: { params: Promise<{ code:
       url: settings.offers[id].url,
       price: settings.offers[id].price,
     })),
+    payEnabled,
+    veilIdx: status === 'grace' ? veilIdx : null,
+    photoCount: session.photo_count,
+    serverNow: now,
+    paidReturn: typeof query.paid === 'string',
+    isAdmin,
   }
   return <TransferView {...props} />
 }

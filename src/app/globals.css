@@ -613,8 +613,45 @@ img {
 .tx-letter-paper { opacity: 0; transform: translateY(-8px); transition: opacity 200ms ease, transform 420ms var(--tx-ease-out); }
 [data-open='true'] .tx-letter-paper { opacity: 1; transform: none; transition-delay: 90ms; }
 
+/* Expired page: staggered entrance, floating frosted print, rolling digits
+   of the countdown, a slow light sweep on the payment button. */
+@keyframes txRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.tx-rise { animation: txRise 700ms var(--tx-ease-out) both; animation-delay: var(--d, 0ms); }
+@keyframes txFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.tx-float { animation: txFloat 6s ease-in-out infinite; }
+.tx-veil { transform: scale(1.18); filter: blur(14px) saturate(1.25); }
+.tx-ambient { transform: scale(1.5); filter: blur(70px) saturate(1.7); }
+.tx-digit { position: relative; display: inline-block; overflow: hidden; vertical-align: top; }
+.tx-digit > span { display: block; }
+.tx-digit-in { animation: txDigitIn 460ms var(--tx-ease-out) both; }
+.tx-digit-out { position: absolute; inset: 0; animation: txDigitOut 460ms var(--tx-ease-out) both; }
+@keyframes txDigitIn { from { opacity: 0; transform: translateY(-62%); } to { opacity: 1; transform: none; } }
+@keyframes txDigitOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(62%); } }
+.tx-bar { transform-origin: left center; transition: transform 1000ms linear, background-color 400ms ease; }
+.tx-shine { position: relative; overflow: hidden; isolation: isolate; }
+.tx-shine::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.2) 50%, transparent 70%); transform: translateX(-110%); animation: txShine 4.2s var(--tx-ease-out) 1.6s infinite; }
+@keyframes txShine { 0% { transform: translateX(-110%); } 38%, 100% { transform: translateX(110%); } }
+.tx-plan { transition: box-shadow 220ms ease, background-color 220ms ease, transform 140ms var(--tx-ease-out); }
+.tx-plan:active { transform: scale(0.985); }
+.tx-radio-dot { transform: scale(0); transition: transform 260ms var(--tx-ease-back); }
+[aria-checked='true'] .tx-radio-dot { transform: scale(1); }
+@keyframes txBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+.tx-backdrop-in { animation: txBackdropIn 300ms ease both; }
+.tx-backdrop-out { animation: txFadeOut 220ms ease both; }
+@keyframes txCardIn { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
+.tx-card-in { animation: txCardIn 520ms var(--tx-ease-back) both; }
+.tx-draw-circle { stroke-dasharray: 152; stroke-dashoffset: 152; animation: txDraw 640ms var(--tx-ease-out) 180ms forwards; }
+.tx-draw-check { stroke-dasharray: 36; stroke-dashoffset: 36; animation: txDraw 360ms var(--tx-ease-out) 700ms forwards; }
+@keyframes txDraw { to { stroke-dashoffset: 0; } }
+.tx-glow { animation: txRing 900ms var(--tx-ease-out) 760ms both; }
+
 @media (prefers-reduced-motion: reduce) {
   .tx-pulse, .tx-pop, .tx-pop::after, .tx-check-in, .tx-nudge { animation: none; }
+  .tx-float, .tx-shine::after, .tx-glow, .tx-digit-in, .tx-digit-out { animation: none; }
+  .tx-digit-out { opacity: 0; }
+  .tx-rise, .tx-card-in { animation-name: txFade; }
+  .tx-draw-circle, .tx-draw-check { animation: none; stroke-dashoffset: 0; }
+  .tx-bar, .tx-plan, .tx-radio-dot { transition: none; }
   .tx-page-in, .tx-sheet-in, .tx-menu-in { animation-name: txFade; }
   .tx-page-out, .tx-sheet-out { animation-name: txFadeOut; }
   .tx-press:active:not(:disabled) { transform: none; }

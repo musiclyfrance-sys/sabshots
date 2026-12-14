@@ -81,6 +81,7 @@ export interface SessionSummary extends TransferSession {
   reviews: number
   offers: number
   last_open: number | null
+  paid_cents: number
 }
 
 export async function listSessions(db: D1Like): Promise<SessionSummary[]> {
@@ -91,7 +92,8 @@ export async function listSessions(db: D1Like): Promise<SessionSummary[]> {
         (SELECT COUNT(*) FROM events e WHERE e.code = s.code AND e.type IN ('zip', 'save', 'download')) AS downloads,
         (SELECT COUNT(*) FROM events e WHERE e.code = s.code AND e.type = 'review') AS reviews,
         (SELECT COUNT(*) FROM events e WHERE e.code = s.code AND e.type = 'offer') AS offers,
-        (SELECT MAX(at) FROM events e WHERE e.code = s.code AND e.type = 'open') AS last_open
+        (SELECT MAX(at) FROM events e WHERE e.code = s.code AND e.type = 'open') AS last_open,
+        (SELECT COALESCE(SUM(amount), 0) FROM payments p WHERE p.code = s.code AND p.status = 'paid') AS paid_cents
        FROM sessions s
        WHERE s.status != 'removed' AND (s.status != 'deleted' OR s.deleted_at > ?)
        ORDER BY s.created_at DESC
@@ -260,18 +262,111 @@ export async function listEvents(db: D1Like, code: string): Promise<TransferEven
 }
 
 // Sessions whose photos must be erased now: grace period over, or drafts that
-// were never sent within 30 days.
+// were never sent within 30 days. A gallery whose client is on the payment page
+// (or paid in the last two hours, still being confirmed) is never erased.
 export async function sessionsToErase(db: D1Like, now = Date.now()): Promise<string[]> {
   const { results } = await db
     .prepare(
       `SELECT code FROM sessions
        WHERE status NOT IN ('deleted', 'removed') AND (
-         (grace_until IS NOT NULL AND grace_until < ?) OR
-         (status = 'draft' AND created_at < ?)
+         (grace_until IS NOT NULL AND grace_until < ?1) OR
+         (status = 'draft' AND created_at < ?2)
        )
+       AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.code = sessions.code AND p.status = 'pending' AND p.created_at > ?3)
        LIMIT 20`
     )
-    .bind(now, now - 30 * DAY)
+    .bind(now, now - 30 * DAY, now - PAYMENT_HOLD_MS)
     .all<{ code: string }>()
   return results.map((r) => r.code)
+}
+
+// ---------- paid extensions ----------
+
+const PAYMENT_HOLD_MS = 2 * 60 * 60 * 1000
+
+export interface PaymentRow {
+  id: string
+  code: string
+  days: number
+  amount: number
+  currency: string
+  status: 'pending' | 'paid' | 'expired'
+  created_at: number
+  paid_at: number | null
+}
+
+export async function addPendingPayment(
+  db: D1Like,
+  p: Pick<PaymentRow, 'id' | 'code' | 'days' | 'amount' | 'currency'>,
+  now = Date.now()
+): Promise<void> {
+  await db
+    .prepare(`INSERT INTO payments (id, code, days, amount, currency, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)`)
+    .bind(p.id, p.code, p.days, p.amount, p.currency, now)
+    .run()
+}
+
+export async function getPayment(db: D1Like, id: string): Promise<PaymentRow | null> {
+  return db.prepare('SELECT * FROM payments WHERE id = ?').bind(id).first<PaymentRow>()
+}
+
+// Payment pages opened for this gallery in the last hour (simple flood guard).
+export async function recentCheckouts(db: D1Like, code: string, now = Date.now()): Promise<number> {
+  const row = await db
+    .prepare('SELECT COUNT(*) AS n FROM payments WHERE code = ? AND created_at > ?')
+    .bind(code, now - 60 * 60 * 1000)
+    .first<{ n: number }>()
+  return row?.n ?? 0
+}
+
+// Pending payments the hourly check must look at again (at most ten days old:
+// a few payment methods take days to confirm).
+export async function pendingPayments(db: D1Like, now = Date.now()): Promise<PaymentRow[]> {
+  const { results } = await db
+    .prepare(`SELECT * FROM payments WHERE status = 'pending' AND created_at > ? AND created_at < ? ORDER BY created_at LIMIT 20`)
+    .bind(now - 10 * DAY, now - 60 * 1000)
+    .all<PaymentRow>()
+  return results
+}
+
+export async function expireStalePayments(db: D1Like, now = Date.now()): Promise<void> {
+  await db
+    .prepare(`UPDATE payments SET status = 'expired' WHERE status = 'pending' AND created_at < ?`)
+    .bind(now - 10 * DAY)
+    .run()
+    .catch(() => {})
+}
+
+export async function markPaymentExpired(db: D1Like, id: string): Promise<void> {
+  await db.prepare(`UPDATE payments SET status = 'expired' WHERE id = ? AND status = 'pending'`).bind(id).run()
+}
+
+// Applies a confirmed payment, once. In one transaction: the event for the
+// admin, the new end date, then the payment marked as paid. Every step only
+// runs while the payment is still pending, so a second confirmation (page
+// reload, hourly check) changes nothing. The days are added to the current
+// end date when the link is still open, or start now when it has expired.
+// A gallery erased in the meantime (should never happen, see sessionsToErase)
+// gets an "extend_orphan" event so Yassir can refund the client.
+export async function applyPayment(db: D1Like, id: string, now = Date.now()): Promise<void> {
+  const pending = `EXISTS (SELECT 1 FROM payments WHERE id = ?1 AND status = 'pending')`
+  const live = `EXISTS (SELECT 1 FROM sessions s WHERE s.code = payments.code AND s.status = 'active')`
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO events (code, type, meta, device, lang, at)
+         SELECT code, CASE WHEN ${live} THEN 'extend' ELSE 'extend_orphan' END, days || '|' || amount, NULL, NULL, ?2
+         FROM payments WHERE id = ?1 AND status = 'pending'`
+      )
+      .bind(id, now),
+    db
+      .prepare(
+        `UPDATE sessions SET
+           expires_at = MAX(?2, COALESCE(expires_at, ?2)) + (SELECT days FROM payments WHERE id = ?1) * ?3,
+           grace_until = MAX(?2, COALESCE(expires_at, ?2)) + (SELECT days FROM payments WHERE id = ?1) * ?3 + ?4
+         WHERE status = 'active' AND code = (SELECT code FROM payments WHERE id = ?1) AND ${pending}`
+      )
+      .bind(id, now, DAY, GRACE_DAYS * DAY),
+    db.prepare(`UPDATE payments SET status = 'paid', paid_at = ?2 WHERE id = ?1 AND status = 'pending'`).bind(id, now),
+  ])
 }
