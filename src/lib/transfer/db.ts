@@ -4,7 +4,11 @@ import {
   DAY,
   GRACE_DAYS,
   generateCode,
+  parseItems,
+  RETOUCH_DELIVERY_DAYS,
+  RETOUCH_KEEP_DAYS,
   type Lang,
+  type PaymentKind,
   type SessionType,
   type Source,
   type TransferPhoto,
@@ -21,6 +25,10 @@ interface D1Statement {
   first<T>(): Promise<T | null>
   all<T>(): Promise<D1Result<T>>
   run(): Promise<unknown>
+}
+// Rows changed by a statement (D1 returns it in meta.changes).
+function changes(result: unknown): number {
+  return Number((result as { meta?: { changes?: number } } | null)?.meta?.changes ?? 0)
 }
 export interface D1Like {
   prepare(sql: string): D1Statement
@@ -82,6 +90,8 @@ export interface SessionSummary extends TransferSession {
   offers: number
   last_open: number | null
   paid_cents: number
+  retouch_qty: number // photos ordered for retouching and not delivered yet
+  retouch_due: number | null // earliest due date of those orders
 }
 
 export async function listSessions(db: D1Like): Promise<SessionSummary[]> {
@@ -93,13 +103,15 @@ export async function listSessions(db: D1Like): Promise<SessionSummary[]> {
         (SELECT COUNT(*) FROM events e WHERE e.code = s.code AND e.type = 'review') AS reviews,
         (SELECT COUNT(*) FROM events e WHERE e.code = s.code AND e.type = 'offer') AS offers,
         (SELECT MAX(at) FROM events e WHERE e.code = s.code AND e.type = 'open') AS last_open,
-        (SELECT COALESCE(SUM(amount), 0) FROM payments p WHERE p.code = s.code AND p.status = 'paid') AS paid_cents
+        (SELECT COALESCE(SUM(amount), 0) FROM payments p WHERE p.code = s.code AND p.status = 'paid') AS paid_cents,
+        (SELECT COALESCE(SUM(qty), 0) FROM payments p WHERE p.code = s.code AND p.status = 'paid' AND p.kind = 'retouch' AND p.delivered_at IS NULL) AS retouch_qty,
+        (SELECT MIN(paid_at) + ?2 FROM payments p WHERE p.code = s.code AND p.status = 'paid' AND p.kind = 'retouch' AND p.delivered_at IS NULL) AS retouch_due
        FROM sessions s
-       WHERE s.status != 'removed' AND (s.status != 'deleted' OR s.deleted_at > ?)
+       WHERE s.status != 'removed' AND (s.status != 'deleted' OR s.deleted_at > ?1)
        ORDER BY s.created_at DESC
        LIMIT 200`
     )
-    .bind(Date.now() - 30 * DAY)
+    .bind(Date.now() - 30 * DAY, RETOUCH_DELIVERY_DAYS * DAY)
     .all<SessionSummary>()
   return results
 }
@@ -165,6 +177,8 @@ export async function markDeleted(db: D1Like, code: string): Promise<void> {
   await db.batch([
     db.prepare(`UPDATE sessions SET status = 'deleted', deleted_at = ?, photo_count = 0, total_bytes = 0 WHERE code = ?`).bind(Date.now(), code),
     db.prepare('DELETE FROM photos WHERE code = ?').bind(code),
+    // The client's e-mail goes with the photos.
+    db.prepare('UPDATE payments SET email = NULL WHERE code = ?').bind(code),
   ])
 }
 
@@ -181,12 +195,29 @@ export async function removeSession(db: D1Like, code: string): Promise<void> {
       .bind(Date.now(), code),
     db.prepare('DELETE FROM photos WHERE code = ?').bind(code),
     db.prepare('DELETE FROM events WHERE code = ?').bind(code),
+    db.prepare('UPDATE payments SET email = NULL WHERE code = ?').bind(code),
   ])
 }
 
 export async function listPhotos(db: D1Like, code: string): Promise<TransferPhoto[]> {
   const { results } = await db
-    .prepare('SELECT idx, name, size, crc32, width, height FROM photos WHERE code = ? ORDER BY idx')
+    .prepare('SELECT idx, name, size, crc32, width, height, order_id FROM photos WHERE code = ? ORDER BY idx')
+    .bind(code)
+    .all<TransferPhoto>()
+  return results
+}
+
+// Photos the client can see: the photos of the session, plus the retouched
+// photos of delivered orders (shown first). Retouched photos still being
+// uploaded stay hidden until Yassir clicks "Deliver".
+export async function listClientPhotos(db: D1Like, code: string): Promise<TransferPhoto[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT idx, name, size, crc32, width, height, order_id FROM photos ph
+       WHERE ph.code = ?1 AND (ph.order_id IS NULL OR EXISTS (
+         SELECT 1 FROM payments p WHERE p.id = ph.order_id AND p.code = ?1 AND p.status = 'paid' AND p.delivered_at IS NOT NULL))
+       ORDER BY (ph.order_id IS NULL), idx`
+    )
     .bind(code)
     .all<TransferPhoto>()
   return results
@@ -196,11 +227,11 @@ export async function upsertPhoto(db: D1Like, code: string, p: TransferPhoto): P
   await db.batch([
     db
       .prepare(
-        `INSERT INTO photos (code, idx, name, size, crc32, width, height, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO photos (code, idx, name, size, crc32, width, height, order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT (code, idx) DO UPDATE SET name = excluded.name, size = excluded.size, crc32 = excluded.crc32,
-           width = excluded.width, height = excluded.height`
+           width = excluded.width, height = excluded.height, order_id = excluded.order_id`
       )
-      .bind(code, p.idx, p.name, p.size, p.crc32, p.width, p.height, Date.now()),
+      .bind(code, p.idx, p.name, p.size, p.crc32, p.width, p.height, p.order_id ?? null, Date.now()),
     refreshCounts(db, code),
   ])
 }
@@ -220,11 +251,13 @@ export async function deletePhotos(db: D1Like, code: string, idxs: number[]): Pr
   ])
 }
 
+// photo_count: the session photos only (retouched copies are not counted
+// twice); total_bytes: everything kept in storage.
 function refreshCounts(db: D1Like, code: string): D1Statement {
   return db
     .prepare(
       `UPDATE sessions SET
-         photo_count = (SELECT COUNT(*) FROM photos WHERE code = ?1),
+         photo_count = (SELECT COUNT(*) FROM photos WHERE code = ?1 AND order_id IS NULL),
          total_bytes = (SELECT COALESCE(SUM(size), 0) FROM photos WHERE code = ?1)
        WHERE code = ?1`
     )
@@ -263,7 +296,8 @@ export async function listEvents(db: D1Like, code: string): Promise<TransferEven
 
 // Sessions whose photos must be erased now: grace period over, or drafts that
 // were never sent within 30 days. A gallery whose client is on the payment page
-// (or paid in the last two hours, still being confirmed) is never erased.
+// (or paid in the last two hours, still being confirmed) is never erased, nor
+// one whose retouched photos are still owed to the client.
 export async function sessionsToErase(db: D1Like, now = Date.now()): Promise<string[]> {
   const { results } = await db
     .prepare(
@@ -273,9 +307,11 @@ export async function sessionsToErase(db: D1Like, now = Date.now()): Promise<str
          (status = 'draft' AND created_at < ?2)
        )
        AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.code = sessions.code AND p.status = 'pending' AND p.created_at > ?3)
+       AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.code = sessions.code AND p.status = 'paid' AND p.kind = 'retouch'
+                       AND p.delivered_at IS NULL AND p.paid_at > ?4)
        LIMIT 20`
     )
-    .bind(now, now - 30 * DAY, now - PAYMENT_HOLD_MS)
+    .bind(now, now - 30 * DAY, now - PAYMENT_HOLD_MS, now - 60 * DAY)
     .all<{ code: string }>()
   return results.map((r) => r.code)
 }
@@ -287,28 +323,85 @@ const PAYMENT_HOLD_MS = 2 * 60 * 60 * 1000
 export interface PaymentRow {
   id: string
   code: string
-  days: number
+  kind: PaymentKind
+  days: number // extend: days bought; retouch: days the gallery stays open
+  qty: number // retouch: photos to retouch
+  items: string | null // retouch: JSON array of photo numbers
   amount: number
   currency: string
-  status: 'pending' | 'paid' | 'expired'
+  status: 'pending' | 'paid' | 'expired' | 'refunded'
   created_at: number
   paid_at: number | null
+  email: string | null // client's e-mail from the Stripe page
+  lang: Lang | null // language of the client page when paying
+  delivered_at: number | null // retouch: retouched photos delivered
+  notified_at: number | null // Yassir received the order e-mail
+  confirmed_at: number | null // client received the confirmation e-mail
+  ready_mailed_at: number | null // retouch: client received "your photos are ready"
+  reminded_at: number | null // retouch: Yassir received the reminder
 }
 
 export async function addPendingPayment(
   db: D1Like,
-  p: Pick<PaymentRow, 'id' | 'code' | 'days' | 'amount' | 'currency'>,
+  p: Pick<PaymentRow, 'id' | 'code' | 'kind' | 'days' | 'qty' | 'items' | 'amount' | 'currency' | 'lang'>,
   now = Date.now()
 ): Promise<void> {
   await db
-    .prepare(`INSERT INTO payments (id, code, days, amount, currency, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)`)
-    .bind(p.id, p.code, p.days, p.amount, p.currency, now)
+    .prepare(
+      `INSERT INTO payments (id, code, kind, days, qty, items, amount, currency, lang, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
+    )
+    .bind(p.id, p.code, p.kind, p.days, p.qty, p.items, p.amount, p.currency, p.lang, now)
     .run()
 }
 
 export async function getPayment(db: D1Like, id: string): Promise<PaymentRow | null> {
   return db.prepare('SELECT * FROM payments WHERE id = ?').bind(id).first<PaymentRow>()
 }
+
+// What a gallery has already bought: the longest extension (only longer ones
+// are offered next), the photos already sent to retouching and the tips.
+export interface RetouchOrder {
+  id: string
+  qty: number
+  paidAt: number
+  deliveredAt: number | null
+}
+export interface PaidOrders {
+  maxExtendDays: number
+  retouched: number[]
+  retouchOrders: RetouchOrder[]
+  tipped: number
+}
+
+export async function paidOrders(db: D1Like, code: string): Promise<PaidOrders> {
+  const { results } = await db
+    .prepare(`SELECT id, kind, days, qty, items, amount, paid_at, delivered_at FROM payments WHERE code = ? AND status = 'paid' ORDER BY paid_at`)
+    .bind(code)
+    .all<Pick<PaymentRow, 'id' | 'kind' | 'days' | 'qty' | 'items' | 'amount' | 'paid_at' | 'delivered_at'>>()
+  const out: PaidOrders = { maxExtendDays: 0, retouched: [], retouchOrders: [], tipped: 0 }
+  const retouched = new Set<number>()
+  for (const r of results) {
+    if (r.kind === 'extend') out.maxExtendDays = Math.max(out.maxExtendDays, r.days)
+    else if (r.kind === 'tip') out.tipped += r.amount
+    else if (r.kind === 'retouch') {
+      out.retouchOrders.push({ id: r.id, qty: r.qty, paidAt: r.paid_at ?? 0, deliveredAt: r.delivered_at })
+      for (const idx of parseItems(r.items)) retouched.add(idx)
+    }
+  }
+  out.retouched = [...retouched].sort((a, b) => a - b)
+  return out
+}
+
+// Orders of a gallery for the admin: paid ones, and refunded ones for the record.
+export async function listOrders(db: D1Like, code: string): Promise<PaymentRow[]> {
+  const { results } = await db
+    .prepare(`SELECT * FROM payments WHERE code = ? AND status IN ('paid', 'refunded') ORDER BY paid_at DESC`)
+    .bind(code)
+    .all<PaymentRow>()
+  return results
+}
+
 
 // Payment pages opened for this gallery in the last hour (simple flood guard).
 export async function recentCheckouts(db: D1Like, code: string, now = Date.now()): Promise<number> {
@@ -342,31 +435,132 @@ export async function markPaymentExpired(db: D1Like, id: string): Promise<void> 
 }
 
 // Applies a confirmed payment, once. In one transaction: the event for the
-// admin, the new end date, then the payment marked as paid. Every step only
+// admin, the gallery dates, then the payment marked as paid. Every step only
 // runs while the payment is still pending, so a second confirmation (page
-// reload, hourly check) changes nothing. The days are added to the current
-// end date when the link is still open, or start now when it has expired.
+// reload, hourly check) changes nothing.
+// - extend: the days are added to the current end date when the link is
+//   still open, or start now when it has expired.
+// - retouch: the gallery stays open at least "days" from now, so Yassir can
+//   add the retouched photos and the client can download them.
+// - tip: nothing to change.
 // A gallery erased in the meantime (should never happen, see sessionsToErase)
-// gets an "extend_orphan" event so Yassir can refund the client.
-export async function applyPayment(db: D1Like, id: string, now = Date.now()): Promise<void> {
+// gets an "..._orphan" event so Yassir can refund the client.
+// Returns true when this call is the one that marked the payment as paid
+// (the e-mails are sent once, after it).
+export async function applyPayment(db: D1Like, id: string, email: string | null = null, now = Date.now()): Promise<boolean> {
   const pending = `EXISTS (SELECT 1 FROM payments WHERE id = ?1 AND status = 'pending')`
   const live = `EXISTS (SELECT 1 FROM sessions s WHERE s.code = payments.code AND s.status = 'active')`
-  await db.batch([
+  const kindIs = (k: PaymentKind) => `(SELECT kind FROM payments WHERE id = ?1) = '${k}'`
+  const days = `(SELECT days FROM payments WHERE id = ?1)`
+  const code = `(SELECT code FROM payments WHERE id = ?1)`
+  const results = (await db.batch([
     db
       .prepare(
         `INSERT INTO events (code, type, meta, device, lang, at)
-         SELECT code, CASE WHEN ${live} THEN 'extend' ELSE 'extend_orphan' END, days || '|' || amount, NULL, NULL, ?2
+         SELECT code,
+           CASE kind WHEN 'tip' THEN 'tip' ELSE kind || CASE WHEN ${live} THEN '' ELSE '_orphan' END END,
+           CASE kind WHEN 'retouch' THEN qty || '|' || amount WHEN 'tip' THEN CAST(amount AS TEXT) ELSE days || '|' || amount END,
+           NULL, NULL, ?2
          FROM payments WHERE id = ?1 AND status = 'pending'`
       )
       .bind(id, now),
     db
       .prepare(
         `UPDATE sessions SET
-           expires_at = MAX(?2, COALESCE(expires_at, ?2)) + (SELECT days FROM payments WHERE id = ?1) * ?3,
-           grace_until = MAX(?2, COALESCE(expires_at, ?2)) + (SELECT days FROM payments WHERE id = ?1) * ?3 + ?4
-         WHERE status = 'active' AND code = (SELECT code FROM payments WHERE id = ?1) AND ${pending}`
+           expires_at = MAX(?2, COALESCE(expires_at, ?2)) + ${days} * ?3,
+           grace_until = MAX(?2, COALESCE(expires_at, ?2)) + ${days} * ?3 + ?4
+         WHERE status = 'active' AND code = ${code} AND ${kindIs('extend')} AND ${pending}`
       )
       .bind(id, now, DAY, GRACE_DAYS * DAY),
-    db.prepare(`UPDATE payments SET status = 'paid', paid_at = ?2 WHERE id = ?1 AND status = 'pending'`).bind(id, now),
-  ])
+    db
+      .prepare(
+        `UPDATE sessions SET
+           expires_at = MAX(COALESCE(expires_at, 0), ?2 + ${days} * ?3),
+           grace_until = MAX(COALESCE(expires_at, 0), ?2 + ${days} * ?3) + ?4
+         WHERE status = 'active' AND code = ${code} AND ${kindIs('retouch')} AND ${pending}`
+      )
+      .bind(id, now, DAY, GRACE_DAYS * DAY),
+    db
+      .prepare(`UPDATE payments SET status = 'paid', paid_at = ?2, email = COALESCE(?3, email) WHERE id = ?1 AND status = 'pending'`)
+      .bind(id, now, cleanEmail(email)),
+  ])) as unknown[]
+  return changes(results[3]) === 1
+}
+
+export function cleanEmail(v: unknown): string | null {
+  const email = typeof v === 'string' ? v.trim().toLowerCase() : ''
+  return email.length <= 254 && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/.test(email) ? email : null
+}
+
+// ---------- retouched photos ----------
+
+// Marks a retouching order as delivered: its retouched photos become visible
+// to the client, and the gallery stays open at least RETOUCH_KEEP_DAYS more so
+// they have time to download them. Delivering again changes nothing.
+export async function deliverOrder(db: D1Like, code: string, id: string, now = Date.now()): Promise<boolean> {
+  const results = (await db.batch([
+    db
+      .prepare(
+        `UPDATE sessions SET
+           expires_at = MAX(COALESCE(expires_at, 0), ?3 + ?4),
+           grace_until = MAX(COALESCE(expires_at, 0), ?3 + ?4) + ?5
+         WHERE code = ?1 AND status = 'active'
+           AND EXISTS (SELECT 1 FROM payments WHERE id = ?2 AND code = ?1 AND kind = 'retouch' AND status = 'paid' AND delivered_at IS NULL)`
+      )
+      .bind(code, id, now, RETOUCH_KEEP_DAYS * DAY, GRACE_DAYS * DAY),
+    db
+      .prepare(
+        `INSERT INTO events (code, type, meta, device, lang, at)
+         SELECT code, 'retouch_delivered', (SELECT COUNT(*) FROM photos WHERE code = ?1 AND order_id = ?2) || '|' || qty, NULL, NULL, ?3
+         FROM payments WHERE id = ?2 AND code = ?1 AND kind = 'retouch' AND status = 'paid' AND delivered_at IS NULL`
+      )
+      .bind(code, id, now),
+    db
+      .prepare(`UPDATE payments SET delivered_at = ?3 WHERE id = ?2 AND code = ?1 AND kind = 'retouch' AND status = 'paid' AND delivered_at IS NULL`)
+      .bind(code, id, now),
+  ])) as unknown[]
+  return changes(results[2]) === 1
+}
+
+// ---------- e-mails after a payment ----------
+
+export type MailStep = 'notified_at' | 'confirmed_at' | 'ready_mailed_at' | 'reminded_at'
+
+// Takes the right to send one e-mail of an order, so two runs at the same
+// time (page return and hourly check) never send it twice. Released if the
+// sending fails, so the next run tries again.
+export async function claimMail(db: D1Like, id: string, step: MailStep, now = Date.now()): Promise<boolean> {
+  return changes(await db.prepare(`UPDATE payments SET ${step} = ?2 WHERE id = ?1 AND ${step} IS NULL`).bind(id, now).run()) === 1
+}
+export async function releaseMail(db: D1Like, id: string, step: MailStep): Promise<void> {
+  await db.prepare(`UPDATE payments SET ${step} = NULL WHERE id = ?1`).bind(id).run()
+}
+
+// Orders with an e-mail still to send: recent payments not announced yet,
+// delivered retouching whose client was not told, and retouching due within a
+// day (reminder for Yassir). Old orders are left alone, so turning e-mails on
+// later never sends a pile of stale messages.
+export async function mailQueue(db: D1Like, now = Date.now()): Promise<PaymentRow[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT * FROM payments WHERE status = 'paid' AND (
+         (paid_at > ?1 AND (notified_at IS NULL OR (confirmed_at IS NULL AND kind != 'tip'))) OR
+         (kind = 'retouch' AND delivered_at > ?1 AND ready_mailed_at IS NULL) OR
+         (kind = 'retouch' AND delivered_at IS NULL AND reminded_at IS NULL AND paid_at < ?2 AND paid_at > ?3)
+       )
+       ORDER BY paid_at DESC LIMIT 50`
+    )
+    .bind(now - 2 * DAY, now - (RETOUCH_DELIVERY_DAYS - 1) * DAY, now - 30 * DAY)
+    .all<PaymentRow>()
+  return results
+}
+
+// Retouched photos uploaded for an order.
+export async function countOrderPhotos(db: D1Like, code: string, id: string): Promise<number> {
+  const row = await db.prepare('SELECT COUNT(*) AS n FROM photos WHERE code = ? AND order_id = ?').bind(code, id).first<{ n: number }>()
+  return row?.n ?? 0
+}
+
+export async function getOrder(db: D1Like, code: string, id: string): Promise<PaymentRow | null> {
+  return db.prepare(`SELECT * FROM payments WHERE id = ? AND code = ? AND status = 'paid'`).bind(id, code).first<PaymentRow>()
 }

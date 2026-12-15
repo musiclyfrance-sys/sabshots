@@ -1,7 +1,7 @@
 'use client'
 
-// Admin: settings of the delivery tool (review links, standard letters, paid
-// offers, WhatsApp).
+// Admin: settings of the delivery tool (order e-mails, review links,
+// standard letters, paid offers, WhatsApp).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import AdminHeader from '@/components/admin/AdminHeader'
@@ -31,12 +31,34 @@ export default function TransferSettingsPage() {
   const [busy, setBusy] = useState(false)
   const [letterType, setLetterType] = useState<SessionType>('couple')
   const [letterLang, setLetterLang] = useState<Lang>('fr')
+  const [mailOn, setMailOn] = useState(false)
+  const [testNote, setTestNote] = useState('')
 
   useEffect(() => {
-    api<TransferSettings>('/api/admin/transfer-settings')
-      .then(setSettings)
+    api<TransferSettings & { mailEnabled?: boolean }>('/api/admin/transfer-settings')
+      .then(({ mailEnabled, ...rest }) => {
+        setSettings(rest)
+        setMailOn(mailEnabled === true)
+      })
       .catch((e: Error) => setMessage(e.message))
   }, [])
+
+  const sendTest = async () => {
+    setTestNote('Envoi…')
+    try {
+      const { result } = await api<{ result: 'sent' | 'off' | 'no_address' | 'failed' }>('/api/admin/transfer-settings/test', { method: 'POST' })
+      setTestNote(
+        {
+          sent: "E-mail de test envoyé. S'il arrive dans les indésirables, ouvrez-le et cliquez sur « Non spam ».",
+          off: "Les e-mails ne sont pas encore activés : il manque la clé du service d'envoi.",
+          no_address: "Enregistrez d'abord votre adresse avec le bouton en bas de la page.",
+          failed: "L'envoi a échoué. Vérifiez la clé et le domaine dans Resend.",
+        }[result]
+      )
+    } catch (e) {
+      setTestNote(e instanceof Error ? e.message : 'Erreur')
+    }
+  }
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -72,6 +94,45 @@ export default function TransferSettingsPage() {
           <p className={muted}>{message || 'Chargement…'}</p>
         ) : (
           <form onSubmit={save} className="flex flex-col gap-5">
+            <section className={`${box} flex flex-col gap-4`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className={h2}>E-mails de commande</h2>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${
+                    mailOn ? 'bg-[rgb(220,246,229)] text-[rgb(20,120,60)]' : 'bg-[rgb(244,245,248)] text-[rgb(107,114,128)]'
+                  }`}
+                >
+                  {mailOn ? 'Activés' : 'Pas encore activés'}
+                </span>
+              </div>
+              <p className={muted}>
+                Vous recevez un e-mail à chaque commande (retouche, nouvelle date, pourboire), et un rappel la veille de chaque retouche à
+                livrer. Le client reçoit sa confirmation, puis un e-mail quand ses photos retouchées sont livrées.
+              </p>
+              <label className={label}>
+                Votre adresse pour être prévenu
+                <input
+                  className={input}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="vous@exemple.com"
+                  maxLength={254}
+                  value={settings.notifyEmail}
+                  onChange={(e) => setSettings({ ...settings, notifyEmail: e.target.value })}
+                />
+              </label>
+              <p className={muted}>
+                Les e-mails partent de photos@sabshots.com. C&apos;est seulement une adresse d&apos;envoi, ce n&apos;est pas une boîte mail et
+                personne ne la lit : quand un client répond, sa réponse arrive directement sur votre adresse ci-dessus.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" className={btnLight} onClick={() => void sendTest()} disabled={!mailOn}>
+                  Envoyer un e-mail de test
+                </button>
+                {testNote && <span className={muted}>{testNote}</span>}
+              </div>
+            </section>
+
             <section className={`${box} flex flex-col gap-4`}>
               <h2 className={h2}>Liens pour laisser un avis</h2>
               <p className={muted}>

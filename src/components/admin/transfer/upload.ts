@@ -120,7 +120,8 @@ export async function uploadPhoto(
   code: string,
   idx: number,
   file: File,
-  onProgress: (fraction: number) => void
+  onProgress: (fraction: number) => void,
+  order: string | null = null // retouched photo of this paid order
 ): Promise<{ size: number; width: number; height: number }> {
   const prepared = await preparePhoto(file)
   const base = `/api/admin/transfer/${code}/photo/${idx}`
@@ -136,7 +137,7 @@ export async function uploadPhoto(
   const res = await fetch(base, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: file.name, crc32: prepared.crc32, width: prepared.width, height: prepared.height }),
+    body: JSON.stringify({ name: file.name, crc32: prepared.crc32, width: prepared.width, height: prepared.height, ...(order ? { order } : {}) }),
   })
   if (res.status === 401) throw new AuthError('Session expirée')
   if (!res.ok) throw new Error(`Enregistrement impossible (${res.status})`)

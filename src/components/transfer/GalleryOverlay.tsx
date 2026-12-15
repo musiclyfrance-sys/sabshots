@@ -7,13 +7,15 @@ import { useCallback, useEffect, useRef } from 'react'
 import type { Dict } from '@/lib/transfer/i18n'
 import ActionButton, { type ActionState } from './ActionButton'
 import { photoUrl, sizeLabel, type DeviceMode } from './client'
-import { CheckIcon, CloseIcon } from './icons'
+import { CheckIcon, CloseIcon, SparklesIcon } from './icons'
 import type { ViewPhoto } from './TransferView'
 import { useSaveJob } from './useSaveJob'
 
 interface Props {
   code: string
   photos: ViewPhoto[]
+  // Retouched photos delivered: they come first, under their own heading.
+  sections: { retouched: string; all: string; badge: string } | null
   dict: Dict
   lang: string
   mode: DeviceMode
@@ -30,7 +32,7 @@ interface Props {
 }
 
 export default function GalleryOverlay(props: Props) {
-  const { code, photos, dict, lang, mode, selected } = props
+  const { code, photos, dict, lang, mode, selected, sections } = props
   const closeRef = useRef<HTMLButtonElement>(null)
   const { onComplete, onClear } = props
 
@@ -48,6 +50,15 @@ export default function GalleryOverlay(props: Props) {
       document.body.style.overflow = previous
     }
   }, [])
+
+  // Position in the full list, used by the photo viewer.
+  const position = new Map(photos.map((p, i) => [p.idx, i]))
+  const groups = sections
+    ? [
+        { key: 'r', title: sections.retouched, group: photos.filter((p) => p.r) },
+        { key: 'o', title: sections.all, group: photos.filter((p) => !p.r) },
+      ]
+    : [{ key: 'o', title: null, group: photos }]
 
   const chosen = selected.size > 0 ? photos.filter((p) => selected.has(p.idx)) : photos
   const bytes = chosen.reduce((sum, p) => sum + p.size, 0)
@@ -111,61 +122,77 @@ export default function GalleryOverlay(props: Props) {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <ul className="mx-auto m-0 grid w-full max-w-[1240px] list-none grid-cols-2 gap-2.5 p-2.5 sm:grid-cols-3 sm:gap-4 sm:p-6 lg:grid-cols-4">
-          {photos.map((p, i) => {
-            const isOn = selected.has(p.idx)
-            return (
-              <li
-                key={p.idx}
-                id={`tx-card-${p.idx}`}
-                className="[contain-intrinsic-size:auto_320px] [content-visibility:auto]"
-              >
-                <div className="overflow-hidden rounded-[16px] bg-white sm:rounded-[20px]">
-                  <button
-                    type="button"
-                    onClick={() => props.onOpenPhoto(i)}
-                    className="tx-thumb block aspect-[4/5] w-full overflow-hidden bg-[rgb(232,234,240)]"
-                    aria-label={p.name}
+        {groups.map(({ key, title, group }) => (
+          <section key={key} aria-label={title ?? undefined}>
+            {title && (
+              <h3 className="mx-auto m-0 w-full max-w-[1240px] px-3.5 pt-5 text-[15px] font-medium text-[rgb(1,1,1)] sm:px-6 sm:pt-7 sm:text-[17px]">
+                {title} <span className="font-normal text-[rgb(124,124,124)]">{group.length}</span>
+              </h3>
+            )}
+            <ul className="mx-auto m-0 grid w-full max-w-[1240px] list-none grid-cols-2 gap-2.5 p-2.5 sm:grid-cols-3 sm:gap-4 sm:p-6 lg:grid-cols-4">
+              {group.map((p) => {
+                const i = position.get(p.idx) ?? 0
+                const isOn = selected.has(p.idx)
+                return (
+                  <li
+                    key={p.idx}
+                    id={`tx-card-${p.idx}`}
+                    className="[contain-intrinsic-size:auto_320px] [content-visibility:auto]"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- private photo served by the Worker */}
-                    <img
-                      src={photoUrl(code, p.idx, 'thumb')}
-                      alt=""
-                      width={p.w}
-                      height={p.h}
-                      loading={i < 8 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      className="h-full w-full object-cover"
-                    />
-                  </button>
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={isOn}
-                    aria-label={dict.selectPhoto(p.name)}
-                    onClick={() => toggle(p.idx)}
-                    className={`flex min-h-[52px] w-full items-center gap-2 px-3 py-2 text-left transition-colors duration-150 sm:px-4 ${
-                      isOn ? 'bg-[rgb(1,1,1)] text-white' : 'text-[rgb(1,1,1)]'
-                    }`}
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[13px] font-medium sm:text-[14px]">{p.name}</span>
-                      <span className={`text-[12px] ${isOn ? 'text-white/70' : 'text-[rgb(124,124,124)]'}`}>{sizeLabel(lang, p.size)}</span>
-                    </span>
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] border transition-colors duration-150 ${
-                        isOn ? 'border-white bg-white text-[rgb(1,1,1)]' : 'border-[rgb(205,208,216)] bg-white text-transparent'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <CheckIcon size={14} />
-                    </span>
-                  </button>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+                    <div className="overflow-hidden rounded-[16px] bg-white sm:rounded-[20px]">
+                      <button
+                        type="button"
+                        onClick={() => props.onOpenPhoto(i)}
+                        className="tx-thumb relative block aspect-[4/5] w-full overflow-hidden bg-[rgb(232,234,240)]"
+                        aria-label={p.name}
+                      >
+                        {p.r && sections && (
+                          <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] font-medium text-[rgb(1,1,1)] shadow-[0_2px_8px_rgba(0,0,0,0.12)] backdrop-blur">
+                            <SparklesIcon size={12} />
+                            {sections.badge}
+                          </span>
+                        )}
+                        {/* eslint-disable-next-line @next/next/no-img-element -- private photo served by the Worker */}
+                        <img
+                          src={photoUrl(code, p.idx, 'thumb')}
+                          alt=""
+                          width={p.w}
+                          height={p.h}
+                          loading={i < 8 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={isOn}
+                        aria-label={dict.selectPhoto(p.name)}
+                        onClick={() => toggle(p.idx)}
+                        className={`flex min-h-[52px] w-full items-center gap-2 px-3 py-2 text-left transition-colors duration-150 sm:px-4 ${
+                          isOn ? 'bg-[rgb(1,1,1)] text-white' : 'text-[rgb(1,1,1)]'
+                        }`}
+                      >
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate text-[13px] font-medium sm:text-[14px]">{p.name}</span>
+                          <span className={`text-[12px] ${isOn ? 'text-white/70' : 'text-[rgb(124,124,124)]'}`}>{sizeLabel(lang, p.size)}</span>
+                        </span>
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] border transition-colors duration-150 ${
+                            isOn ? 'border-white bg-white text-[rgb(1,1,1)]' : 'border-[rgb(205,208,216)] bg-white text-transparent'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          <CheckIcon size={14} />
+                        </span>
+                      </button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
 
       <div

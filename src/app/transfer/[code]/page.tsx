@@ -7,9 +7,10 @@ import { notFound } from 'next/navigation'
 import { cookies, headers } from 'next/headers'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { effectiveStatus, isLang, isValidCode, LANGS, type Lang } from '@/lib/transfer/config'
-import { getSession, listPhotos, type D1Like } from '@/lib/transfer/db'
+import { getPayment, getSession, listClientPhotos, paidOrders, type D1Like } from '@/lib/transfer/db'
 import { DICTS } from '@/lib/transfer/i18n'
 import { normalizeSettings, OFFER_IDS, resolveReview, SETTINGS_KEY } from '@/lib/transfer/settings'
+import { mailEnabled } from '@/lib/transfer/mail'
 import { paymentsEnabled } from '@/lib/transfer/stripe'
 import { uniqueNames, zipParts } from '@/lib/transfer/zip'
 import { SESSION_COOKIE, verifySession } from '@/lib/cms/session'
@@ -20,6 +21,7 @@ export const dynamic = 'force-dynamic'
 interface Bindings {
   TDB?: D1Like
   STRIPE_SECRET_KEY?: string
+  RESEND_API_KEY?: string
   DATA?: { get(key: string): Promise<{ json(): Promise<unknown> } | null> }
 }
 
@@ -49,7 +51,7 @@ const loadSession = cache(async (code: string) => {
 const loadPhotos = cache(async (code: string) => {
   const { env } = await getCloudflareContext({ async: true })
   const db = (env as unknown as Bindings).TDB
-  return db ? listPhotos(db, code) : []
+  return db ? listClientPhotos(db, code) : []
 })
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
@@ -101,15 +103,25 @@ export default async function TransferPage({
   const canView = status === 'active' || (isAdmin && status === 'draft')
   const payEnabled = paymentsEnabled(bindings)
 
-  const [photos, rawSettings] = await Promise.all([
+  // Back from Stripe: which order was paid, for the right confirmation.
+  const paidId = typeof query.paid === 'string' && /^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(query.paid) ? query.paid : null
+  const [photos, rawSettings, orders, paidRow] = await Promise.all([
     canView || status === 'grace' ? loadPhotos(code) : Promise.resolve([]),
     bindings.DATA ? bindings.DATA.get(SETTINGS_KEY).then((o) => (o ? o.json() : null)) : Promise.resolve(null),
+    payEnabled && canView ? paidOrders(bindings.TDB, code) : Promise.resolve(null),
+    paidId ? getPayment(bindings.TDB, paidId) : Promise.resolve(null),
   ])
   const settings = normalizeSettings(rawSettings)
   // Expired page: only the cover is used (blurred), the other photos stay hidden.
-  const veilIdx = photos.some((p) => p.idx === session.cover_idx) ? session.cover_idx : (photos[0]?.idx ?? null)
+  const originals = photos.filter((p) => !p.order_id)
+  const veilIdx = originals.some((p) => p.idx === session.cover_idx) ? session.cover_idx : (originals[0]?.idx ?? null)
   const shown = canView ? photos : []
-  const names = uniqueNames(shown)
+  // Retouched photos come first and are named apart from the originals (the
+  // same file name in both groups is expected: DSC_1001.jpg and its retouch).
+  const names = new Map<number, string>()
+  for (const group of [shown.filter((p) => p.order_id), shown.filter((p) => !p.order_id)]) {
+    uniqueNames(group).forEach((n, i) => names.set(group[i].idx, n))
+  }
   const review = resolveReview(settings, session.source)
 
   const props: TransferViewProps = {
@@ -130,7 +142,7 @@ export default async function TransferPage({
     expiresAt: session.expires_at,
     graceUntil: session.grace_until,
     coverIdx: session.cover_idx,
-    photos: shown.map((p, i) => ({ idx: p.idx, w: p.width ?? 3, h: p.height ?? 2, size: p.size, name: names[i] })),
+    photos: shown.map((p) => ({ idx: p.idx, w: p.width ?? 3, h: p.height ?? 2, size: p.size, name: names.get(p.idx) ?? '', ...(p.order_id ? { r: true } : {}) })),
     zip: zipParts(shown).map((part) => ({
       count: part.length,
       bytes: part.reduce((sum, p) => sum + p.size, 0),
@@ -149,6 +161,15 @@ export default async function TransferPage({
     photoCount: session.photo_count,
     serverNow: now,
     paidReturn: typeof query.paid === 'string',
+    paidOrder:
+      paidRow && paidRow.code === code && paidRow.status === 'paid'
+        ? { kind: paidRow.kind, qty: paidRow.qty, amount: paidRow.amount, paidAt: paidRow.paid_at ?? now }
+        : null,
+    maxPaidDays: orders?.maxExtendDays ?? 0,
+    retouched: orders?.retouched ?? [],
+    retouchOrders: orders?.retouchOrders ?? [],
+    mailOn: mailEnabled(bindings),
+    tipped: orders?.tipped ?? 0,
     isAdmin,
   }
   return <TransferView {...props} />

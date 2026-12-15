@@ -7,7 +7,7 @@
 //   GET  /api/t/<code>/zip/<part>
 //   GET  /api/t/<code>/zip/sel?i=3,7,12   (photos chosen in the gallery)
 //   POST /api/t/<code>/event
-//   POST /api/t/<code>/checkout { days, lang }   (paid extension, see stripe.ts)
+//   POST /api/t/<code>/checkout { kind, days | items | amount, lang }   (payments, see stripe.ts)
 //   GET  /transfer/<code>?paid=<session>      (back from Stripe: confirms, then Next.js renders)
 // Admin routes (admin session cookie, checked here too):
 //   GET|POST            /api/admin/transfer
@@ -15,8 +15,11 @@
 //   POST                /api/admin/transfer/<code>/open
 //   POST                /api/admin/transfer/<code>/photos/delete   { idx: [3, 7] }
 //   PUT                 /api/admin/transfer/<code>/photo/<idx>/<variant>
-//   POST|DELETE         /api/admin/transfer/<code>/photo/<idx>
+//   POST|DELETE         /api/admin/transfer/<code>/photo/<idx>        (POST { order } = retouched photo)
+//   POST                /api/admin/transfer/<code>/order/<id>/deliver (retouched photos to the client + e-mail)
+//   POST                /api/admin/transfer/<code>/order/<id>/mail    (sends "ready" e-mail again)
 //   GET|PUT             /api/admin/transfer-settings
+//   POST                /api/admin/transfer-settings/test             (test e-mail to Yassir)
 import { jwtVerify } from 'jose'
 import {
   effectiveStatus,
@@ -25,6 +28,7 @@ import {
   isSource,
   isValidCode,
   photoKey,
+  RETOUCH_FOLDER,
   safeFileName,
   ZIP_PART_SIZE,
   type PhotoVariant,
@@ -33,11 +37,16 @@ import {
 import {
   addEvent,
   cleanGuard,
+  countOrderPhotos,
   createSession,
+  deliverOrder,
   deletePhoto,
   deletePhotos,
+  getOrder,
   getSession,
+  listClientPhotos,
   listEvents,
+  listOrders,
   listPhotos,
   listSessions,
   lookupSession,
@@ -52,6 +61,7 @@ import {
   type SessionPatch,
 } from './db'
 import { normalizeSettings, SETTINGS_KEY } from './settings'
+import { mailEnabled, processMail, sendReadyMail, sendTestMail, type MailEnv } from './mail'
 import { confirmReturn, createCheckout, reconcilePayments, type StripeEnv } from './stripe'
 import { contentDisposition, MAX_PART_BYTES, uniqueNames, zipParts, zipStream } from './zip'
 
@@ -72,7 +82,7 @@ interface DataBucketLike {
   get(key: string): Promise<{ json(): Promise<unknown> } | null>
   put(key: string, value: string, options?: { httpMetadata?: Record<string, string> }): Promise<unknown>
 }
-export interface TransferEnv extends StripeEnv {
+export interface TransferEnv extends StripeEnv, MailEnv {
   TRANSFERS: R2BucketLike
   TDB: D1Like
   DATA: DataBucketLike
@@ -156,7 +166,12 @@ export async function handleTransfer(request: Request, env: TransferEnv, ctx: Ct
     // page renders, so the client lands straight on the open gallery.
     const paid = url.searchParams.get('paid')
     if (paid && env.TDB && isValidCode(page[1])) {
-      await confirmReturn(env, page[1], paid).catch((err) => console.error('transfer: payment confirmation failed', err))
+      const paidNow = await confirmReturn(env, page[1], paid).catch((err) => {
+        console.error('transfer: payment confirmation failed', err)
+        return false
+      })
+      // E-mails of the order (to Yassir and to the client), after the page.
+      if (paidNow && env.DATA) ctx.waitUntil(processMail(env).catch((err) => console.error('transfer: e-mails failed', err)))
     }
     return guardPage(request, env, page[1])
   }
@@ -201,22 +216,29 @@ async function clientRoute(request: Request, env: TransferEnv, ctx: Ctx, url: UR
     return json({ ok: true })
   }
 
-  // POST /api/t/<code>/checkout : opens the Stripe payment page of a plan
+  // POST /api/t/<code>/checkout : opens the Stripe payment page of an order
+  // (extra days, retouching or a tip, see stripe.ts)
   if (parts[3] === 'checkout' && parts.length === 4 && request.method === 'POST') {
-    const body = (await request.json().catch(() => ({}))) as { days?: unknown; lang?: unknown }
+    const body = (await request.json().catch(() => ({}))) as { kind?: unknown; days?: unknown; items?: unknown; amount?: unknown; lang?: unknown }
     const result = await createCheckout(env, {
       code,
+      kind: body.kind,
       days: body.days,
+      items: body.items,
+      amount: body.amount,
       lang: body.lang,
       origin: url.origin,
       clientName: session.client_name,
       status,
       photoCount: session.photo_count,
+      mail: mailEnabled(env),
     })
     if ('error' in result) return json(result, result.error === 'too_many' ? 429 : 409)
     if (!admin) {
       const lang = isLang(body.lang) ? body.lang : null
-      ctx.waitUntil(addEvent(env.TDB, code, 'checkout', String(body.days), deviceOf(request), lang).catch(() => {}))
+      const kind = body.kind === 'retouch' || body.kind === 'tip' ? body.kind : 'extend'
+      const detail = kind === 'retouch' ? (Array.isArray(body.items) ? body.items.length : 0) : kind === 'tip' ? body.amount : body.days
+      ctx.waitUntil(addEvent(env.TDB, code, 'checkout', `${kind}:${String(detail)}`, deviceOf(request), lang).catch(() => {}))
     }
     return json(result)
   }
@@ -226,7 +248,7 @@ async function clientRoute(request: Request, env: TransferEnv, ctx: Ctx, url: UR
   // Expired page: the small version of the cover photo stays visible, blurred
   // behind frosted glass, so the client sees what is waiting for them.
   if (!canView && status === 'grace' && parts[3] === 'p' && parts[5] === 'thumb' && parts.length === 6) {
-    const cover = await env.TDB.prepare('SELECT idx FROM photos WHERE code = ?1 ORDER BY (idx = ?2) DESC, idx LIMIT 1')
+    const cover = await env.TDB.prepare('SELECT idx FROM photos WHERE code = ?1 AND order_id IS NULL ORDER BY (idx = ?2) DESC, idx LIMIT 1')
       .bind(code, session.cover_idx ?? 0)
       .first<{ idx: number }>()
     if (cover && Number(parts[4]) === cover.idx) {
@@ -245,6 +267,13 @@ async function clientRoute(request: Request, env: TransferEnv, ctx: Ctx, url: UR
     const idx = Number(parts[4])
     const variant = parts[5] as PhotoVariant
     if (!Number.isInteger(idx) || idx < 1 || !['thumb', 'view', 'orig'].includes(variant)) return notFound()
+    // A retouched photo stays hidden from the client until Yassir delivers it.
+    const row = await env.TDB.prepare(
+      'SELECT ph.name, ph.order_id, pay.delivered_at FROM photos ph LEFT JOIN payments pay ON pay.id = ph.order_id WHERE ph.code = ?1 AND ph.idx = ?2'
+    )
+      .bind(code, idx)
+      .first<{ name: string; order_id: string | null; delivered_at: number | null }>()
+    if (!row || (!admin && row.order_id && !row.delivered_at)) return notFound()
     const obj = await env.TRANSFERS.get(photoKey(code, idx, variant))
     if (!obj) return notFound()
     const download = url.searchParams.get('dl') === '1'
@@ -256,10 +285,7 @@ async function clientRoute(request: Request, env: TransferEnv, ctx: Ctx, url: UR
       ETag: obj.httpEtag,
     }
     if (download) {
-      const name = await env.TDB.prepare('SELECT name FROM photos WHERE code = ?1 AND idx = ?2')
-        .bind(code, idx)
-        .first<{ name: string }>()
-      headers['Content-Disposition'] = contentDisposition(safeFileName(name?.name, idx))
+      headers['Content-Disposition'] = contentDisposition(safeFileName(row.name, idx))
       if (!admin) ctx.waitUntil(addEvent(env.TDB, code, 'download', String(idx), deviceOf(request), null).catch(() => {}))
     }
     return new Response(obj.body, { headers })
@@ -267,7 +293,7 @@ async function clientRoute(request: Request, env: TransferEnv, ctx: Ctx, url: UR
 
   // GET /api/t/<code>/zip/<part> and /api/t/<code>/zip/sel?i=3,7,12
   if (parts[3] === 'zip' && parts.length === 5) {
-    const all = await listPhotos(env.TDB, code)
+    const all = await listClientPhotos(env.TDB, code)
     let photos: TransferPhoto[] | undefined
     let name: string
     let meta: string
@@ -292,7 +318,15 @@ async function clientRoute(request: Request, env: TransferEnv, ctx: Ctx, url: UR
       name = split.length > 1 ? `SabShots-Paris-${partNumber}-of-${split.length}.zip` : 'SabShots-Paris.zip'
       meta = `${partNumber}/${split.length}`
     }
-    const names = uniqueNames(photos)
+    // Retouched photos and originals together: the retouched ones go in their
+    // own folder, so they never replace the originals of the same name.
+    const retouched = photos.filter((p) => p.order_id)
+    const originals = photos.filter((p) => !p.order_id)
+    const folder = retouched.length > 0 && originals.length > 0 ? RETOUCH_FOLDER[session.lang ?? 'en'] : null
+    const named = new Map<TransferPhoto, string>()
+    uniqueNames(originals).forEach((n, i) => named.set(originals[i], n))
+    uniqueNames(retouched).forEach((n, i) => named.set(retouched[i], folder ? `${folder}/${n}` : n))
+    const names = folder ? photos.map((p) => named.get(p)!) : uniqueNames(photos)
     const entries = photos.map((p, i) => ({
       name: names[i],
       size: p.size,
@@ -318,8 +352,12 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
   const parts = url.pathname.split('/').filter(Boolean) // api, admin, transfer[-settings], code, ...
   const method = request.method
 
+  // POST /api/admin/transfer-settings/test : test e-mail to Yassir
+  if (parts[2] === 'transfer-settings' && parts[3] === 'test' && parts.length === 4 && method === 'POST') {
+    return json({ result: await sendTestMail(env) })
+  }
   if (parts[2] === 'transfer-settings' && parts.length === 3) {
-    if (method === 'GET') return json(normalizeSettings(await (await env.DATA.get(SETTINGS_KEY))?.json()))
+    if (method === 'GET') return json({ ...normalizeSettings(await (await env.DATA.get(SETTINGS_KEY))?.json()), mailEnabled: mailEnabled(env) })
     if (method === 'PUT') {
       const settings = normalizeSettings(await request.json())
       await env.DATA.put(SETTINGS_KEY, JSON.stringify(settings), {
@@ -361,8 +399,13 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
   // /api/admin/transfer/<code>
   if (parts.length === 4) {
     if (method === 'GET') {
-      const [photos, events] = await Promise.all([listPhotos(env.TDB, code), listEvents(env.TDB, code)])
-      return json({ session, photos, events })
+      const [photos, events, orders, settings] = await Promise.all([
+        listPhotos(env.TDB, code),
+        listEvents(env.TDB, code),
+        listOrders(env.TDB, code),
+        env.DATA.get(SETTINGS_KEY).then(async (o) => normalizeSettings(await o?.json())),
+      ])
+      return json({ session, photos, events, orders, mail: { enabled: mailEnabled(env), notify: settings.notifyEmail !== '' } })
     }
     if (method === 'PATCH') {
       const patch = cleanPatch((await request.json().catch(() => ({}))) as Record<string, unknown>)
@@ -384,6 +427,22 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
     if (session.photo_count === 0) return json({ error: 'no_photos' }, 409)
     await openAccess(env.TDB, code)
     return json({ session: await getSession(env.TDB, code) })
+  }
+
+  // POST /api/admin/transfer/<code>/order/<id>/deliver : the retouched photos
+  // of the order appear in the client's gallery, and the client gets an e-mail.
+  // POST /api/admin/transfer/<code>/order/<id>/mail : sends that e-mail again.
+  if (parts[4] === 'order' && parts.length === 7 && method === 'POST' && (parts[6] === 'deliver' || parts[6] === 'mail')) {
+    const id = parts[5]
+    const order = await getOrder(env.TDB, code, id)
+    if (!order || order.kind !== 'retouch') return notFound()
+    if (session.status !== 'active') return json({ error: 'deleted' }, 409)
+    if (parts[6] === 'deliver') {
+      if ((await countOrderPhotos(env.TDB, code, id)) === 0) return json({ error: 'no_photos' }, 409)
+      await deliverOrder(env.TDB, code, id)
+    } else if (!order.delivered_at) return json({ error: 'not_delivered' }, 409)
+    const mail = await sendReadyMail(env, code, id, parts[6] === 'mail')
+    return json({ mail, order: await getOrder(env.TDB, code, id), session: await getSession(env.TDB, code) })
   }
 
   // POST /api/admin/transfer/<code>/photos/delete : several photos at once
@@ -425,6 +484,13 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
         const b = (await request.json().catch(() => ({}))) as Record<string, unknown>
         const name = typeof b.name === 'string' ? b.name.slice(0, 200) : ''
         const crc32 = Number(b.crc32)
+        // Retouched photo: it belongs to a paid retouching order of this delivery.
+        let orderId: string | null = null
+        if (b.order !== undefined && b.order !== null) {
+          const order = typeof b.order === 'string' ? await getOrder(env.TDB, code, b.order) : null
+          if (!order || order.kind !== 'retouch') return json({ error: 'bad_order' }, 400)
+          orderId = order.id
+        }
         const [orig, view, thumb] = await Promise.all(
           (['orig', 'view', 'thumb'] as const).map((v) => env.TRANSFERS.head(photoKey(code, idx, v)))
         )
@@ -438,6 +504,7 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
           crc32,
           width: positiveInt(b.width),
           height: positiveInt(b.height),
+          order_id: orderId,
         })
         return json({ ok: true, size: orig.size })
       }
@@ -509,6 +576,7 @@ async function eraseSession(env: TransferEnv, code: string): Promise<void> {
 export async function eraseExpired(env: TransferEnv): Promise<string[]> {
   if (!env.TRANSFERS || !env.TDB) return []
   await reconcilePayments(env).catch((err) => console.error('transfer: payment check failed', err))
+  if (env.DATA) await processMail(env).catch((err) => console.error('transfer: e-mails failed', err))
   const codes = await sessionsToErase(env.TDB)
   for (const code of codes) await eraseSession(env, code)
   await cleanGuard(env.TDB)

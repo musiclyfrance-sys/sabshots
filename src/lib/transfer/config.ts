@@ -30,6 +30,42 @@ export function planFor(days: unknown): ExtendPlan | undefined {
   return EXTEND_PLANS.find((p) => p.days === days)
 }
 
+// Add-ons sold on the delivery page (Stripe as well).
+// Retouching: the client picks the photos, at least RETOUCH_MIN, paid per
+// photo. The gallery then stays open at least RETOUCH_KEEP_DAYS, so the
+// retouched photos can be added to it and downloaded.
+export const RETOUCH_UNIT = 100
+export const RETOUCH_MIN = 10
+export const RETOUCH_KEEP_DAYS = 14
+// Retouched photos are delivered within this many days of the payment. The
+// client sees the date, and Yassir gets a reminder the day before.
+export const RETOUCH_DELIVERY_DAYS = 3
+export function retouchDueAt(paidAt: number): number {
+  return paidAt + RETOUCH_DELIVERY_DAYS * DAY
+}
+// Folder of the retouched photos inside "Download all" (language of the delivery).
+export const RETOUCH_FOLDER: Record<Lang, string> = {
+  en: 'Retouched',
+  fr: 'Retouchées',
+  es: 'Retocadas',
+  it: 'Ritoccate',
+  de: 'Retuschiert',
+  pt: 'Retocadas',
+}
+// Tips: three amounts, the middle one is the natural pick.
+export const TIP_AMOUNTS = [500, 1000, 2000] as const
+export type PaymentKind = 'extend' | 'retouch' | 'tip'
+
+// Photo numbers of a retouching order, stored as a JSON array.
+export function parseItems(raw: string | null): number[] {
+  try {
+    const list: unknown = JSON.parse(raw ?? '[]')
+    return Array.isArray(list) ? list.filter((n): n is number => Number.isInteger(n) && n > 0) : []
+  } catch {
+    return []
+  }
+}
+
 // Photos per ZIP file. A whole session fits in one ZIP, like WeTransfer; in
 // practice only MAX_PART_BYTES (3.5 GB, the classic ZIP limit) splits it.
 export const ZIP_PART_SIZE = 2000
@@ -150,6 +186,7 @@ export interface TransferPhoto {
   crc32: number
   width: number | null
   height: number | null
+  order_id?: string | null // retouched photo: the retouching order it belongs to
 }
 
 // Status as seen by the client at a given time.

@@ -1,12 +1,12 @@
 'use client'
 
-// Back from Stripe with the gallery open again: a calm confirmation card. A
-// circle draws itself, the check follows, a soft green ring breathes out,
-// then the client goes straight to the photos. The "?paid=" part of the
+// Back from Stripe with the order applied (new date, retouching, tip): a
+// calm confirmation card. A circle draws itself, the check follows, a soft
+// green ring breathes out, then the client goes straight to the photos. The "?paid=" part of the
 // address is removed so a reload or a shared link never shows it again.
 import { useEffect, useRef } from 'react'
-import type { Lang } from '@/lib/transfer/config'
-import { formatDate } from '@/lib/transfer/i18n'
+import { retouchDueAt, type Lang, type PaymentKind } from '@/lib/transfer/config'
+import { formatDate, formatDay } from '@/lib/transfer/i18n'
 import type { ExtendTexts } from '@/lib/transfer/i18n-extend'
 import { haptic } from './client'
 
@@ -15,12 +15,28 @@ interface Props {
   lang: Lang
   t: ExtendTexts
   expiresAt: number
+  order: PaidOrder
+  mailOn: boolean
   closing: boolean
   onClose: () => void
   onClosed: () => void
 }
 
-export default function PaidCelebration({ code, lang, t, expiresAt, closing, onClose, onClosed }: Props) {
+export interface PaidOrder {
+  kind: PaymentKind
+  qty: number
+  amount: number
+  paidAt: number
+}
+
+export default function PaidCelebration({ code, lang, t, expiresAt, order, mailOn, closing, onClose, onClosed }: Props) {
+  const title = order.kind === 'retouch' ? t.successRetouchTitle : order.kind === 'tip' ? t.successTipTitle : t.successTitle
+  const text =
+    order.kind === 'retouch'
+      ? t.successRetouchText(order.qty, formatDay(lang, retouchDueAt(order.paidAt)), mailOn)
+      : order.kind === 'tip'
+        ? t.successTipText
+        : t.successText(formatDate(lang, expiresAt))
   const button = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -56,9 +72,9 @@ export default function PaidCelebration({ code, lang, t, expiresAt, closing, onC
         </span>
         <div className="flex flex-col gap-2">
           <h2 id="tx-paid-title" className="m-0 text-[24px] font-medium leading-[1.2] text-[rgb(1,1,1)]">
-            {t.successTitle}
+            {title}
           </h2>
-          <p className="m-0 text-[15px] leading-[1.55] text-[rgb(110,110,110)]">{t.successText(formatDate(lang, expiresAt))}</p>
+          <p className="m-0 text-[15px] leading-[1.55] text-[rgb(110,110,110)]">{text}</p>
         </div>
         <button
           ref={button}

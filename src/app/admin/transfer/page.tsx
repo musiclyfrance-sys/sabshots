@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import DatePicker, { formatIsoDay, todayIso } from '@/components/admin/transfer/DatePicker'
-import { StatusBadge, api, box, btnDark, btnLight, displayName, muted } from '@/components/admin/transfer/ui'
+import { StatusBadge, api, box, btnDark, btnLight, displayName, formatDay, muted } from '@/components/admin/transfer/ui'
 import type { SessionSummary } from '@/lib/transfer/db'
 
 type Order = 'desc' | 'asc'
@@ -60,10 +60,14 @@ export default function TransferListPage() {
   const [busy, setBusy] = useState(false)
   const [order, setOrder] = useState<Order>('desc')
   const [day, setDay] = useState('')
+  const [loadedAt, setLoadedAt] = useState(0) // to tell late retouching orders
 
   useEffect(() => {
     api<SessionSummary[]>('/api/admin/transfer')
-      .then(setSessions)
+      .then((list) => {
+        setLoadedAt(Date.now())
+        setSessions(list)
+      })
       .catch((e: Error) => setError(e.message))
   }, [])
 
@@ -179,6 +183,16 @@ export default function TransferListPage() {
                     <span className="hidden text-[13px] tabular-nums text-[rgb(75,85,99)] sm:inline">
                       {s.photo_count} photo{s.photo_count > 1 ? 's' : ''}
                     </span>
+                    {s.retouch_qty > 0 && (
+                      <span
+                        className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-medium tabular-nums text-white ${
+                          s.retouch_due !== null && s.retouch_due < loadedAt ? 'bg-[rgb(220,38,38)]' : 'bg-[rgb(17,17,19)]'
+                        }`}
+                      >
+                        {s.retouch_qty} à retoucher
+                        {s.retouch_due !== null && (s.retouch_due < loadedAt ? ', en retard' : `, pour le ${formatDay(s.retouch_due)}`)}
+                      </span>
+                    )}
                     {s.paid_cents > 0 && (
                       <span className="rounded-full bg-[rgb(236,253,243)] px-2.5 py-0.5 text-[12px] font-medium tabular-nums text-[rgb(21,128,61)]">
                         +{new Intl.NumberFormat('fr', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 }).format(s.paid_cents / 100)}

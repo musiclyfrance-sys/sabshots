@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { BEST_PLAN_DAYS, DAY, EXTEND_PLANS, type Lang } from '@/lib/transfer/config'
 import { formatDate } from '@/lib/transfer/i18n'
 import { formatPrice, type ExtendTexts } from '@/lib/transfer/i18n-extend'
+import { startCheckout } from './client'
 import { LockIcon, SpinnerIcon } from './icons'
 
 interface Props {
@@ -29,14 +30,7 @@ export default function PlanPicker({ code, lang, t, from }: Props) {
     setBusy(true)
     setError(false)
     try {
-      const res = await fetch(`/api/t/${code}/checkout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ days: plan.days, lang }),
-      })
-      const data = (await res.json().catch(() => ({}))) as { url?: string }
-      if (!res.ok || !data.url) throw new Error(String(res.status))
-      window.location.assign(data.url)
+      await startCheckout(code, { kind: 'extend', days: plan.days }, lang)
     } catch {
       setBusy(false)
       setError(true)

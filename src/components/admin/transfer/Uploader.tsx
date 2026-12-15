@@ -10,6 +10,10 @@ import { btnLight, muted } from './ui'
 
 const CONCURRENCY = 3
 
+// Numbers already given out on this page, per delivery: the uploader of the
+// session photos and those of the retouched photos never pick the same one.
+const reserved = new Map<string, number>()
+
 export interface UploadedPhoto {
   idx: number
   name: string
@@ -29,7 +33,12 @@ interface Item {
 
 interface Props {
   code: string
-  existing: { idx: number; name: string; size: number }[]
+  existing: { idx: number; name: string; size: number }[] // photos of this uploader (skips repeats)
+  maxIdx?: number // highest photo number of the whole delivery
+  order?: string // uploads the retouched photos of this paid order
+  title?: string
+  hint?: string
+  compact?: boolean
   disabled?: boolean
   onPhoto: (photo: UploadedPhoto) => void
   onFinished: () => void
@@ -58,7 +67,7 @@ async function filesFromDrop(dt: DataTransfer): Promise<File[]> {
   return out
 }
 
-export default function Uploader({ code, existing, disabled, onPhoto, onFinished }: Props) {
+export default function Uploader({ code, existing, maxIdx = 0, order, title, hint, compact, disabled, onPhoto, onFinished }: Props) {
   const [items, setItems] = useState<Item[]>([])
   const [over, setOver] = useState(false)
   const [notice, setNotice] = useState('')
@@ -80,7 +89,7 @@ export default function Uploader({ code, existing, disabled, onPhoto, onFinished
       if (!next) break
       running.current += 1
       update(next.key, { status: 'working', progress: 0, error: undefined })
-      uploadPhoto(code, next.idx, next.file, (p) => update(next.key, { progress: p }))
+      uploadPhoto(code, next.idx, next.file, (p) => update(next.key, { progress: p }), order ?? null)
         .then((res) => {
           update(next.key, { status: 'done', progress: 1 })
           onPhoto({ idx: next.idx, name: next.file.name, ...res })
@@ -105,7 +114,7 @@ export default function Uploader({ code, existing, disabled, onPhoto, onFinished
       ...existing.map((p) => `${p.name}:${p.size}`),
       ...itemsRef.current.filter((i) => i.status !== 'error').map((i) => `${i.file.name}:${i.file.size}`),
     ])
-    let nextIdx = Math.max(0, ...existing.map((p) => p.idx), ...itemsRef.current.map((i) => i.idx)) + 1
+    let nextIdx = Math.max(maxIdx, reserved.get(code) ?? 0, ...existing.map((p) => p.idx), ...itemsRef.current.map((i) => i.idx)) + 1
     const fresh: Item[] = []
     let duplicates = 0
     for (const f of jpegs) {
@@ -118,6 +127,7 @@ export default function Uploader({ code, existing, disabled, onPhoto, onFinished
       fresh.push({ key: `${nextIdx}-${f.name}`, file: f, idx: nextIdx, status: 'waiting', progress: 0 })
       nextIdx += 1
     }
+    reserved.set(code, nextIdx - 1)
     const ignored = list.filter((f) => f.size > 0 && !isJpeg(f)).length
     const parts: string[] = []
     if (duplicates) parts.push(`${duplicates} photo${duplicates > 1 ? 's' : ''} déjà envoyée${duplicates > 1 ? 's' : ''}, ignorée${duplicates > 1 ? 's' : ''}.`)
@@ -186,15 +196,15 @@ export default function Uploader({ code, existing, disabled, onPhoto, onFinished
           if (disabled) return
           void filesFromDrop(e.dataTransfer).then(addFiles)
         }}
-        className={`flex min-h-[150px] w-full flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed px-4 py-8 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`flex ${compact ? 'min-h-[96px] py-5' : 'min-h-[150px] py-8'} w-full flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed px-4 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
           over ? 'border-[rgb(37,211,102)] bg-[rgba(37,211,102,0.06)]' : 'border-[rgb(214,218,225)] bg-[rgb(250,250,252)] hover:border-[rgb(160,166,176)]'
         }`}
       >
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V3.75m0 0L7.5 8.25M12 3.75l4.5 4.5M4.5 15.75v2.25A2.25 2.25 0 006.75 20.25h10.5a2.25 2.25 0 002.25-2.25v-2.25" />
         </svg>
-        <span className="text-[15px] font-semibold text-[rgb(17,17,19)]">Glissez ici les photos ou le dossier de la séance</span>
-        <span className="text-[13px] text-[rgb(107,114,128)]">Photos JPEG en pleine qualité, ou cliquez pour les choisir.</span>
+        <span className="text-[15px] font-semibold text-[rgb(17,17,19)]">{title ?? 'Glissez ici les photos ou le dossier de la séance'}</span>
+        <span className="text-[13px] text-[rgb(107,114,128)]">{hint ?? 'Photos JPEG en pleine qualité, ou cliquez pour les choisir.'}</span>
       </button>
       <input
         ref={inputRef}

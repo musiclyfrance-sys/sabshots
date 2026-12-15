@@ -8,6 +8,7 @@ import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   isLang,
+  retouchDueAt,
   type Lang,
   type SessionStatus,
   type SessionType,
@@ -20,13 +21,17 @@ import { WhatsAppGlyph } from '@/components/icons'
 import { detectMode, photoUrl, track, type DeviceMode } from './client'
 import DownloadPanel from './DownloadPanel'
 import ExpiredView from './ExpiredView'
-import PaidCelebration from './PaidCelebration'
+import AddOns from './AddOns'
+import ExpirySection from './ExpirySection'
+import PaidCelebration, { type PaidOrder } from './PaidCelebration'
 import GalleryOverlay from './GalleryOverlay'
 import LetterEnvelope from './LetterEnvelope'
 import LangMenu from './LangMenu'
 import Lightbox from './Lightbox'
 import ReviewPrompt from './ReviewPrompt'
-import { ArrowUpRight, ChevronRightIcon, ClockIcon, ShareIcon, StarIcon } from './icons'
+import RetouchedCard from './RetouchedCard'
+import type { RetouchOrder } from '@/lib/transfer/db'
+import { ArrowUpRight, ChevronRightIcon, ClockIcon, ShareIcon, SpinnerIcon, StarIcon } from './icons'
 
 export interface ViewPhoto {
   idx: number
@@ -34,6 +39,7 @@ export interface ViewPhoto {
   h: number
   size: number
   name: string
+  r?: true // retouched photo, delivered after a paid retouching order
 }
 
 export interface TransferViewProps {
@@ -61,6 +67,12 @@ export interface TransferViewProps {
   photoCount: number
   serverNow: number // first frame of the countdowns
   paidReturn: boolean // back from the Stripe payment page
+  paidOrder: PaidOrder | null // the order confirmed on the way back, if any
+  maxPaidDays: number // longest extension already bought (only longer ones are offered)
+  retouched: number[] // photos already ordered for retouching
+  retouchOrders: RetouchOrder[] // paid retouching orders, delivered or not
+  mailOn: boolean // e-mails are on: the page can promise one
+  tipped: number // tips already given, in cents
   isAdmin: boolean
 }
 
@@ -104,7 +116,10 @@ export default function TransferView(props: TransferViewProps) {
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
   const [prompt, setPrompt] = useState<PromptState>('hidden')
-  const [celebrate, setCelebrate] = useState<PromptState>(props.paidReturn && props.canView ? 'open' : 'hidden')
+  const [celebrate, setCelebrate] = useState<PromptState>(props.paidReturn && props.canView && props.paidOrder ? 'open' : 'hidden')
+  const [payPending, setPayPending] = useState<'checking' | 'slow' | null>(
+    props.paidReturn && props.canView && !props.paidOrder ? 'checking' : null
+  )
   const lastPhoto = useRef<number | null>(null)
   const reviewKey = `sabshots-review-${code}`
 
@@ -119,6 +134,21 @@ export default function TransferView(props: TransferViewProps) {
     sessionStorage.setItem(key, '1')
     track(code, 'open', undefined, props.initialLang)
   }, [code, props.canView, props.isAdminPreview, props.initialLang])
+
+  // Back from Stripe while the payment is still being confirmed: the page asks
+  // again a few times (each reload checks with Stripe), then explains calmly.
+  useEffect(() => {
+    if (!props.paidReturn || !props.canView || props.paidOrder) return
+    const key = `sabshots-pay-retry-${code}`
+    const tries = Number(sessionStorage.getItem(key) ?? 0)
+    if (tries >= 3) {
+      const id = setTimeout(() => setPayPending('slow'), 0)
+      return () => clearTimeout(id)
+    }
+    sessionStorage.setItem(key, String(tries + 1))
+    const id = setTimeout(() => window.location.reload(), 2500)
+    return () => clearTimeout(id)
+  }, [code, props.paidReturn, props.canView, props.paidOrder])
 
   // The gallery and the photo viewer get their own history entry, so the back
   // button (or the back swipe) closes them instead of leaving the page.
@@ -139,7 +169,7 @@ export default function TransferView(props: TransferViewProps) {
           requestAnimationFrame(() => document.getElementById(`tx-card-${idx}`)?.scrollIntoView({ block: 'nearest' }))
         }
       }
-      if (tx) setGallery('open')
+      if (tx === 'gallery' || tx === 'photo') setGallery('open')
       else setGallery((g) => (g === 'open' ? 'closing' : g))
     }
     window.addEventListener('popstate', onPop)
@@ -307,10 +337,17 @@ export default function TransferView(props: TransferViewProps) {
   }
 
   // ---------- gallery ----------
-  const cover = photos.find((p) => p.idx === props.coverIdx) ?? photos[0]
-  const pile = [cover, ...photos.filter((p) => p !== cover)].filter(Boolean).slice(0, 3)
+  const originals = photos.filter((p) => !p.r)
+  const retouchedPhotos = photos.filter((p) => p.r)
+  const cover = originals.find((p) => p.idx === props.coverIdx) ?? originals[0] ?? photos[0]
+  const pile = [cover, ...originals.filter((p) => p !== cover)].filter(Boolean).slice(0, 3)
+  // Orders still being retouched: the latest promised date covers them all.
+  const pending = props.retouchOrders.filter((o) => !o.deliveredAt)
+  const pendingDue = pending.length > 0 ? Math.max(...pending.map((o) => retouchDueAt(o.paidAt))) : null
   const letter = props.customLetter ? letterBody(props.customLetter) : letterFor(lang, props.sessionType, props.name, props.standardLetters[lang])
-  const offers = props.offers.filter((o) => o.id !== 'reopen')
+  // With Stripe set up, retouching and tips are sold on the page itself.
+  const shop = props.payEnabled && props.status === 'active' && props.expiresAt !== null
+  const offers = props.offers.filter((o) => o.id !== 'reopen' && !(shop && (o.id === 'retouch' || o.id === 'tip')))
 
   return (
     <main className="flex min-h-screen flex-col bg-[rgb(247,248,253)]">
@@ -320,6 +357,18 @@ export default function TransferView(props: TransferViewProps) {
         </div>
       )}
       {header}
+
+      {payPending && (
+        <div className="mx-auto w-full max-w-[720px] px-5 pt-6 sm:px-8">
+          <p
+            role="status"
+            className="tx-rise m-0 flex items-center gap-2.5 rounded-[18px] bg-white px-4 py-3 text-[14px] leading-[1.5] text-[rgb(60,60,60)] ring-1 ring-[rgb(234,236,241)]"
+          >
+            {payPending === 'checking' && <SpinnerIcon size={16} />}
+            {payPending === 'slow' ? ext.confirmSlowOpen : ext.confirming}
+          </p>
+        </div>
+      )}
 
       {/* Title and letter */}
       <section className="mx-auto flex w-full max-w-[720px] flex-col items-center gap-8 px-5 pt-12 text-center sm:gap-10 sm:px-8 sm:pt-16">
@@ -349,6 +398,13 @@ export default function TransferView(props: TransferViewProps) {
         </div>
       </section>
 
+      {/* Retouched photos, once delivered */}
+      {retouchedPhotos.length > 0 && (
+        <section className="mx-auto w-full max-w-[720px] px-5 pt-6 sm:px-8">
+          <RetouchedCard code={code} photos={retouchedPhotos} dict={dict} t={ext} mode={mode} zipCount={props.zip.length} onOpen={openGallery} onComplete={askReview} />
+        </section>
+      )}
+
       {/* Gallery entry */}
       <section className="mx-auto w-full max-w-[720px] px-5 pt-6 sm:px-8">
         <button type="button" onClick={openGallery} className={`${primaryCard} tx-press tx-pile flex w-full items-center gap-4 text-left sm:gap-5`}>
@@ -362,6 +418,19 @@ export default function TransferView(props: TransferViewProps) {
           </span>
         </button>
       </section>
+
+      {/* End date and paid new dates */}
+      {shop && props.expiresAt && (
+        <ExpirySection
+          code={code}
+          lang={lang}
+          t={ext}
+          expiresAt={props.expiresAt}
+          maxPaidDays={props.maxPaidDays}
+          photoCount={originals.length}
+          now={props.serverNow}
+        />
+      )}
 
       {/* Review */}
       {props.reviewUrl && (
@@ -380,6 +449,24 @@ export default function TransferView(props: TransferViewProps) {
             </a>
           </div>
         </section>
+      )}
+
+      {/* Retouching and tip */}
+      {shop && props.expiresAt && (
+        <AddOns
+          code={code}
+          lang={lang}
+          dict={dict}
+          t={ext}
+          photos={originals}
+          retouched={props.retouched}
+          pendingQty={pending.reduce((sum, o) => sum + o.qty, 0)}
+          pendingDue={pendingDue}
+          mailOn={props.mailOn}
+          tipped={props.tipped}
+          expiresAt={props.expiresAt}
+          now={props.serverNow}
+        />
       )}
 
       {/* Offers */}
@@ -416,6 +503,7 @@ export default function TransferView(props: TransferViewProps) {
         <GalleryOverlay
           code={code}
           photos={photos}
+          sections={retouchedPhotos.length > 0 ? { retouched: ext.sectionRetouched, all: ext.sectionAll, badge: ext.retouchedBadge } : null}
           dict={dict}
           lang={lang}
           mode={mode}
@@ -447,12 +535,14 @@ export default function TransferView(props: TransferViewProps) {
         />
       )}
 
-      {celebrate !== 'hidden' && props.expiresAt && (
+      {celebrate !== 'hidden' && props.expiresAt && props.paidOrder && (
         <PaidCelebration
           code={code}
           lang={lang}
           t={ext}
           expiresAt={props.expiresAt}
+          order={props.paidOrder}
+          mailOn={props.mailOn}
           closing={celebrate === 'closing'}
           onClose={() => setCelebrate('closing')}
           onClosed={() => {

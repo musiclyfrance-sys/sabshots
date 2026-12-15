@@ -645,6 +645,31 @@ img {
 @keyframes txDraw { to { stroke-dashoffset: 0; } }
 .tx-glow { animation: txRing 900ms var(--tx-ease-out) 760ms both; }
 
+/* Paid options of the open gallery: confirmation sheet (rises on a phone,
+   floats in on a computer), timeline that follows the chosen date, rows that
+   light up their price, photo picker, live total and tip heart. */
+.tx-confirm-in { animation: txSheetIn 460ms var(--tx-ease-drawer) both; }
+.tx-confirm-out { animation: txSheetOut 220ms var(--tx-ease-out) both; }
+@media (min-width: 640px) {
+  .tx-confirm-in { animation: txCardIn 420ms var(--tx-ease-out) both; }
+  .tx-confirm-out { animation: txPageOut 200ms var(--tx-ease-out) both; }
+}
+.tx-follow { transition: transform 560ms var(--tx-ease-out); }
+.tx-fill { transform-origin: left center; transition: transform 700ms var(--tx-ease-out), background-color 300ms ease; }
+.tx-row { transition: background-color 180ms ease; }
+.tx-row:active { background-color: rgb(247, 248, 253); }
+.tx-price { transition: background-color 200ms ease, color 200ms ease, transform 200ms var(--tx-ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .tx-row:hover { background-color: rgb(250, 250, 252); }
+  .tx-row:hover .tx-price { background-color: rgb(1, 1, 1); color: #fff; }
+}
+.tx-row:focus-visible .tx-price { background-color: rgb(1, 1, 1); color: #fff; }
+.tx-pick { transition: transform 240ms var(--tx-ease-out), border-radius 240ms var(--tx-ease-out), opacity 200ms ease; }
+@keyframes txTick { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tx-tick { display: inline-block; animation: txTick 260ms var(--tx-ease-out) both; }
+@keyframes txHeart { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.14); } 28% { transform: scale(1); } 42% { transform: scale(1.1); } 70% { transform: scale(1); } }
+.tx-heart { animation: txHeart 1.6s ease-in-out 400ms infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .tx-pulse, .tx-pop, .tx-pop::after, .tx-check-in, .tx-nudge { animation: none; }
   .tx-float, .tx-shine::after, .tx-glow, .tx-digit-in, .tx-digit-out { animation: none; }
@@ -654,6 +679,10 @@ img {
   .tx-bar, .tx-plan, .tx-radio-dot { transition: none; }
   .tx-page-in, .tx-sheet-in, .tx-menu-in { animation-name: txFade; }
   .tx-page-out, .tx-sheet-out { animation-name: txFadeOut; }
+  .tx-confirm-in { animation: txFade 200ms ease both; }
+  .tx-confirm-out { animation: txFadeOut 160ms ease both; }
+  .tx-follow, .tx-fill, .tx-pick, .tx-price { transition: none; }
+  .tx-tick, .tx-heart { animation: none; }
   .tx-press:active:not(:disabled) { transform: none; }
   .tx-env-flap, .tx-env-lid, .tx-collapse, .tx-letter-glass { transition: none; }
   .tx-letter-paper, [data-open='true'] .tx-letter-paper { transform: none; }

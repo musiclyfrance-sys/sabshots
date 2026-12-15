@@ -1,28 +1,42 @@
-// Paid extensions of a gallery through Stripe Checkout (Stripe's own payment
+// Payments of the delivery page through Stripe Checkout (Stripe's own payment
 // page: card, Apple Pay...). Plain fetch calls, no SDK, so it runs in the Worker.
 //
-// Flow: the client picks 7, 14 or 30 days → POST /api/t/<code>/checkout creates
+// Three kinds of orders: extra days (7, 14 or 30), retouching of photos the
+// client picks, and tips. Same flow for all of them:
+// the client confirms → POST /api/t/<code>/checkout creates
 // a Checkout Session and a "pending" row → Stripe sends the client back to
 // /transfer/<code>?paid=<session id> → the Worker asks Stripe whether it is
-// paid and extends the gallery before the page renders. If the client closes
+// paid and applies the order before the page renders. If the client closes
 // the page right after paying, the hourly cron confirms it instead.
 //
 // The only secret is STRIPE_SECRET_KEY: a restricted key ("rk_live_...") with
 // the Checkout Sessions permission, stored as a Cloudflare secret. Without it,
 // payments are off and the page falls back to "ask Yassir on WhatsApp".
-import { EXTEND_CURRENCY, isLang, planFor, type Lang } from './config'
+import {
+  EXTEND_CURRENCY,
+  isLang,
+  planFor,
+  RETOUCH_KEEP_DAYS,
+  RETOUCH_MIN,
+  RETOUCH_UNIT,
+  TIP_AMOUNTS,
+  type Lang,
+  type PaymentKind,
+} from './config'
 import {
   addPendingPayment,
   applyPayment,
   expireStalePayments,
   getPayment,
+  listPhotos,
   markPaymentExpired,
+  paidOrders,
   pendingPayments,
   recentCheckouts,
   type D1Like,
   type PaymentRow,
 } from './db'
-import { EXTEND_TEXTS } from './i18n-extend'
+import { EXTEND_TEXTS, type ExtendTexts } from './i18n-extend'
 
 export interface StripeEnv {
   STRIPE_SECRET_KEY?: string
@@ -68,25 +82,106 @@ interface CheckoutSession {
   amount_total: number | null
   currency: string | null
   metadata: Record<string, string> | null
+  customer_details?: { email?: string | null } | null // e-mail typed on the Stripe page
 }
 
-export type CheckoutResult = { url: string } | { error: 'invalid_plan' | 'closed' | 'too_many' | 'payments_off' }
+export type CheckoutResult =
+  | { url: string }
+  | { error: 'invalid_plan' | 'invalid_order' | 'closed' | 'too_many' | 'payments_off' }
 
-// Creates the Stripe payment page for one plan and records it as pending.
-export async function createCheckout(
-  env: StripeEnv & { TDB: D1Like },
-  input: { code: string; days: unknown; lang: unknown; origin: string; clientName: string; status: string; photoCount: number }
-): Promise<CheckoutResult> {
+export interface CheckoutInput {
+  code: string
+  kind: unknown // 'extend' (default), 'retouch' or 'tip'
+  days?: unknown // extend
+  items?: unknown // retouch: photo numbers
+  amount?: unknown // tip, in cents
+  lang: unknown
+  origin: string
+  clientName: string
+  status: string // effective status of the gallery
+  photoCount: number
+  mail: boolean // e-mails are on: the Stripe page can promise one
+}
+
+interface Order {
+  kind: PaymentKind
+  days: number
+  qty: number
+  items: string | null
+  unit: number
+  quantity: number
+  name: string
+  note: string
+  label: string // shown to Yassir in Stripe
+}
+
+// Checks what the client asks for against the gallery and builds the order.
+// Prices always come from config.ts, never from the browser.
+async function buildOrder(db: D1Like, input: CheckoutInput, t: ExtendTexts): Promise<Order | CheckoutResult> {
+  const kind = input.kind ?? 'extend'
+  if (kind === 'extend') {
+    const plan = planFor(input.days)
+    if (!plan) return { error: 'invalid_plan' }
+    // While the gallery is open, only plans longer than the one already
+    // bought are offered. Once expired, every plan reopens it.
+    if (input.status === 'active' && plan.days <= (await paidOrders(db, input.code)).maxExtendDays) return { error: 'invalid_plan' }
+    return {
+      kind,
+      days: plan.days,
+      qty: 0,
+      items: null,
+      unit: plan.amount,
+      quantity: 1,
+      name: t.checkoutItem(plan.days),
+      note: t.checkoutNote,
+      label: `+${plan.days} jours`,
+    }
+  }
+  // Add-ons are only sold while the photos are online.
+  if (input.status !== 'active') return { error: 'closed' }
+  if (kind === 'tip') {
+    const amount = TIP_AMOUNTS.find((a) => a === input.amount)
+    if (!amount) return { error: 'invalid_order' }
+    return { kind, days: 0, qty: 0, items: null, unit: amount, quantity: 1, name: t.checkoutTip, note: t.checkoutTipNote, label: 'pourboire' }
+  }
+  if (kind === 'retouch') {
+    if (!Array.isArray(input.items) || input.items.length > 2000) return { error: 'invalid_order' }
+    const wanted = [...new Set(input.items)].filter((n): n is number => Number.isInteger(n))
+    if (wanted.length !== input.items.length || wanted.length < RETOUCH_MIN) return { error: 'invalid_order' }
+    const [photos, paid] = await Promise.all([listPhotos(db, input.code), paidOrders(db, input.code)])
+    // Retouched photos already delivered cannot be ordered again.
+    const exists = new Set(photos.filter((p) => !p.order_id).map((p) => p.idx))
+    const done = new Set(paid.retouched)
+    if (wanted.some((idx) => !exists.has(idx) || done.has(idx))) return { error: 'invalid_order' }
+    wanted.sort((a, b) => a - b)
+    return {
+      kind,
+      days: RETOUCH_KEEP_DAYS,
+      qty: wanted.length,
+      items: JSON.stringify(wanted),
+      unit: RETOUCH_UNIT,
+      quantity: wanted.length,
+      name: t.checkoutRetouch,
+      note: t.checkoutRetouchNote(input.mail),
+      label: `retouche de ${wanted.length} photos`,
+    }
+  }
+  return { error: 'invalid_order' }
+}
+
+// Creates the Stripe payment page of an order and records it as pending.
+export async function createCheckout(env: StripeEnv & { TDB: D1Like }, input: CheckoutInput): Promise<CheckoutResult> {
   if (!paymentsEnabled(env)) return { error: 'payments_off' }
-  const plan = planFor(input.days)
-  if (!plan) return { error: 'invalid_plan' }
-  // Only a gallery that is online, or expired but still kept, can be extended.
+  // Only a gallery that is online, or expired but still kept, can be paid for.
   if ((input.status !== 'active' && input.status !== 'grace') || input.photoCount === 0) return { error: 'closed' }
-  if ((await recentCheckouts(env.TDB, input.code)) >= 12) return { error: 'too_many' }
-
   const lang: Lang = isLang(input.lang) ? input.lang : 'en'
   const t = EXTEND_TEXTS[lang]
+  const order = await buildOrder(env.TDB, input, t)
+  if ('error' in order || 'url' in order) return order
+  if ((await recentCheckouts(env.TDB, input.code)) >= 12) return { error: 'too_many' }
+
   const back = `${input.origin}/transfer/${input.code}`
+  const meta = { code: input.code, kind: order.kind, days: order.days, qty: order.qty }
   const session = await stripe<CheckoutSession>(
     env,
     'POST',
@@ -98,20 +193,20 @@ export async function createCheckout(
       client_reference_id: input.code,
       line_items: [
         {
-          quantity: 1,
+          quantity: order.quantity,
           price_data: {
             currency: EXTEND_CURRENCY,
-            unit_amount: plan.amount,
-            product_data: { name: t.checkoutItem(plan.days), description: t.checkoutDescription },
+            unit_amount: order.unit,
+            product_data: { name: order.name, description: t.checkoutDescription },
           },
         },
       ],
-      metadata: { code: input.code, days: plan.days },
+      metadata: meta,
       payment_intent_data: {
-        description: `SabShots, galerie ${input.code}${input.clientName ? ` (${input.clientName})` : ''}, +${plan.days} jours`,
-        metadata: { code: input.code, days: plan.days },
+        description: `SabShots, galerie ${input.code}${input.clientName ? ` (${input.clientName})` : ''}, ${order.label}`,
+        metadata: meta,
       },
-      custom_text: { submit: { message: t.checkoutNote } },
+      custom_text: { submit: { message: order.note } },
       success_url: `${back}?paid={CHECKOUT_SESSION_ID}`,
       cancel_url: back,
       // Stripe's minimum. The gallery is never erased while a payment page is open.
@@ -120,7 +215,17 @@ export async function createCheckout(
     crypto.randomUUID()
   )
   if (!session.url) throw new Error('stripe: no checkout url')
-  await addPendingPayment(env.TDB, { id: session.id, code: input.code, days: plan.days, amount: plan.amount, currency: EXTEND_CURRENCY })
+  await addPendingPayment(env.TDB, {
+    id: session.id,
+    code: input.code,
+    kind: order.kind,
+    days: order.days,
+    qty: order.qty,
+    items: order.items,
+    amount: order.unit * order.quantity,
+    currency: EXTEND_CURRENCY,
+    lang,
+  })
   return { url: session.url }
 }
 
@@ -135,7 +240,7 @@ async function settle(env: StripeEnv & { TDB: D1Like }, row: PaymentRow): Promis
     s.amount_total === row.amount &&
     (s.currency ?? '').toLowerCase() === row.currency
   if (paid) {
-    await applyPayment(env.TDB, row.id)
+    await applyPayment(env.TDB, row.id, s.customer_details?.email ?? null)
     return 'paid'
   }
   if (s.status === 'expired') {
@@ -146,11 +251,12 @@ async function settle(env: StripeEnv & { TDB: D1Like }, row: PaymentRow): Promis
 }
 
 // Return from the payment page: /transfer/<code>?paid=<session id>.
-export async function confirmReturn(env: StripeEnv & { TDB: D1Like }, code: string, sessionId: string): Promise<void> {
-  if (!paymentsEnabled(env) || !SESSION_ID.test(sessionId)) return
+// Returns true when the payment was confirmed now (the e-mails follow).
+export async function confirmReturn(env: StripeEnv & { TDB: D1Like }, code: string, sessionId: string): Promise<boolean> {
+  if (!paymentsEnabled(env) || !SESSION_ID.test(sessionId)) return false
   const row = await getPayment(env.TDB, sessionId)
-  if (!row || row.code !== code || row.status !== 'pending') return
-  await settle(env, row)
+  if (!row || row.code !== code || row.status !== 'pending') return false
+  return (await settle(env, row)) === 'paid'
 }
 
 // Hourly: confirms payments whose client did not come back to the page.

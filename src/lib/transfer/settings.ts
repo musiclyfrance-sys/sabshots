@@ -31,6 +31,9 @@ export interface TransferSettings {
   reviewLinks: ReviewLink[]
   offers: Record<OfferId, Offer>
   letters: LetterOverrides
+  // Where Yassir receives an e-mail for each order (retouching, new date, tip).
+  // Also the reply address of the e-mails sent to clients. Empty: no e-mail to him.
+  notifyEmail: string
 }
 
 export const GOOGLE_REVIEW_ID = 'google'
@@ -60,6 +63,7 @@ export const DEFAULT_SETTINGS: TransferSettings = {
     reopen: { enabled: false, url: '', price: '' },
   },
   letters: {},
+  notifyEmail: '',
 }
 
 function normalizeLetters(raw: unknown): LetterOverrides {
@@ -77,6 +81,10 @@ function normalizeLetters(raw: unknown): LetterOverrides {
   return out
 }
 
+const cleanEmail = (v: unknown): string | null => {
+  const email = typeof v === 'string' ? v.trim().toLowerCase() : ''
+  return email.length <= 254 && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/.test(email) ? email : null
+}
 const isHttpUrl = (v: unknown): v is string => typeof v === 'string' && /^https:\/\/[^\s]+$/.test(v.trim())
 const cleanUrl = (v: unknown): string => (isHttpUrl(v) ? v.trim() : '')
 const cleanText = (v: unknown, max = 40): string => (typeof v === 'string' ? v.trim().slice(0, max) : '')
@@ -131,6 +139,7 @@ export function normalizeSettings(raw: unknown): TransferSettings {
     reviewLinks: normalizeReviewLinks(r.reviewLinks),
     offers,
     letters: normalizeLetters(r.letters),
+    notifyEmail: cleanEmail(r.notifyEmail) ?? '',
   }
 }
 

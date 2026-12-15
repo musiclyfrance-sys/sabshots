@@ -798,5 +798,15 @@ export function whatsappMessage(lang: Lang, name: string, url: string, until: st
 }
 
 export function formatDate(lang: Lang, ms: number): string {
-  return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(ms)
+  return firstOfMonth(lang, new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(ms))
+}
+
+// With the weekday: "vendredi 18 décembre", for the dates the client waits for.
+export function formatDay(lang: Lang, ms: number): string {
+  return firstOfMonth(lang, new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(ms))
+}
+
+// French writes the first day of a month "1er" ("1er février").
+export function firstOfMonth(lang: Lang, date: string): string {
+  return lang === 'fr' ? date.replace(/(^|\s)1(?=\s)/, '$11er') : date
 }

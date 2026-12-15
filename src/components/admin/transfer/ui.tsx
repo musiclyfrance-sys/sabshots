@@ -87,12 +87,14 @@ export function ConfirmButton({
   onConfirm,
   disabled,
   className = '',
+  tone = 'danger',
 }: {
   children: React.ReactNode
   confirm: string
   onConfirm: () => void
   disabled?: boolean
   className?: string
+  tone?: 'danger' | 'go' // go: a normal action that only needs a second look
 }) {
   const [armed, setArmed] = useState(false)
   useEffect(() => {
@@ -109,7 +111,7 @@ export function ConfirmButton({
         setArmed(false)
         onConfirm()
       }}
-      className={`${armed ? btnDangerArmed : btnDanger} ${className}`}
+      className={`${armed ? (tone === 'go' ? btnDark : btnDangerArmed) : tone === 'go' ? btnGreen : btnDanger} ${className}`}
     >
       {armed ? confirm : children}
     </button>

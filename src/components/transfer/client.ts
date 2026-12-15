@@ -112,3 +112,22 @@ export function sizeLabel(lang: string, bytes: number): string {
   if (bytes >= 1e6) return `${bytes < 1e8 ? nf.format(bytes / 1e6) : Math.round(bytes / 1e6)} ${units[1]}`
   return `${Math.max(1, Math.round(bytes / 1e3))} ${units[0]}`
 }
+
+// Opens the Stripe payment page of an order (extra days, retouching, tip).
+// Resolves with the error code when the server refuses it.
+export type CheckoutOrder =
+  | { kind: 'extend'; days: number }
+  | { kind: 'retouch'; items: number[] }
+  | { kind: 'tip'; amount: number }
+
+export async function startCheckout(code: string, order: CheckoutOrder, lang: string): Promise<string> {
+  const res = await fetch(`/api/t/${code}/checkout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...order, lang }),
+  })
+  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+  if (!res.ok || !data.url) throw new Error(data.error ?? String(res.status))
+  window.location.assign(data.url)
+  return data.url
+}
