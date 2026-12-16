@@ -1,14 +1,34 @@
 'use client'
 
 // Drag-and-drop upload of a session's photos (files or a whole folder).
-// Three photos are sent at the same time; a photo already sent (same name and
-// size) is skipped, so dropping the folder again resumes an interrupted upload.
-import { useEffect, useRef, useState } from 'react'
+// Each photo is compressed in the browser (unless the box is unticked), then
+// sent; a photo already sent (same name and original size) is skipped, so
+// dropping the folder again resumes an interrupted upload.
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { formatBytes } from '@/lib/transfer/config'
+import { compressionSupported, poolSize } from './compress'
 import { AuthError, isJpeg, uploadPhoto } from './upload'
 import { btnLight, muted } from './ui'
 
-const CONCURRENCY = 3
+const CONCURRENCY = 3 // without compression
+const COMPRESS_KEY = 'sabshots-transfer-compress'
+const COMPRESS_EVENT = 'sabshots-transfer-compress'
+
+// "Compress before sending" box, remembered in this browser (ticked by default).
+const compressOn = () => compressionSupported() && window.localStorage.getItem(COMPRESS_KEY) !== 'off'
+const onCompressChange = (cb: () => void) => {
+  window.addEventListener(COMPRESS_EVENT, cb)
+  window.addEventListener('storage', cb)
+  return () => {
+    window.removeEventListener(COMPRESS_EVENT, cb)
+    window.removeEventListener('storage', cb)
+  }
+}
+const setCompressOn = (on: boolean) => {
+  window.localStorage.setItem(COMPRESS_KEY, on ? 'on' : 'off')
+  window.dispatchEvent(new Event(COMPRESS_EVENT))
+}
+const noSubscribe = () => () => {}
 
 // Numbers already given out on this page, per delivery: the uploader of the
 // session photos and those of the retouched photos never pick the same one.
@@ -18,6 +38,7 @@ export interface UploadedPhoto {
   idx: number
   name: string
   size: number
+  srcSize: number
   width: number
   height: number
 }
@@ -28,12 +49,13 @@ interface Item {
   idx: number
   status: 'waiting' | 'working' | 'done' | 'error'
   progress: number
+  outSize?: number // bytes stored once sent
   error?: string
 }
 
 interface Props {
   code: string
-  existing: { idx: number; name: string; size: number }[] // photos of this uploader (skips repeats)
+  existing: { idx: number; name: string; size: number; src_size?: number | null }[] // photos of this uploader (skips repeats)
   maxIdx?: number // highest photo number of the whole delivery
   order?: string // uploads the retouched photos of this paid order
   title?: string
@@ -73,6 +95,8 @@ export default function Uploader({ code, existing, maxIdx = 0, order, title, hin
   const [notice, setNotice] = useState('')
   const [startedAt, setStartedAt] = useState(0)
   const [now, setNow] = useState(0)
+  const compress = useSyncExternalStore(onCompressChange, compressOn, () => false)
+  const canCompress = useSyncExternalStore(noSubscribe, compressionSupported, () => false)
   const itemsRef = useRef<Item[]>([])
   const running = useRef(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -84,14 +108,17 @@ export default function Uploader({ code, existing, maxIdx = 0, order, title, hin
   }
 
   const pump = () => {
-    while (running.current < CONCURRENCY) {
+    // With compression: one photo per worker plus two being sent.
+    const squeeze = compressOn()
+    const limit = squeeze ? poolSize() + 2 : CONCURRENCY
+    while (running.current < limit) {
       const next = itemsRef.current.find((i) => i.status === 'waiting')
       if (!next) break
       running.current += 1
       update(next.key, { status: 'working', progress: 0, error: undefined })
-      uploadPhoto(code, next.idx, next.file, (p) => update(next.key, { progress: p }), order ?? null)
+      uploadPhoto(code, next.idx, next.file, (p) => update(next.key, { progress: p }), order ?? null, squeeze)
         .then((res) => {
-          update(next.key, { status: 'done', progress: 1 })
+          update(next.key, { status: 'done', progress: 1, outSize: res.size })
           onPhoto({ idx: next.idx, name: next.file.name, ...res })
         })
         .catch((err: unknown) => {
@@ -111,7 +138,7 @@ export default function Uploader({ code, existing, maxIdx = 0, order, title, hin
       .filter((f) => f.size > 0 && isJpeg(f))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
     const known = new Set([
-      ...existing.map((p) => `${p.name}:${p.size}`),
+      ...existing.map((p) => `${p.name}:${p.src_size ?? p.size}`),
       ...itemsRef.current.filter((i) => i.status !== 'error').map((i) => `${i.file.name}:${i.file.size}`),
     ])
     let nextIdx = Math.max(maxIdx, reserved.get(code) ?? 0, ...existing.map((p) => p.idx), ...itemsRef.current.map((i) => i.idx)) + 1
@@ -176,6 +203,10 @@ export default function Uploader({ code, existing, maxIdx = 0, order, title, hin
   const doneCount = items.filter((i) => i.status === 'done').length
   const errors = items.filter((i) => i.status === 'error')
   const fraction = totalBytes ? sentBytes / totalBytes : 0
+  const sent = items.filter((i) => i.status === 'done' && i.outSize !== undefined)
+  const srcDone = sent.reduce((s, i) => s + i.file.size, 0)
+  const outDone = sent.reduce((s, i) => s + (i.outSize ?? 0), 0)
+  const saved = srcDone ? Math.round((1 - outDone / srcDone) * 100) : 0
   const elapsed = (now - startedAt) / 1000
   const eta = active && fraction > 0.02 && elapsed > 5 ? Math.round((elapsed / fraction - elapsed) / 60) : null
 
@@ -217,6 +248,18 @@ export default function Uploader({ code, existing, maxIdx = 0, order, title, hin
           e.target.value = ''
         }}
       />
+      {canCompress && (
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-3 self-start text-[14px] text-[rgb(17,17,19)]">
+          <input
+            type="checkbox"
+            checked={compress}
+            disabled={active}
+            onChange={(e) => setCompressOn(e.target.checked)}
+            className="h-[18px] w-[18px] accent-[rgb(17,17,19)]"
+          />
+          Compresser les photos avant l&apos;envoi (recommandé)
+        </label>
+      )}
       {notice && <p className={muted}>{notice}</p>}
 
       {items.length > 0 && (
@@ -230,13 +273,17 @@ export default function Uploader({ code, existing, maxIdx = 0, order, title, hin
                   : `${doneCount} photo${doneCount > 1 ? 's' : ''} envoyée${doneCount > 1 ? 's' : ''}`}
             </span>
             <span className="tabular-nums text-[rgb(107,114,128)]">
-              {Math.round(fraction * 100)} %, {formatBytes(sentBytes)} sur {formatBytes(totalBytes)}
-              {eta !== null && `, environ ${Math.max(1, eta)} min`}
+              {Math.round(fraction * 100)} %{eta !== null && `, environ ${Math.max(1, eta)} min`}
             </span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-[rgb(226,229,235)]">
             <div className="h-full rounded-full bg-[rgb(37,211,102)] transition-[width] duration-300" style={{ width: `${fraction * 100}%` }} />
           </div>
+          {saved > 0 && (
+            <p className={`${muted} tabular-nums`}>
+              Compression : {formatBytes(srcDone)} réduits à {formatBytes(outDone)}, soit {saved} % de moins.
+            </p>
+          )}
           {active && <p className={muted}>Gardez cette page ouverte pendant l&apos;envoi. Vous pouvez remplir la lettre en attendant.</p>}
           {errors.length > 0 && !active && (
             <div className="flex flex-col gap-2">

@@ -201,7 +201,7 @@ export async function removeSession(db: D1Like, code: string): Promise<void> {
 
 export async function listPhotos(db: D1Like, code: string): Promise<TransferPhoto[]> {
   const { results } = await db
-    .prepare('SELECT idx, name, size, crc32, width, height, order_id FROM photos WHERE code = ? ORDER BY idx')
+    .prepare('SELECT idx, name, size, src_size, crc32, width, height, order_id FROM photos WHERE code = ? ORDER BY idx')
     .bind(code)
     .all<TransferPhoto>()
   return results
@@ -227,11 +227,11 @@ export async function upsertPhoto(db: D1Like, code: string, p: TransferPhoto): P
   await db.batch([
     db
       .prepare(
-        `INSERT INTO photos (code, idx, name, size, crc32, width, height, order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT (code, idx) DO UPDATE SET name = excluded.name, size = excluded.size, crc32 = excluded.crc32,
-           width = excluded.width, height = excluded.height, order_id = excluded.order_id`
+        `INSERT INTO photos (code, idx, name, size, src_size, crc32, width, height, order_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (code, idx) DO UPDATE SET name = excluded.name, size = excluded.size, src_size = excluded.src_size,
+           crc32 = excluded.crc32, width = excluded.width, height = excluded.height, order_id = excluded.order_id`
       )
-      .bind(code, p.idx, p.name, p.size, p.crc32, p.width, p.height, p.order_id ?? null, Date.now()),
+      .bind(code, p.idx, p.name, p.size, p.src_size ?? null, p.crc32, p.width, p.height, p.order_id ?? null, Date.now()),
     refreshCounts(db, code),
   ])
 }

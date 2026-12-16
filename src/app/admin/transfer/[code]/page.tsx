@@ -444,7 +444,7 @@ export default function TransferDetailPage() {
             ...d,
             photos: [
               ...d.photos.filter((x) => x.idx !== p.idx),
-              { idx: p.idx, name: p.name, size: p.size, crc32: 0, width: p.width, height: p.height, order_id: order },
+              { idx: p.idx, name: p.name, size: p.size, src_size: p.srcSize, crc32: 0, width: p.width, height: p.height, order_id: order },
             ].sort(
               (a, b) => a.idx - b.idx
             ),

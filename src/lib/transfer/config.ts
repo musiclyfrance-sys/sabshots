@@ -182,7 +182,8 @@ export interface TransferSession {
 export interface TransferPhoto {
   idx: number
   name: string
-  size: number
+  size: number // bytes stored (compressed file, or the original)
+  src_size?: number | null // bytes of the file chosen in the admin (null before compression existed)
   crc32: number
   width: number | null
   height: number | null

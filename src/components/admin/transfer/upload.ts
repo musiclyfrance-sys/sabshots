@@ -1,7 +1,12 @@
 // Browser side of the photo upload (admin). For each JPEG:
-// 1. CRC-32 of the original (needed by the Worker to build ZIP files cheaply),
-// 2. a 2048 px "view" version and a 720 px thumbnail made with a canvas,
-// 3. the three files sent straight to R2 through the Worker, then recorded.
+// 1. automatic compression (compress.ts): the lowest quality that keeps the
+//    detail, camera metadata kept; the original is sent when it fails or gains
+//    less than 10 %,
+// 2. CRC-32 of the file sent (needed by the Worker to build ZIP files cheaply),
+// 3. a 2048 px "view" version and a 720 px thumbnail made with a canvas,
+// 4. the three files sent straight to R2 through the Worker, then recorded.
+
+import { compressPhoto } from './compress'
 
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256)
@@ -60,7 +65,6 @@ function toJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
 }
 
 export interface Prepared {
-  crc32: number
   width: number
   height: number
   view: Blob
@@ -68,12 +72,12 @@ export interface Prepared {
 }
 
 export async function preparePhoto(file: File): Promise<Prepared> {
-  const [crc32, image] = await Promise.all([crc32OfFile(file), decode(file)])
+  const image = await decode(file)
   try {
     const viewCanvas = drawScaled(image.source, image.width, image.height, 2048)
     const view = await toJpeg(viewCanvas, 0.86)
     const thumb = await toJpeg(drawScaled(viewCanvas, viewCanvas.width, viewCanvas.height, 720), 0.8)
-    return { crc32, width: image.width, height: image.height, view, thumb }
+    return { width: image.width, height: image.height, view, thumb }
   } finally {
     image.release()
   }
@@ -116,33 +120,52 @@ export async function putWithRetry(url: string, body: Blob, onProgress: (loaded:
   throw lastError instanceof Error ? lastError : new Error('Envoi impossible')
 }
 
+export interface UploadResult {
+  size: number // bytes stored (compressed file, or the original)
+  srcSize: number // bytes of the file chosen by Yassir
+  width: number
+  height: number
+}
+
 export async function uploadPhoto(
   code: string,
   idx: number,
   file: File,
   onProgress: (fraction: number) => void,
-  order: string | null = null // retouched photo of this paid order
-): Promise<{ size: number; width: number; height: number }> {
-  const prepared = await preparePhoto(file)
+  order: string | null = null, // retouched photo of this paid order
+  compress = true
+): Promise<UploadResult> {
+  // Compression first (half of the progress bar), then the three uploads.
+  const share = compress ? 0.5 : 0
+  const packed = compress ? await compressPhoto(file, (p) => onProgress(p * share)) : null
+  const orig: Blob = packed?.kind === 'compressed' ? new Blob([packed.bytes as BlobPart], { type: 'image/jpeg' }) : file
+  const [prepared, crc32] = await Promise.all([preparePhoto(file), crc32OfFile(orig)])
   const base = `/api/admin/transfer/${code}/photo/${idx}`
-  const total = file.size + prepared.view.size + prepared.thumb.size
+  const total = orig.size + prepared.view.size + prepared.thumb.size
   let doneBefore = 0
   const step = async (variant: 'thumb' | 'view' | 'orig', blob: Blob) => {
-    await putWithRetry(`${base}/${variant}`, blob, (loaded) => onProgress((doneBefore + loaded) / total))
+    await putWithRetry(`${base}/${variant}`, blob, (loaded) => onProgress(share + ((1 - share) * (doneBefore + loaded)) / total))
     doneBefore += blob.size
   }
   await step('thumb', prepared.thumb)
   await step('view', prepared.view)
-  await step('orig', file)
+  await step('orig', orig)
   const res = await fetch(base, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: file.name, crc32: prepared.crc32, width: prepared.width, height: prepared.height, ...(order ? { order } : {}) }),
+    body: JSON.stringify({
+      name: file.name,
+      crc32,
+      width: prepared.width,
+      height: prepared.height,
+      srcSize: file.size,
+      ...(order ? { order } : {}),
+    }),
   })
   if (res.status === 401) throw new AuthError('Session expirée')
   if (!res.ok) throw new Error(`Enregistrement impossible (${res.status})`)
   onProgress(1)
-  return { size: file.size, width: prepared.width, height: prepared.height }
+  return { size: orig.size, srcSize: file.size, width: prepared.width, height: prepared.height }
 }
 
 export function isJpeg(file: File): boolean {

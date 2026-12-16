@@ -501,6 +501,7 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
           idx,
           name,
           size: orig.size,
+          src_size: Number.isInteger(b.srcSize) && (b.srcSize as number) > 0 && (b.srcSize as number) < 1e9 ? (b.srcSize as number) : null,
           crc32,
           width: positiveInt(b.width),
           height: positiveInt(b.height),
