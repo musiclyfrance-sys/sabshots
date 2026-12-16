@@ -1,29 +1,20 @@
 'use client'
 
 // Admin: settings of the delivery tool (order e-mails, review links,
-// standard letters, paid offers, WhatsApp).
+// standard letters, WhatsApp).
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import { api, box, btnDark, btnLight, h2, input, label, muted } from '@/components/admin/transfer/ui'
 import { LANG_LABELS, LANGS, SESSION_TYPE_LABELS, SESSION_TYPES, type Lang, type SessionType } from '@/lib/transfer/config'
 import { LETTERS } from '@/lib/transfer/i18n'
-import { GOOGLE_REVIEW_ID, OFFER_IDS, type OfferId, type ReviewLink, type TransferSettings } from '@/lib/transfer/settings'
+import { GOOGLE_REVIEW_ID, type ReviewLink, type TransferSettings } from '@/lib/transfer/settings'
 
 // French first: the letters are written in French, then translated.
 const LETTER_LANGS: Lang[] = ['fr', ...LANGS.filter((l) => l !== 'fr')]
 const chip = 'min-h-[38px] rounded-full px-3.5 text-[14px] font-medium transition-colors duration-150'
 const chipOn = `${chip} bg-[rgb(17,17,19)] text-white`
 const chipOff = `${chip} border border-[rgb(222,225,231)] bg-white text-[rgb(17,17,19)] hover:bg-[rgb(244,245,248)]`
-
-const OFFER_TEXT: Record<OfferId, { title: string; help: string }> = {
-  retouch: { title: 'Retouches', help: 'Lien de paiement Stripe pour commander des retouches.' },
-  vault: { title: 'Coffre-fort', help: 'Lien de paiement pour garder la galerie en ligne plus longtemps.' },
-  tip: { title: 'Pourboire', help: 'Lien de paiement Stripe avec montant libre.' },
-  souvenir: { title: 'Souvenirs', help: 'Lien vers vos tirages ou objets souvenirs.' },
-  activities: { title: 'Activités à Paris', help: 'Lien vers une sélection d’activités à faire à Paris.' },
-  reopen: { title: 'Réouverture payante', help: 'Lien de paiement proposé au client quand sa galerie a expiré.' },
-}
 
 export default function TransferSettingsPage() {
   const [settings, setSettings] = useState<TransferSettings | null>(null)
@@ -239,38 +230,6 @@ export default function TransferSettingsPage() {
                   </>
                 )
               })()}
-            </section>
-
-            <section className={`${box} flex flex-col gap-4`}>
-              <h2 className={h2}>Offres proposées dans la galerie</h2>
-              <p className={muted}>
-                Collez un lien de paiement Stripe (Apple Pay et Google Pay y sont inclus) et le prix à afficher. Les prix ne
-                sont visibles que dans les galeries privées.
-              </p>
-              {OFFER_IDS.map((id) => {
-                const offer = settings.offers[id]
-                const setOffer = (patch: Partial<typeof offer>) =>
-                  setSettings({ ...settings, offers: { ...settings.offers, [id]: { ...offer, ...patch } } })
-                return (
-                  <div key={id} className="flex flex-col gap-3 rounded-[14px] border border-[rgb(236,238,242)] p-4">
-                    <label className="flex items-center gap-2.5 text-[15px] font-semibold text-[rgb(17,17,19)]">
-                      <input type="checkbox" checked={offer.enabled} onChange={(e) => setOffer({ enabled: e.target.checked })} className="h-4 w-4" />
-                      {OFFER_TEXT[id].title}
-                    </label>
-                    <p className={muted}>{OFFER_TEXT[id].help}</p>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_160px]">
-                      <label className={label}>
-                        Lien
-                        <input className={input} type="url" placeholder="https://buy.stripe.com/…" value={offer.url} onChange={(e) => setOffer({ url: e.target.value })} />
-                      </label>
-                      <label className={label}>
-                        Prix affiché
-                        <input className={input} maxLength={40} placeholder="10 €" value={offer.price} onChange={(e) => setOffer({ price: e.target.value })} />
-                      </label>
-                    </div>
-                  </div>
-                )
-              })}
             </section>
 
             <section className={`${box} flex flex-col gap-4`}>

@@ -2,7 +2,7 @@
 
 // Client delivery page. Short on purpose, so nothing important needs scrolling:
 // title, the letter folded in an envelope, the download block, a card that
-// opens the gallery as its own page, the review, the offers and a soft footer.
+// opens the gallery as its own page, the review, the add-ons and a soft footer.
 // Shown in the phone's language, with a selector to change it.
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -16,7 +16,7 @@ import {
 } from '@/lib/transfer/config'
 import { DICTS, formatDate, letterBody, letterFor, SIGNATURE, type Dict } from '@/lib/transfer/i18n'
 import { EXTEND_TEXTS } from '@/lib/transfer/i18n-extend'
-import type { OfferId, ReviewPlatform } from '@/lib/transfer/settings'
+import type { ReviewPlatform } from '@/lib/transfer/settings'
 import { WhatsAppGlyph } from '@/components/icons'
 import { detectMode, photoUrl, track, type DeviceMode } from './client'
 import DownloadPanel from './DownloadPanel'
@@ -61,7 +61,6 @@ export interface TransferViewProps {
   whatsapp: string
   reviewUrl: string
   reviewPlatform: ReviewPlatform
-  offers: { id: OfferId; url: string; price: string }[]
   payEnabled: boolean // Stripe is set up: the client can buy more days
   veilIdx: number | null // cover photo shown blurred on the expired page
   photoCount: number
@@ -86,8 +85,6 @@ const primaryCard =
   'rounded-[28px] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05),0_18px_44px_-18px_rgba(16,24,40,0.20)] ring-1 ring-[rgb(234,236,241)] sm:p-8'
 const blackBtn =
   'tx-press inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[rgb(1,1,1)] px-6 text-[15px] font-light text-white no-underline hover:opacity-85'
-const whiteBtn =
-  'tx-press inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-[rgb(225,227,232)] bg-white px-6 text-[15px] font-light text-[rgb(1,1,1)] no-underline hover:bg-[rgb(247,248,253)]'
 
 type GalleryState = 'closed' | 'open' | 'closing'
 type PromptState = 'hidden' | 'open' | 'closing'
@@ -293,7 +290,6 @@ export default function TransferView(props: TransferViewProps) {
 
   // ---------- gallery not available (draft, deleted, or expired without payments) ----------
   if (!props.canView) {
-    const reopen = props.offers.find((o) => o.id === 'reopen')
     let title = dict.draftTitle
     let text = dict.draftText
     if (props.status === 'grace') {
@@ -311,18 +307,12 @@ export default function TransferView(props: TransferViewProps) {
             <h1 className="m-0 text-[28px] font-medium leading-[1.2] text-[rgb(1,1,1)] sm:text-[34px]">{title}</h1>
             <p className="m-0 text-[16px] leading-[1.6] text-[rgb(110,110,110)]">{text}</p>
             <div className="mt-2 flex flex-col items-center gap-3">
-              {props.status === 'grace' && reopen && (
-                <a href={reopen.url} target="_blank" rel="noopener noreferrer" className={blackBtn} onClick={() => track(code, 'offer', 'reopen')}>
-                  {dict.offers.reopen.cta}
-                  {reopen.price && <span className="opacity-70">{reopen.price}</span>}
-                </a>
-              )}
               {props.status !== 'draft' && (
                 <a
                   href={`${contactUrl}?text=${encodeURIComponent(`https://www.sabshots.com/transfer/${code}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={props.status === 'grace' && reopen ? whiteBtn : blackBtn}
+                  className={blackBtn}
                 >
                   <WhatsAppGlyph size={16} />
                   {props.status === 'grace' ? dict.reopenAsk : dict.contact}
@@ -347,7 +337,6 @@ export default function TransferView(props: TransferViewProps) {
   const letter = props.customLetter ? letterBody(props.customLetter) : letterFor(lang, props.sessionType, props.name, props.standardLetters[lang])
   // With Stripe set up, retouching and tips are sold on the page itself.
   const shop = props.payEnabled && props.status === 'active' && props.expiresAt !== null
-  const offers = props.offers.filter((o) => o.id !== 'reopen' && !(shop && (o.id === 'retouch' || o.id === 'tip')))
 
   return (
     <main className="flex min-h-screen flex-col bg-[rgb(247,248,253)]">
@@ -458,6 +447,7 @@ export default function TransferView(props: TransferViewProps) {
           lang={lang}
           dict={dict}
           t={ext}
+          mode={mode}
           photos={originals}
           retouched={props.retouched}
           pendingQty={pending.reduce((sum, o) => sum + o.qty, 0)}
@@ -467,34 +457,6 @@ export default function TransferView(props: TransferViewProps) {
           expiresAt={props.expiresAt}
           now={props.serverNow}
         />
-      )}
-
-      {/* Offers */}
-      {offers.length > 0 && (
-        <section className="mx-auto w-full max-w-[1100px] px-5 pt-10 sm:px-8">
-          <h2 className="m-0 mb-5 text-[24px] font-medium text-[rgb(1,1,1)] sm:text-[28px]">{dict.offersTitle}</h2>
-          <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
-            {offers.map((o) => (
-              <li key={o.id} className={`${card} flex flex-col gap-3`}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="m-0 text-[19px] font-medium text-[rgb(1,1,1)]">{dict.offers[o.id].title}</h3>
-                  {o.price && <span className="shrink-0 text-[15px] text-[rgb(124,124,124)]">{o.price}</span>}
-                </div>
-                <p className="m-0 flex-1 text-[15px] leading-[1.6] text-[rgb(110,110,110)]">{dict.offers[o.id].text}</p>
-                <a
-                  href={o.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${whiteBtn} self-start`}
-                  onClick={() => track(code, 'offer', o.id)}
-                >
-                  {dict.offers[o.id].cta}
-                  <ArrowUpRight size={15} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
       )}
 
       {footer}

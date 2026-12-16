@@ -2,7 +2,7 @@
 // message, in the 6 supported languages. Writing rules of the project apply:
 // complete sentences and no em dash.
 import type { Lang, SessionType } from './config'
-import type { OfferId, ReviewPlatform } from './settings'
+import type { ReviewPlatform } from './settings'
 
 export interface Dict {
   pageTitle: string
@@ -39,8 +39,6 @@ export interface Dict {
   doneTitle: string
   doneText: string
   later: string
-  offersTitle: string
-  offers: Record<OfferId, { title: string; text: string; cta: string }>
   contact: string
   expiredTitle: string
   expiredText: (date: string) => string
@@ -105,39 +103,6 @@ const en: Dict = {
   next: 'Next photo',
   reviewTitle: 'Did you enjoy your session?',
   reviewText: "Your review helps the next traveller make up their mind. It's the best thank-you you could give me.",
-  offersTitle: 'To make the most of your photos',
-  offers: {
-    retouch: {
-      title: 'Professional retouching',
-      text: 'Choose your favourite photos and I will retouch them by hand for an even more polished result.',
-      cta: 'Order retouching',
-    },
-    vault: {
-      title: 'Keep your gallery online',
-      text: 'Your photos stay safe online for longer, so you can come back to them whenever you want.',
-      cta: 'Keep my gallery',
-    },
-    tip: {
-      title: 'Leave a tip',
-      text: 'If you loved your session, a tip is a lovely way to say thank you. It is never expected and always appreciated.',
-      cta: 'Leave a tip',
-    },
-    souvenir: {
-      title: 'A souvenir of Paris',
-      text: 'Turn your favourite photos into a keepsake and bring a piece of Paris home with you.',
-      cta: 'See the souvenirs',
-    },
-    activities: {
-      title: 'Continue your trip in Paris',
-      text: 'Here is my selection of activities to enjoy the rest of your stay in the city.',
-      cta: 'See the activities',
-    },
-    reopen: {
-      title: 'Reopen my gallery',
-      text: 'Get seven more days to download all your photos.',
-      cta: 'Reopen my gallery',
-    },
-  },
   contact: 'Message Yassir on WhatsApp',
   expiredTitle: 'Your gallery has expired',
   expiredText: (date) => `Your photos are still kept until ${date}, then they will be deleted for good. You can reopen your gallery before that date.`,
@@ -196,39 +161,6 @@ const fr: Dict = {
   next: 'Photo suivante',
   reviewTitle: 'Votre séance vous a plu ?',
   reviewText: "Votre avis aide le prochain voyageur à se décider. C'est le plus beau merci que vous puissiez me faire.",
-  offersTitle: 'Pour profiter encore plus de vos photos',
-  offers: {
-    retouch: {
-      title: 'Retouche professionnelle',
-      text: 'Choisissez vos photos préférées et je les retouche à la main pour un rendu encore plus soigné.',
-      cta: 'Commander la retouche',
-    },
-    vault: {
-      title: 'Garder votre galerie en ligne',
-      text: 'Vos photos restent en sécurité plus longtemps, pour que vous puissiez y revenir quand vous voulez.',
-      cta: 'Garder ma galerie',
-    },
-    tip: {
-      title: 'Laisser un pourboire',
-      text: "Si votre séance vous a plu, un pourboire est une jolie façon de dire merci. Il n'est jamais attendu et toujours apprécié.",
-      cta: 'Laisser un pourboire',
-    },
-    souvenir: {
-      title: 'Un souvenir de Paris',
-      text: 'Transformez vos photos préférées en un bel objet souvenir et rapportez un morceau de Paris chez vous.',
-      cta: 'Voir les souvenirs',
-    },
-    activities: {
-      title: 'Continuer votre voyage à Paris',
-      text: "Voici ma sélection d'activités pour profiter du reste de votre séjour dans la ville.",
-      cta: 'Voir les activités',
-    },
-    reopen: {
-      title: 'Rouvrir ma galerie',
-      text: 'Obtenez sept jours de plus pour télécharger toutes vos photos.',
-      cta: 'Rouvrir ma galerie',
-    },
-  },
   contact: 'Écrire à Yassir sur WhatsApp',
   expiredTitle: 'Votre galerie a expiré',
   expiredText: (date) => `Vos photos sont encore conservées jusqu'au ${date}, puis elles seront définitivement supprimées. Vous pouvez rouvrir votre galerie avant cette date.`,
@@ -287,39 +219,6 @@ const es: Dict = {
   next: 'Foto siguiente',
   reviewTitle: '¿Te gustó tu sesión?',
   reviewText: 'Tu reseña ayuda al próximo viajero a decidirse. Es el mejor agradecimiento que podrías darme.',
-  offersTitle: 'Para sacar aún más partido a tus fotos',
-  offers: {
-    retouch: {
-      title: 'Retoque profesional',
-      text: 'Elige tus fotos favoritas y las retocaré a mano para un resultado todavía más cuidado.',
-      cta: 'Pedir el retoque',
-    },
-    vault: {
-      title: 'Mantener tu galería en línea',
-      text: 'Tus fotos se quedan seguras en línea durante más tiempo, para que vuelvas a ellas cuando quieras.',
-      cta: 'Mantener mi galería',
-    },
-    tip: {
-      title: 'Dejar una propina',
-      text: 'Si te encantó tu sesión, una propina es una forma muy bonita de dar las gracias. Nunca se espera y siempre se agradece.',
-      cta: 'Dejar una propina',
-    },
-    souvenir: {
-      title: 'Un recuerdo de París',
-      text: 'Convierte tus fotos favoritas en un recuerdo y llévate un pedacito de París a casa.',
-      cta: 'Ver los recuerdos',
-    },
-    activities: {
-      title: 'Sigue tu viaje por París',
-      text: 'Aquí tienes mi selección de actividades para disfrutar del resto de tu estancia en la ciudad.',
-      cta: 'Ver las actividades',
-    },
-    reopen: {
-      title: 'Reabrir mi galería',
-      text: 'Consigue siete días más para descargar todas tus fotos.',
-      cta: 'Reabrir mi galería',
-    },
-  },
   contact: 'Escribir a Yassir por WhatsApp',
   expiredTitle: 'Tu galería ha caducado',
   expiredText: (date) => `Tus fotos se conservan hasta el ${date} y después se borrarán definitivamente. Puedes reabrir tu galería antes de esa fecha.`,
@@ -378,39 +277,6 @@ const it: Dict = {
   next: 'Foto successiva',
   reviewTitle: 'Ti è piaciuto il servizio?',
   reviewText: 'La tua recensione aiuta il prossimo viaggiatore a decidersi. È il grazie più bello che potresti farmi.',
-  offersTitle: 'Per goderti ancora di più le tue foto',
-  offers: {
-    retouch: {
-      title: 'Ritocco professionale',
-      text: 'Scegli le tue foto preferite e le ritoccherò a mano per un risultato ancora più curato.',
-      cta: 'Ordina il ritocco',
-    },
-    vault: {
-      title: 'Mantieni la galleria online',
-      text: 'Le tue foto restano al sicuro online più a lungo, così puoi tornarci quando vuoi.',
-      cta: 'Mantieni la mia galleria',
-    },
-    tip: {
-      title: 'Lascia una mancia',
-      text: 'Se il servizio ti è piaciuto, una mancia è un bel modo per dire grazie. Non è mai dovuta ed è sempre apprezzata.',
-      cta: 'Lascia una mancia',
-    },
-    souvenir: {
-      title: 'Un ricordo di Parigi',
-      text: 'Trasforma le tue foto preferite in un ricordo e porta a casa un pezzetto di Parigi.',
-      cta: 'Scopri i ricordi',
-    },
-    activities: {
-      title: 'Continua il tuo viaggio a Parigi',
-      text: 'Ecco la mia selezione di attività per goderti il resto del tuo soggiorno in città.',
-      cta: 'Scopri le attività',
-    },
-    reopen: {
-      title: 'Riapri la mia galleria',
-      text: 'Ottieni altri sette giorni per scaricare tutte le tue foto.',
-      cta: 'Riapri la mia galleria',
-    },
-  },
   contact: 'Scrivi a Yassir su WhatsApp',
   expiredTitle: 'La tua galleria è scaduta',
   expiredText: (date) => `Le tue foto sono conservate fino al ${date}, poi verranno eliminate definitivamente. Puoi riaprire la galleria prima di quella data.`,
@@ -469,39 +335,6 @@ const de: Dict = {
   next: 'Nächstes Foto',
   reviewTitle: 'Hat Ihnen das Shooting gefallen?',
   reviewText: 'Ihre Bewertung hilft dem nächsten Reisenden bei seiner Entscheidung. Ein schöneres Dankeschön gibt es für mich nicht.',
-  offersTitle: 'Damit Sie noch mehr von Ihren Fotos haben',
-  offers: {
-    retouch: {
-      title: 'Professionelle Retusche',
-      text: 'Wählen Sie Ihre Lieblingsfotos aus, und ich retuschiere sie von Hand für ein noch feineres Ergebnis.',
-      cta: 'Retusche bestellen',
-    },
-    vault: {
-      title: 'Galerie online behalten',
-      text: 'Ihre Fotos bleiben länger sicher online, damit Sie jederzeit zu ihnen zurückkehren können.',
-      cta: 'Meine Galerie behalten',
-    },
-    tip: {
-      title: 'Trinkgeld geben',
-      text: 'Wenn Ihnen das Shooting gefallen hat, ist ein Trinkgeld ein schönes Dankeschön. Es wird nie erwartet und immer geschätzt.',
-      cta: 'Trinkgeld geben',
-    },
-    souvenir: {
-      title: 'Ein Andenken an Paris',
-      text: 'Verwandeln Sie Ihre Lieblingsfotos in ein Andenken und nehmen Sie ein Stück Paris mit nach Hause.',
-      cta: 'Andenken ansehen',
-    },
-    activities: {
-      title: 'Ihre Reise in Paris fortsetzen',
-      text: 'Hier ist meine Auswahl an Aktivitäten, damit Sie den Rest Ihres Aufenthalts in der Stadt genießen.',
-      cta: 'Aktivitäten ansehen',
-    },
-    reopen: {
-      title: 'Meine Galerie wieder öffnen',
-      text: 'Erhalten Sie sieben weitere Tage, um alle Ihre Fotos herunterzuladen.',
-      cta: 'Meine Galerie wieder öffnen',
-    },
-  },
   contact: 'Yassir auf WhatsApp schreiben',
   expiredTitle: 'Ihre Galerie ist abgelaufen',
   expiredText: (date) => `Ihre Fotos werden noch bis zum ${date} aufbewahrt und danach endgültig gelöscht. Sie können Ihre Galerie vor diesem Datum wieder öffnen.`,
@@ -560,39 +393,6 @@ const pt: Dict = {
   next: 'Próxima foto',
   reviewTitle: 'Você gostou da sua sessão?',
   reviewText: 'Sua avaliação ajuda o próximo viajante a se decidir. É o melhor agradecimento que você pode me dar.',
-  offersTitle: 'Para aproveitar ainda mais as suas fotos',
-  offers: {
-    retouch: {
-      title: 'Retoque profissional',
-      text: 'Escolha as suas fotos favoritas e eu faço o retoque à mão para um resultado ainda mais caprichado.',
-      cta: 'Pedir o retoque',
-    },
-    vault: {
-      title: 'Manter sua galeria online',
-      text: 'Suas fotos ficam seguras online por mais tempo, para você voltar a elas quando quiser.',
-      cta: 'Manter minha galeria',
-    },
-    tip: {
-      title: 'Deixar uma gorjeta',
-      text: 'Se você adorou a sua sessão, uma gorjeta é um jeito carinhoso de agradecer. Ela nunca é esperada e sempre é apreciada.',
-      cta: 'Deixar uma gorjeta',
-    },
-    souvenir: {
-      title: 'Uma lembrança de Paris',
-      text: 'Transforme as suas fotos favoritas em uma lembrança e leve um pedacinho de Paris para casa.',
-      cta: 'Ver as lembranças',
-    },
-    activities: {
-      title: 'Continue a sua viagem em Paris',
-      text: 'Aqui está a minha seleção de atividades para aproveitar o resto da sua estadia na cidade.',
-      cta: 'Ver as atividades',
-    },
-    reopen: {
-      title: 'Reabrir minha galeria',
-      text: 'Ganhe mais sete dias para baixar todas as suas fotos.',
-      cta: 'Reabrir minha galeria',
-    },
-  },
   contact: 'Falar com Yassir no WhatsApp',
   expiredTitle: 'Sua galeria expirou',
   expiredText: (date) => `Suas fotos ainda ficam guardadas até ${date} e depois serão apagadas definitivamente. Você pode reabrir a sua galeria antes dessa data.`,

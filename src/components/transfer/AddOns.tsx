@@ -10,7 +10,7 @@ import { formatDay, type Dict } from '@/lib/transfer/i18n'
 import { formatPrice, type ExtendTexts } from '@/lib/transfer/i18n-extend'
 import ConfirmSheet from './ConfirmSheet'
 import RetouchPicker from './RetouchPicker'
-import { photoUrl, startCheckout, track } from './client'
+import { photoUrl, startCheckout, track, type DeviceMode } from './client'
 import { CheckIcon, HeartIcon, SparklesIcon } from './icons'
 import type { ViewPhoto } from './TransferView'
 
@@ -19,6 +19,7 @@ interface Props {
   lang: Lang
   dict: Dict
   t: ExtendTexts
+  mode: DeviceMode
   photos: ViewPhoto[]
   retouched: number[]
   pendingQty: number // photos ordered and not delivered yet
@@ -35,7 +36,7 @@ const FAN_LEFT = 'tx-pile-1 -rotate-[9deg] -translate-x-[58px] translate-y-[6px]
 const FAN_RIGHT = 'tx-pile-3 rotate-[8deg] translate-x-[58px] translate-y-[6px]'
 const FAN_CENTER = 'z-10'
 
-export default function AddOns({ code, lang, dict, t, photos, retouched, pendingQty, pendingDue, mailOn, tipped, expiresAt, now }: Props) {
+export default function AddOns({ code, lang, dict, t, mode, photos, retouched, pendingQty, pendingDue, mailOn, tipped, expiresAt, now }: Props) {
   const [picker, setPicker] = useState<Layer>('hidden')
   const [tip, setTip] = useState<{ amount: number; closing: boolean } | null>(null)
   const left = photos.length - retouched.length
@@ -155,7 +156,7 @@ export default function AddOns({ code, lang, dict, t, photos, retouched, pending
       )}
 
       {/* Tip */}
-      <div className="mt-4 flex flex-col gap-4 rounded-[28px] bg-white p-5 ring-1 ring-[rgb(234,236,241)] sm:p-8">
+      <div className={`${showRetouch ? 'mt-10 sm:mt-12' : ''} flex flex-col gap-4 rounded-[28px] bg-white p-5 ring-1 ring-[rgb(234,236,241)] sm:p-8`}>
         <div className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgb(247,248,253)] text-[rgb(1,1,1)]">
             <HeartIcon size={20} />
@@ -188,6 +189,7 @@ export default function AddOns({ code, lang, dict, t, photos, retouched, pending
           lang={lang}
           dict={dict}
           t={t}
+          mode={mode}
           photos={photos}
           retouched={retouched}
           mailOn={mailOn}

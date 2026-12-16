@@ -9,7 +9,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { effectiveStatus, isLang, isValidCode, LANGS, type Lang } from '@/lib/transfer/config'
 import { getPayment, getSession, listClientPhotos, paidOrders, type D1Like } from '@/lib/transfer/db'
 import { DICTS } from '@/lib/transfer/i18n'
-import { normalizeSettings, OFFER_IDS, resolveReview, SETTINGS_KEY } from '@/lib/transfer/settings'
+import { normalizeSettings, resolveReview, SETTINGS_KEY } from '@/lib/transfer/settings'
 import { mailEnabled } from '@/lib/transfer/mail'
 import { paymentsEnabled } from '@/lib/transfer/stripe'
 import { uniqueNames, zipParts } from '@/lib/transfer/zip'
@@ -151,11 +151,6 @@ export default async function TransferPage({
     whatsapp: settings.whatsapp,
     reviewUrl: review.url,
     reviewPlatform: review.platform,
-    offers: OFFER_IDS.filter((id) => settings.offers[id].enabled).map((id) => ({
-      id,
-      url: settings.offers[id].url,
-      price: settings.offers[id].price,
-    })),
     payEnabled,
     veilIdx: status === 'grace' ? veilIdx : null,
     photoCount: session.photo_count,

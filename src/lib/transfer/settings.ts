@@ -4,15 +4,6 @@ import { LANGS, SESSION_TYPES, type Lang, type SessionType } from './config'
 
 export const SETTINGS_KEY = 'transfer-settings.json'
 
-export const OFFER_IDS = ['retouch', 'vault', 'tip', 'souvenir', 'activities', 'reopen'] as const
-export type OfferId = (typeof OFFER_IDS)[number]
-
-export interface Offer {
-  enabled: boolean
-  url: string // Stripe Payment Link (or any https link for activities)
-  price: string // free text shown to the client, e.g. "10 €"
-}
-
 // One place where a client can leave a review. Each delivery points to one of
 // them (its "source"), so a GetYourGuide client gets the review page of the
 // exact activity he booked.
@@ -29,7 +20,6 @@ export type LetterOverrides = Partial<Record<Lang, Partial<Record<SessionType, s
 export interface TransferSettings {
   whatsapp: string // international number without +, e.g. 33652656404
   reviewLinks: ReviewLink[]
-  offers: Record<OfferId, Offer>
   letters: LetterOverrides
   // Where Yassir receives an e-mail for each order (retouching, new date, tip).
   // Also the reply address of the e-mails sent to clients. Empty: no e-mail to him.
@@ -54,14 +44,6 @@ export const DEFAULT_SETTINGS: TransferSettings = {
     },
     { id: 'airbnb', label: 'Airbnb', url: '' },
   ],
-  offers: {
-    retouch: { enabled: false, url: '', price: '10 €' },
-    vault: { enabled: false, url: '', price: '' },
-    tip: { enabled: false, url: '', price: '' },
-    souvenir: { enabled: false, url: '', price: '' },
-    activities: { enabled: false, url: '', price: '' },
-    reopen: { enabled: false, url: '', price: '' },
-  },
   letters: {},
   notifyEmail: '',
 }
@@ -121,23 +103,10 @@ function normalizeReviewLinks(raw: unknown): ReviewLink[] {
 // Merges stored or submitted values with the defaults, keeping only valid fields.
 export function normalizeSettings(raw: unknown): TransferSettings {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<string, unknown>>
-  const offersIn = (r.offers && typeof r.offers === 'object' ? r.offers : {}) as Record<string, unknown>
-  const offers = {} as Record<OfferId, Offer>
-  for (const id of OFFER_IDS) {
-    const o = (offersIn[id] && typeof offersIn[id] === 'object' ? offersIn[id] : {}) as Record<string, unknown>
-    const def = DEFAULT_SETTINGS.offers[id]
-    const url = 'url' in o ? cleanUrl(o.url) : def.url
-    offers[id] = {
-      url,
-      enabled: url !== '' && (typeof o.enabled === 'boolean' ? o.enabled : def.enabled),
-      price: 'price' in o ? cleanText(o.price) : def.price,
-    }
-  }
   const whatsapp = typeof r.whatsapp === 'string' ? r.whatsapp.replace(/\D/g, '') : ''
   return {
     whatsapp: whatsapp || DEFAULT_SETTINGS.whatsapp,
     reviewLinks: normalizeReviewLinks(r.reviewLinks),
-    offers,
     letters: normalizeLetters(r.letters),
     notifyEmail: cleanEmail(r.notifyEmail) ?? '',
   }
