@@ -552,7 +552,7 @@ export default function TransferDetailPage() {
                 <p className={muted}>Les photos de cette galerie ont été effacées.</p>
               ) : (
                 <>
-                  <Uploader code={code} existing={photos} maxIdx={maxIdx} onPhoto={onPhoto} onFinished={() => void load()} />
+                  <Uploader code={code} existing={photos} maxIdx={maxIdx} label={session.client_name} onPhoto={onPhoto} onFinished={() => void load()} />
                   {photos.length > 0 && (
                     <button
                       type="button"
@@ -1050,6 +1050,7 @@ function RetouchDelivery(props: {
           existing={photos}
           maxIdx={props.maxIdx}
           order={order.id}
+          label={props.clientName}
           compact
           title="Glissez ici les photos retouchées"
           hint={

@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import DatePicker, { formatIsoDay, todayIso } from '@/components/admin/transfer/DatePicker'
 import { StatusBadge, api, box, btnDark, btnLight, displayName, formatDay, muted } from '@/components/admin/transfer/ui'
+import { listen } from '@/components/admin/transfer/uploadQueue'
 import type { SessionSummary } from '@/lib/transfer/db'
 
 type Order = 'desc' | 'asc'
@@ -63,12 +64,18 @@ export default function TransferListPage() {
   const [loadedAt, setLoadedAt] = useState(0) // to tell late retouching orders
 
   useEffect(() => {
-    api<SessionSummary[]>('/api/admin/transfer')
-      .then((list) => {
-        setLoadedAt(Date.now())
-        setSessions(list)
-      })
-      .catch((e: Error) => setError(e.message))
+    const load = () =>
+      api<SessionSummary[]>('/api/admin/transfer')
+        .then((list) => {
+          setLoadedAt(Date.now())
+          setSessions(list)
+        })
+        .catch((e: Error) => setError(e.message))
+    void load()
+    // Photos sent in the background: the counts follow when a delivery is done.
+    return listen((e) => {
+      if (e.type === 'finished') void load()
+    })
   }, [])
 
   // One click: the delivery is created with today's date and the session type
