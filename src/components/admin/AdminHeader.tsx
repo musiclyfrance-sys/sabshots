@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import UploadIndicator from './transfer/UploadIndicator'
-import { anyActive, getLanes } from './transfer/uploadQueue'
+import { anyActive, forgetDelivery, getLanes } from './transfer/uploadQueue'
 
 const LINKS = [
   { href: '/admin', label: 'Tableau de bord' },
@@ -21,6 +21,7 @@ export default function AdminHeader() {
   async function logout() {
     // Without the session nothing more can be sent, so ask before stopping an upload.
     if (anyActive(getLanes()) && !window.confirm("Des photos sont encore en cours d'envoi. Se déconnecter arrête l'envoi. Voulez-vous vous déconnecter quand même ?")) return
+    forgetDelivery()
     setLoading(true)
     await fetch('/api/admin/logout', { method: 'POST' })
     router.push('/admin/login')

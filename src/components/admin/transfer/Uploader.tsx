@@ -8,8 +8,8 @@
 // interrupted upload.
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react'
 import { formatBytes } from '@/lib/transfer/config'
-import { useNow } from '@/components/transfer/useNow'
 import { compressionSupported } from './compress'
+import { Bar, TimeLeft } from './UploadIndicator'
 import {
   addFiles,
   anyActive,
@@ -19,6 +19,8 @@ import {
   laneId,
   listen,
   onCompressChange,
+  progressOf,
+  renameLane,
   retryFailed,
   setCompressOn,
   subscribe,
@@ -74,8 +76,8 @@ export default function Uploader({ code, existing, maxIdx = 0, order, label = ''
   const lanes = useSyncExternalStore(subscribe, getLanes, getServerLanes)
   const compress = useSyncExternalStore(onCompressChange, compressOn, () => false)
   const canCompress = useSyncExternalStore(noSubscribe, compressionSupported, () => false)
-  const now = useNow(0)
   const inputRef = useRef<HTMLInputElement>(null)
+  const labelRef = useRef(label) // a name typed while a dropped folder is being read
 
   // Photos sent while this page is open appear in it right away.
   const onEvent = useEffectEvent((e: QueueEvent) => {
@@ -83,25 +85,36 @@ export default function Uploader({ code, existing, maxIdx = 0, order, label = ''
     if (e.type === 'photo') onPhoto(e.photo)
     else onFinished()
   })
-  useEffect(() => listen((e) => onEvent(e)), [])
+  // Photos that arrived while the page was still loading are fetched once.
+  const onMount = useEffectEvent(() => {
+    const lane = getLanes().get(id)
+    if (lane?.items.some((i) => i.status === 'done' && !existing.some((p) => p.idx === i.idx))) onFinished()
+  })
+  useEffect(() => {
+    onMount()
+    return listen((e) => onEvent(e))
+  }, [])
+  // The client's name typed after the drop reaches the panel of the other pages.
+  useEffect(() => {
+    labelRef.current = label
+    renameLane(id, label)
+  }, [id, label])
 
-  const add = (files: File[]) => addFiles({ code, order: order ?? null, label, existing, maxIdx }, files)
+  const add = (files: File[]) => addFiles({ code, order: order ?? null, label: labelRef.current, existing, maxIdx }, files)
 
   const lane = lanes.get(id)
   const items = lane?.items ?? []
   const busy = anyActive(lanes)
   const active = items.some((i) => i.status === 'waiting' || i.status === 'working')
-  const totalBytes = items.reduce((s, i) => s + i.file.size, 0)
-  const sentBytes = items.reduce((s, i) => s + i.file.size * i.progress, 0)
+  const queued = active && lane?.runStart === null // waiting for another delivery's photos
+  const waitingCount = items.filter((i) => i.status === 'waiting').length
   const doneCount = items.filter((i) => i.status === 'done').length
   const errors = items.filter((i) => i.status === 'error')
-  const fraction = totalBytes ? sentBytes / totalBytes : 0
+  const fraction = lane ? progressOf(lane).fraction : 0
   const sent = items.filter((i) => i.status === 'done' && i.outSize !== undefined)
   const srcDone = sent.reduce((s, i) => s + i.file.size, 0)
   const outDone = sent.reduce((s, i) => s + (i.outSize ?? 0), 0)
   const saved = srcDone ? Math.round((1 - outDone / srcDone) * 100) : 0
-  const elapsed = lane ? (now - lane.startedAt) / 1000 : 0
-  const eta = active && fraction > 0.02 && elapsed > 5 ? Math.round((elapsed / fraction - elapsed) / 60) : null
 
   return (
     <div className="flex flex-col gap-3">
@@ -159,19 +172,20 @@ export default function Uploader({ code, existing, maxIdx = 0, order, label = ''
         <div className="flex flex-col gap-2 rounded-[14px] bg-[rgb(247,248,250)] p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-[14px]">
             <span className="font-semibold text-[rgb(17,17,19)]">
-              {active
-                ? `Envoi en cours : ${doneCount} sur ${items.length} photos`
+              {queued
+                ? `En attente : ${waitingCount} photo${waitingCount > 1 ? 's' : ''}, l'envoi commence dès qu'une place se libère`
+                : active
+                ? `Envoi en cours : ${doneCount} sur ${items.length} photo${items.length > 1 ? 's' : ''}`
                 : errors.length
-                  ? `${doneCount} photos envoyées, ${errors.length} en échec`
+                  ? `${doneCount} photo${doneCount > 1 ? 's' : ''} envoyée${doneCount > 1 ? 's' : ''}, ${errors.length} en échec`
                   : `${doneCount} photo${doneCount > 1 ? 's' : ''} envoyée${doneCount > 1 ? 's' : ''}`}
             </span>
             <span className="tabular-nums text-[rgb(107,114,128)]">
-              {Math.round(fraction * 100)} %{eta !== null && `, environ ${Math.max(1, eta)} min`}
+              {Math.round(fraction * 100)} %
+              {active && lane && <TimeLeft lane={lane}>{(min) => `, environ ${min} min`}</TimeLeft>}
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[rgb(226,229,235)]">
-            <div className="h-full rounded-full bg-[rgb(37,211,102)] transition-[width] duration-300" style={{ width: `${fraction * 100}%` }} />
-          </div>
+          <Bar fraction={fraction} className="h-2" />
           {saved > 0 && (
             <p className={`${muted} tabular-nums`}>
               Compression : {formatBytes(srcDone)} réduits à {formatBytes(outDone)}, soit {saved} % de moins.

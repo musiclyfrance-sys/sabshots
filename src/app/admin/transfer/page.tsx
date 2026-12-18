@@ -4,11 +4,11 @@
 // right away, ready for the photos; the details are filled in there.
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import DatePicker, { formatIsoDay, todayIso } from '@/components/admin/transfer/DatePicker'
 import { StatusBadge, api, box, btnDark, btnLight, displayName, formatDay, muted } from '@/components/admin/transfer/ui'
-import { listen } from '@/components/admin/transfer/uploadQueue'
+import { forgetDelivery, listen } from '@/components/admin/transfer/uploadQueue'
 import type { SessionSummary } from '@/lib/transfer/db'
 
 type Order = 'desc' | 'asc'
@@ -62,13 +62,14 @@ export default function TransferListPage() {
   const [order, setOrder] = useState<Order>('desc')
   const [day, setDay] = useState('')
   const [loadedAt, setLoadedAt] = useState(0) // to tell late retouching orders
+  const removing = useRef(new Set<string>()) // deleted here: a list loaded meanwhile must not show them
 
   useEffect(() => {
     const load = () =>
       api<SessionSummary[]>('/api/admin/transfer')
         .then((list) => {
           setLoadedAt(Date.now())
-          setSessions(list)
+          setSessions(list.filter((s) => !removing.current.has(s.code)))
         })
         .catch((e: Error) => setError(e.message))
     void load()
@@ -103,10 +104,13 @@ export default function TransferListPage() {
   }
 
   const remove = async (s: SessionSummary) => {
+    forgetDelivery(s.code)
+    removing.current.add(s.code)
     setSessions((list) => list?.filter((x) => x.code !== s.code) ?? list)
     try {
       await api(`/api/admin/transfer/${s.code}?remove=1`, { method: 'DELETE' })
     } catch (err) {
+      removing.current.delete(s.code) // deleted for good otherwise: a late list never brings it back
       setError(err instanceof Error ? err.message : 'La suppression a échoué.')
       setSessions((list) => (list ? [...list, s].sort((a, b) => b.created_at - a.created_at) : list))
     }

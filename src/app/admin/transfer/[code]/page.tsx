@@ -5,10 +5,11 @@
 // are typed) and activity.
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import AdminHeader from '@/components/admin/AdminHeader'
 import DatePicker from '@/components/admin/transfer/DatePicker'
 import Uploader, { type UploadedPhoto } from '@/components/admin/transfer/Uploader'
+import { forgetDelivery, forgetPhotos, laneActive, laneId, subscribe as subscribeUploads } from '@/components/admin/transfer/uploadQueue'
 import {
   ConfirmButton,
   SourceOptions,
@@ -259,13 +260,15 @@ export default function TransferDetailPage() {
   // ---------- photo deletion with undo ----------
 
   const sendDelete = useCallback(
-    (idxs: number[], keepalive = false) =>
-      fetch(`/api/admin/transfer/${code}/photos/delete`, {
+    (idxs: number[], keepalive = false) => {
+      forgetPhotos(code, idxs) // dropped again later, they are sent again
+      return fetch(`/api/admin/transfer/${code}/photos/delete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idx: idxs }),
         keepalive,
-      }),
+      })
+    },
     [code]
   )
 
@@ -350,6 +353,9 @@ export default function TransferDetailPage() {
   const allPhotos = useMemo(() => (data?.photos ?? []).filter((p) => !pending.includes(p.idx)), [data?.photos, pending])
   // Session photos; retouched ones are shown with their order.
   const photos = useMemo(() => allPhotos.filter((p) => !p.order_id), [allPhotos])
+  // What the server holds, photos waiting for their undo included: dropped
+  // again meanwhile, they are not sent twice.
+  const uploaded = useMemo(() => data?.photos ?? [], [data?.photos])
   const maxIdx = Math.max(0, ...(data?.photos ?? []).map((p) => p.idx))
 
   const field = (key: InfoKey) => info[key] ?? (session?.[key] == null ? '' : String(session[key]))
@@ -392,6 +398,7 @@ export default function TransferDetailPage() {
   }
 
   const eraseAll = async () => {
+    forgetDelivery(code) // photos still waiting would be refused anyway
     setSaving('erase')
     await api(`/api/admin/transfer/${code}`, { method: 'DELETE' }).catch((e: Error) => setError(e.message))
     setSaving('')
@@ -421,6 +428,7 @@ export default function TransferDetailPage() {
   }
 
   const removeDelivery = async () => {
+    forgetDelivery(code)
     setSaving('remove')
     try {
       await api(`/api/admin/transfer/${code}?remove=1`, { method: 'DELETE' })
@@ -552,7 +560,7 @@ export default function TransferDetailPage() {
                 <p className={muted}>Les photos de cette galerie ont été effacées.</p>
               ) : (
                 <>
-                  <Uploader code={code} existing={photos} maxIdx={maxIdx} label={session.client_name} onPhoto={onPhoto} onFinished={() => void load()} />
+                  <Uploader code={code} existing={uploaded.filter((p) => !p.order_id)} maxIdx={maxIdx} label={field('client_name')} onPhoto={onPhoto} onFinished={() => void load()} />
                   {photos.length > 0 && (
                     <button
                       type="button"
@@ -893,8 +901,9 @@ export default function TransferDetailPage() {
                             code={code}
                             order={o}
                             photos={allPhotos.filter((p) => p.order_id === o.id)}
+                            uploaded={uploaded.filter((p) => p.order_id === o.id)}
                             maxIdx={maxIdx}
-                            clientName={session.client_name}
+                            clientName={field('client_name')}
                             lang={session.lang ?? 'en'}
                             mail={data.mail}
                             busy={saving === `deliver-${o.id}`}
@@ -986,6 +995,7 @@ function RetouchDelivery(props: {
   code: string
   order: PaymentRow
   photos: TransferPhoto[]
+  uploaded: TransferPhoto[] // the same, photos waiting for their undo included
   maxIdx: number
   clientName: string
   lang: Lang
@@ -1004,6 +1014,8 @@ function RetouchDelivery(props: {
   const [now] = useState(() => Date.now())
   const late = !delivered && now > due
   const short = photos.length < order.qty
+  // Delivering while retouched photos are still on their way would mail the client too early.
+  const uploading = useSyncExternalStore(subscribeUploads, () => laneActive(laneId(code, order.id)), () => false)
   const t = MAIL_TEXTS[isLang(order.lang) ? order.lang : props.lang]
   const pageUrl = typeof window === 'undefined' ? '' : `${window.location.origin}/transfer/${code}`
   const waText = `${t.hello(props.clientName.trim())} ${t.readyText(photos.length)} ${pageUrl}`
@@ -1034,7 +1046,7 @@ function RetouchDelivery(props: {
                   type="button"
                   onClick={() => props.onDelete(p.idx)}
                   aria-label={`Supprimer ${p.name}`}
-                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[rgb(185,28,28)] shadow-[0_2px_6px_rgba(0,0,0,0.15)] [&_svg]:h-3 [&_svg]:w-3"
+                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[rgb(185,28,28)] shadow-[0_2px_6px_rgba(0,0,0,0.15)] before:absolute before:-inset-[10px] before:content-[''] [&_svg]:h-3 [&_svg]:w-3"
                 >
                   <TrashIcon />
                 </button>
@@ -1047,7 +1059,7 @@ function RetouchDelivery(props: {
       {!props.disabled && (
         <Uploader
           code={code}
-          existing={photos}
+          existing={props.uploaded}
           maxIdx={props.maxIdx}
           order={order.id}
           label={props.clientName}
@@ -1067,7 +1079,7 @@ function RetouchDelivery(props: {
         (short ? (
           <ConfirmButton
             confirm={`Livrer quand même ${photos.length} photo${photos.length > 1 ? 's' : ''} sur ${order.qty}`}
-            disabled={props.busy}
+            disabled={props.busy || uploading}
             tone="go"
             className="self-start"
             onConfirm={() => props.onDeliver(false)}
@@ -1075,10 +1087,13 @@ function RetouchDelivery(props: {
             {props.busy ? 'Livraison…' : 'Livrer au client'}
           </ConfirmButton>
         ) : (
-          <button type="button" className={`${btnGreen} self-start`} disabled={props.busy} onClick={() => props.onDeliver(false)}>
+          <button type="button" className={`${btnGreen} self-start`} disabled={props.busy || uploading} onClick={() => props.onDeliver(false)}>
             {props.busy ? 'Livraison…' : 'Livrer au client'}
           </button>
         ))}
+      {!delivered && photos.length > 0 && !props.disabled && uploading && (
+        <p className="m-0 text-[12px] text-[rgb(75,85,99)]">Vous pourrez livrer dès que toutes les photos retouchées seront envoyées.</p>
+      )}
 
       {delivered && (
         <span className="text-[12px] text-[rgb(75,85,99)]">

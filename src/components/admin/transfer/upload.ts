@@ -84,17 +84,42 @@ export async function preparePhoto(file: File): Promise<Prepared> {
 }
 
 export class AuthError extends Error {}
+// A failure that may pass on a new try: network down, timeout, server busy.
+export class NetworkError extends Error {}
+// The upload was abandoned because its delivery was forgotten (deleted, erased, logout).
+export class Cancelled extends Error {}
+
+const transient = (status: number) => status >= 500 || status === 429
+
+const STALL_MS = 90_000 // a send that stops moving this long is tried again
 
 // PUT with upload progress (fetch cannot report it).
 function xhrPut(url: string, body: Blob, onProgress: (loaded: number) => void): Promise<number> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
+    let stall: ReturnType<typeof setTimeout> | undefined
+    const watch = () => {
+      clearTimeout(stall)
+      stall = setTimeout(() => {
+        xhr.abort()
+        reject(new NetworkError('Délai dépassé'))
+      }, STALL_MS)
+    }
     xhr.open('PUT', url)
     xhr.setRequestHeader('Content-Type', 'image/jpeg')
-    xhr.upload.onprogress = (e) => onProgress(e.loaded)
-    xhr.onload = () => resolve(xhr.status)
-    xhr.onerror = () => reject(new Error('Réseau indisponible'))
-    xhr.ontimeout = () => reject(new Error('Délai dépassé'))
+    xhr.upload.onprogress = (e) => {
+      watch()
+      onProgress(e.loaded)
+    }
+    xhr.onload = () => {
+      clearTimeout(stall)
+      resolve(xhr.status)
+    }
+    xhr.onerror = () => {
+      clearTimeout(stall)
+      reject(new NetworkError('Réseau indisponible'))
+    }
+    watch()
     xhr.send(body)
   })
 }
@@ -108,14 +133,14 @@ export async function putWithRetry(url: string, body: Blob, onProgress: (loaded:
       const status = await xhrPut(url, body, onProgress)
       if (status >= 200 && status < 300) return
       if (status === 401) throw new AuthError('Session expirée')
-      lastError = new Error(`Erreur ${status}`)
-      if (status < 500 && status !== 429) break
+      lastError = transient(status) ? new NetworkError(`Erreur ${status}`) : new Error(`Erreur ${status}`)
+      if (!transient(status)) break
     } catch (err) {
       if (err instanceof AuthError) throw err
       lastError = err
     }
     onProgress(0)
-    await sleep(1500 * 2 ** attempt)
+    if (attempt < 3) await sleep(1500 * 2 ** attempt) // no wait after the last try
   }
   throw lastError instanceof Error ? lastError : new Error('Envoi impossible')
 }
@@ -133,37 +158,54 @@ export async function uploadPhoto(
   file: File,
   onProgress: (fraction: number) => void,
   order: string | null = null, // retouched photo of this paid order
-  compress = true
+  compress = true,
+  alive: () => boolean = () => true // false once the delivery is forgotten: nothing more is sent
 ): Promise<UploadResult> {
+  const check = () => {
+    if (!alive()) throw new Cancelled()
+  }
   // Compression first (half of the progress bar), then the three uploads.
   const share = compress ? 0.5 : 0
+  check()
   const packed = compress ? await compressPhoto(file, (p) => onProgress(p * share)) : null
+  check()
   const orig: Blob = packed?.kind === 'compressed' ? new Blob([packed.bytes as BlobPart], { type: 'image/jpeg' }) : file
   const [prepared, crc32] = await Promise.all([preparePhoto(file), crc32OfFile(orig)])
   const base = `/api/admin/transfer/${code}/photo/${idx}`
   const total = orig.size + prepared.view.size + prepared.thumb.size
   let doneBefore = 0
   const step = async (variant: 'thumb' | 'view' | 'orig', blob: Blob) => {
+    check()
     await putWithRetry(`${base}/${variant}`, blob, (loaded) => onProgress(share + ((1 - share) * (doneBefore + loaded)) / total))
     doneBefore += blob.size
   }
   await step('thumb', prepared.thumb)
   await step('view', prepared.view)
   await step('orig', orig)
-  const res = await fetch(base, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name: file.name,
-      crc32,
-      width: prepared.width,
-      height: prepared.height,
-      srcSize: file.size,
-      ...(order ? { order } : {}),
-    }),
-  })
+  check()
+  let res: Response
+  try {
+    res = await fetch(base, {
+      method: 'POST',
+      signal: AbortSignal.timeout(STALL_MS),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: file.name,
+        crc32,
+        width: prepared.width,
+        height: prepared.height,
+        srcSize: file.size,
+        ...(order ? { order } : {}),
+      }),
+    })
+  } catch {
+    throw new NetworkError('Réseau indisponible')
+  }
   if (res.status === 401) throw new AuthError('Session expirée')
-  if (!res.ok) throw new Error(`Enregistrement impossible (${res.status})`)
+  if (!res.ok) {
+    const message = `Enregistrement impossible (${res.status})`
+    throw transient(res.status) ? new NetworkError(message) : new Error(message)
+  }
   onProgress(1)
   return { size: orig.size, srcSize: file.size, width: prepared.width, height: prepared.height }
 }

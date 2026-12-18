@@ -8,12 +8,13 @@
 // one paid order. Photos are numbered per delivery, across its lanes.
 
 import { compressionSupported, poolSize } from './compress'
-import { AuthError, isJpeg, uploadPhoto } from './upload'
+import { AuthError, Cancelled, isJpeg, NetworkError, uploadPhoto } from './upload'
 
 const CONCURRENCY = 3 // without compression
 const COMPRESS_KEY = 'sabshots-transfer-compress'
 const COMPRESS_EVENT = 'sabshots-transfer-compress'
 const PROGRESS_EVERY_MS = 150 // screen refresh of the progress bars
+const SHOW_DONE_MS = 8000 // how long the panel says "sent" before going away
 
 export interface UploadedPhoto {
   idx: number
@@ -32,18 +33,22 @@ export interface QueueItem {
   progress: number
   outSize?: number
   error?: string
+  retry?: boolean // failed on the network: sent again when the connection comes back
 }
 
 export interface Lane {
   id: string
   code: string
   order: string | null
-  label: string // client's name, shown in the indicator
+  label: string // client's name, shown in the panel of the other admin pages
   items: QueueItem[]
-  startedAt: number
+  gen: number // new each time the lane is made: late answers for a forgotten lane are ignored
+  runStart: number | null // when the first photo of this run went out, for the time left
+  runBytes: number // bytes already sent at that moment
   finishedAt: number | null
+  recent: boolean // finished less than SHOW_DONE_MS ago
   notice: string
-  dismissed: boolean // panel of the other admin pages closed for this batch
+  dismissed: boolean // panel closed with its cross, until the next photos are added
 }
 
 export type QueueEvent =
@@ -54,7 +59,7 @@ export interface AddOptions {
   code: string
   order: string | null
   label: string
-  existing: { idx: number; name: string; size: number; src_size?: number | null }[]
+  existing: { idx: number; name: string; size: number; src_size?: number | null }[] // photos on the server
   maxIdx: number
 }
 
@@ -86,6 +91,9 @@ const listeners = new Set<() => void>()
 const eventListeners = new Set<(e: QueueEvent) => void>()
 const reserved = new Map<string, number>() // highest photo number given out, per delivery
 let running = 0
+let generation = 0
+let lastOnline = 0 // last time the connection came back
+let stopped = false // the session ended: the page is going back to the login page
 let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
 export function subscribe(listener: () => void): () => void {
@@ -139,17 +147,51 @@ function patchItem(laneKey: string, itemKey: string, patch: Partial<QueueItem>):
   setLane(laneKey, (l) => ({ ...l, items: l.items.map((i) => (i.key === itemKey ? { ...i, ...patch } : i)) }))
 }
 
-const isActive = (l: Lane) => l.items.some((i) => i.status === 'waiting' || i.status === 'working')
+export const isActive = (l: Lane) => l.items.some((i) => i.status === 'waiting' || i.status === 'working')
 export const anyActive = (all: ReadonlyMap<string, Lane>) => [...all.values()].some(isActive)
+export const laneActive = (id: string) => {
+  const lane = lanes.get(id)
+  return lane ? isActive(lane) : false
+}
+
+// Photos reset or removed during a run: the time left is measured again from
+// now, on what is left to send.
+const rebased = (l: Lane): Lane => (l.runStart === null ? l : { ...l, runStart: Date.now(), runBytes: progressOf(l).sent })
+
+export function progressOf(lane: Lane): { total: number; sent: number; fraction: number } {
+  let total = 0
+  let sent = 0
+  for (const i of lane.items) {
+    total += i.file.size
+    sent += i.file.size * i.progress
+  }
+  return { total, sent, fraction: total ? sent / total : 0 }
+}
 
 // ---------- adding files ----------
 
+const fileKey = (f: File) => `${f.name}:${f.size}`
+
 export function addFiles(opts: AddOptions, list: File[]): void {
+  if (stopped) return
   watchNetwork()
   const id = laneId(opts.code, opts.order)
   if (!lanes.has(id)) {
     const copy = new Map(lanes)
-    copy.set(id, { id, code: opts.code, order: opts.order, label: opts.label, items: [], startedAt: 0, finishedAt: null, notice: '', dismissed: false })
+    copy.set(id, {
+      id,
+      code: opts.code,
+      order: opts.order,
+      label: opts.label,
+      items: [],
+      gen: ++generation,
+      runStart: null,
+      runBytes: 0,
+      finishedAt: null,
+      recent: false,
+      notice: '',
+      dismissed: false,
+    })
     lanes = copy
   }
   const lane = lanes.get(id)!
@@ -158,12 +200,18 @@ export function addFiles(opts: AddOptions, list: File[]): void {
   const jpegs = list
     .filter((f) => f.size > 0 && isJpeg(f))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-  const key = (i: QueueItem) => `${i.file.name}:${i.file.size}`
+  // On the server, or sent by this lane: dropping the folder again never sends a
+  // photo twice. A photo deleted from the gallery leaves both (forgetPhotos), so
+  // it can be sent again.
   const sent = new Set([
     ...opts.existing.map((p) => `${p.name}:${p.src_size ?? p.size}`),
-    ...lane.items.filter((i) => i.status === 'done').map(key),
+    ...lane.items.filter((i) => i.status === 'done').map((i) => fileKey(i.file)),
   ])
-  const queued = new Set(lane.items.filter((i) => i.status === 'waiting' || i.status === 'working').map(key))
+  const queued = new Set(lane.items.filter((i) => i.status === 'waiting' || i.status === 'working').map((i) => fileKey(i.file)))
+  // A photo that failed keeps its number when it is dropped again, so it never
+  // ends up twice in the gallery.
+  const failed = new Map(lane.items.filter((i) => i.status === 'error').map((i) => [fileKey(i.file), i.key]))
+  const revived = new Map<string, File>() // item key, file dropped again
   let nextIdx =
     Math.max(
       opts.maxIdx,
@@ -175,7 +223,7 @@ export function addFiles(opts: AddOptions, list: File[]): void {
   let duplicates = 0
   let pending = 0
   for (const f of jpegs) {
-    const k = `${f.name}:${f.size}`
+    const k = fileKey(f)
     if (sent.has(k)) {
       duplicates += 1
       continue
@@ -185,6 +233,11 @@ export function addFiles(opts: AddOptions, list: File[]): void {
       continue
     }
     queued.add(k)
+    const again = failed.get(k)
+    if (again) {
+      revived.set(again, f)
+      continue
+    }
     fresh.push({ key: `${nextIdx}-${f.name}`, file: f, idx: nextIdx, status: 'waiting', progress: 0 })
     nextIdx += 1
   }
@@ -196,32 +249,67 @@ export function addFiles(opts: AddOptions, list: File[]): void {
   if (pending) parts.push(`${pending} photo${pending > 1 ? 's' : ''} déjà en cours d'envoi, ignorée${pending > 1 ? 's' : ''}.`)
   if (ignored) parts.push(`${ignored} fichier${ignored > 1 ? 's' : ''} non JPEG ignoré${ignored > 1 ? 's' : ''}.`)
 
+  const started = fresh.length > 0 || revived.size > 0
   setLane(id, (l) => {
     const idle = !isActive(l)
-    return {
+    const before = l.items.length
+    const kept = l.items
+      // A new batch starts a new progress bar.
+      .filter((i) => !(started && idle && i.status === 'done'))
+      // A failed photo that is now on the server needs no retry.
+      .filter((i) => !(i.status === 'error' && sent.has(fileKey(i.file))))
+      .map((i) => {
+        const file = revived.get(i.key)
+        return file ? { ...i, file, status: 'waiting' as const, progress: 0, error: undefined, retry: undefined } : i
+      })
+    const reset = !idle && (revived.size > 0 || kept.length !== before)
+    const next: Lane = {
       ...l,
       label: opts.label,
       notice: parts.join(' '),
-      // A new batch starts a new progress bar; failed photos stay listed.
-      items: fresh.length && idle ? [...l.items.filter((i) => i.status !== 'done'), ...fresh] : [...l.items, ...fresh],
-      startedAt: fresh.length && idle ? Date.now() : l.startedAt,
-      finishedAt: fresh.length ? null : l.finishedAt,
-      dismissed: fresh.length ? false : l.dismissed,
+      items: [...kept, ...fresh],
+      runStart: started && idle ? null : l.runStart,
+      runBytes: started && idle ? 0 : l.runBytes,
+      finishedAt: started ? null : l.finishedAt,
+      recent: started ? false : l.recent,
+      dismissed: started ? false : l.dismissed,
     }
+    return reset ? rebased(next) : next
   })
   notify()
-  if (fresh.length) pump()
+  if (started) pump()
 }
 
-export function retryFailed(id: string): void {
-  setLane(id, (l) => ({
-    ...l,
-    finishedAt: null,
-    dismissed: false,
-    items: l.items.map((i) => (i.status === 'error' ? { ...i, status: 'waiting', progress: 0, error: undefined } : i)),
-  }))
+// The button "Renvoyer les photos en échec", or the connection coming back
+// (auto): then only the photos that failed on the network go again, and a
+// panel closed with its cross stays closed.
+export function retryFailed(id: string, auto = false): void {
+  if (stopped) return
+  const lane = lanes.get(id)
+  const again = (i: QueueItem) => i.status === 'error' && (!auto || i.retry === true)
+  if (!lane?.items.some(again)) return
+  const idle = !isActive(lane)
+  setLane(id, (l) => {
+    const next: Lane = {
+      ...l,
+      finishedAt: null,
+      recent: false,
+      dismissed: auto ? l.dismissed : false,
+      runStart: idle ? null : l.runStart,
+      runBytes: idle ? 0 : l.runBytes,
+      items: l.items.map((i) => (again(i) ? { ...i, status: 'waiting' as const, progress: 0, error: undefined, retry: undefined } : i)),
+    }
+    return idle ? next : rebased(next)
+  })
   notify()
   pump()
+}
+
+// The client's name can be typed after the photos were dropped.
+export function renameLane(id: string, label: string): void {
+  if (!lanes.has(id) || lanes.get(id)?.label === label) return
+  setLane(id, (l) => ({ ...l, label }))
+  notify()
 }
 
 // The cross of the progress panel: hidden until the next photos are added.
@@ -230,17 +318,90 @@ export function dismiss(ids: string[]): void {
   notify()
 }
 
+// Photos deleted from the gallery leave the progress too, so dropping them
+// again sends them again.
+export function forgetPhotos(code: string, idxs: number[]): void {
+  const gone = (i: QueueItem) => i.status === 'done' && idxs.includes(i.idx)
+  const copy = new Map(lanes)
+  let changed = false
+  for (const l of lanes.values()) {
+    if (l.code !== code || !l.items.some(gone)) continue
+    copy.set(l.id, rebased({ ...l, items: l.items.filter((i) => !gone(i)) }))
+    changed = true
+  }
+  if (!changed) return
+  lanes = copy
+  notify()
+}
+
+// A delivery erased or deleted, or the logout: its photos still waiting are
+// not sent, and its progress is no longer shown. A photo already on its way
+// stops before its next file, and its answer is ignored. Its number stays
+// taken, so a later photo never writes over it. Without a code, every delivery
+// is forgotten.
+export function forgetDelivery(code?: string): void {
+  const copy = new Map(lanes)
+  for (const l of lanes.values()) if (code === undefined || l.code === code) copy.delete(l.id)
+  if (copy.size === lanes.size) return
+  lanes = copy
+  notify()
+  guard()
+}
+
 // ---------- sending ----------
 
+// The lane with the fewest photos on their way goes first: a few retouched
+// photos dropped during a big upload share the sending instead of waiting for
+// its end.
 function nextWaiting(): { lane: Lane; item: QueueItem } | null {
+  let best: { lane: Lane; item: QueueItem; working: number } | null = null
   for (const lane of lanes.values()) {
     const item = lane.items.find((i) => i.status === 'waiting')
-    if (item) return { lane, item }
+    if (!item) continue
+    const working = lane.items.filter((i) => i.status === 'working').length
+    if (!best || working < best.working) best = { lane, item, working }
   }
-  return null
+  return best
+}
+
+// Runs cb now if the page is in front, otherwise once Yassir comes back to it.
+function whenSeen(cb: () => void): void {
+  if (document.visibilityState === 'visible') return cb()
+  const onShow = () => {
+    if (document.visibilityState !== 'visible') return
+    document.removeEventListener('visibilitychange', onShow)
+    cb()
+  }
+  document.addEventListener('visibilitychange', onShow)
+}
+
+function finishIfDone(id: string): void {
+  const lane = lanes.get(id)
+  if (!lane || isActive(lane) || lane.finishedAt !== null) return
+  const stamp = Date.now()
+  const failed = lane.items.some((i) => i.status === 'error')
+  setLane(id, (l) => ({
+    ...l,
+    finishedAt: stamp,
+    recent: true,
+    runStart: null,
+    // A photo that failed shows again in a panel closed during the upload.
+    dismissed: l.dismissed && !failed,
+  }))
+  emit({ type: 'finished', lane: id, code: lane.code, order: lane.order })
+  // "Sent" stays a few seconds on screen, counted from when Yassir can see it.
+  whenSeen(() =>
+    setTimeout(() => {
+      const now = lanes.get(id)
+      if (!now || now.finishedAt !== stamp || !now.recent) return
+      setLane(id, (l) => ({ ...l, recent: false }))
+      notify()
+    }, SHOW_DONE_MS)
+  )
 }
 
 function pump(): void {
+  if (stopped) return
   const squeeze = compressOn()
   // With compression: one photo per compression worker, plus two being sent.
   const limit = squeeze ? poolSize() + 2 : CONCURRENCY
@@ -248,35 +409,55 @@ function pump(): void {
     const next = nextWaiting()
     if (!next) break
     const { lane, item } = next
+    const gen = lane.gen
+    // False once this lane was forgotten (delivery deleted or erased, logout).
+    const live = () => lanes.get(lane.id)?.gen === gen
+    const began = Date.now()
     running += 1
-    patchItem(lane.id, item.key, { status: 'working', progress: 0, error: undefined })
+    setLane(lane.id, (l) => ({
+      ...l,
+      // The time left is measured from the first photo that goes out.
+      runStart: l.runStart ?? began,
+      runBytes: l.runStart === null ? progressOf(l).sent : l.runBytes,
+      items: l.items.map((i) => (i.key === item.key ? { ...i, status: 'working' as const, progress: 0, error: undefined, retry: undefined } : i)),
+    }))
     uploadPhoto(
       lane.code,
       item.idx,
       item.file,
       (p) => {
+        if (!live()) return
         patchItem(lane.id, item.key, { progress: p })
         notifySoon()
       },
       lane.order,
-      squeeze
+      squeeze,
+      () => live() && !stopped
     )
       .then((res) => {
+        if (!live()) return
         patchItem(lane.id, item.key, { status: 'done', progress: 1, outSize: res.size })
         emit({ type: 'photo', lane: lane.id, code: lane.code, order: lane.order, photo: { idx: item.idx, name: item.file.name, ...res } })
       })
       .catch((err: unknown) => {
-        if (err instanceof AuthError) return sessionLost()
-        patchItem(lane.id, item.key, { status: 'error', error: err instanceof Error ? err.message : 'Erreur' })
+        if (!live() || stopped || err instanceof Cancelled) return
+        if (err instanceof AuthError) {
+          patchItem(lane.id, item.key, { status: 'error', error: 'Session expirée' })
+          sessionLost()
+          return
+        }
+        const network = err instanceof NetworkError
+        // The connection came back while this photo was still trying: it goes again.
+        if (network && lastOnline > began && navigator.onLine) {
+          patchItem(lane.id, item.key, { status: 'waiting', progress: 0 })
+          return
+        }
+        patchItem(lane.id, item.key, { status: 'error', error: err instanceof Error ? err.message : 'Erreur', retry: network })
       })
       .finally(() => {
         running -= 1
         pump()
-        const now = lanes.get(lane.id)
-        if (now && !isActive(now) && now.finishedAt === null) {
-          setLane(lane.id, (l) => ({ ...l, finishedAt: Date.now() }))
-          emit({ type: 'finished', lane: lane.id, code: lane.code, order: lane.order })
-        }
+        if (live()) finishIfDone(lane.id)
         notify()
         guard()
       })
@@ -286,14 +467,21 @@ function pump(): void {
 }
 
 // The admin session ended (logout, or more than 7 days): nothing more can be
-// sent. Back to the login page; dropping the folder again afterwards resumes.
+// sent. Back to the login page, which reloads this one and clears the queue;
+// dropping the folder again afterwards resumes where it stopped.
 function sessionLost(): void {
+  if (stopped) return
+  stopped = true
   const copy = new Map<string, Lane>()
   for (const [id, l] of lanes) {
-    copy.set(id, { ...l, items: l.items.map((i) => (i.status === 'waiting' ? { ...i, status: 'error', error: 'Session expirée' } : i)) })
+    copy.set(id, {
+      ...l,
+      items: l.items.map((i) => (i.status === 'waiting' || i.status === 'working' ? { ...i, status: 'error' as const, error: 'Session expirée' } : i)),
+    })
   }
   lanes = copy
   unguard()
+  notify()
   window.location.replace(`${window.location.origin}/admin/login`)
 }
 
@@ -324,7 +512,7 @@ async function lockScreen(): Promise<void> {
 const onVisible = () => void lockScreen()
 
 function guard(): void {
-  const active = anyActive(lanes)
+  const active = !stopped && anyActive(lanes)
   if (active && !guarded) {
     guarded = true
     window.addEventListener('beforeunload', warnBeforeLeaving)
@@ -375,11 +563,12 @@ function showInTitle(): void {
 }
 
 // Back on the network (Wi-Fi back, Mac out of sleep): the photos that failed
-// meanwhile are sent again without a click.
+// on the network meanwhile are sent again without a click.
 function watchNetwork(): void {
   if (networkWatched) return
   networkWatched = true
   window.addEventListener('online', () => {
-    for (const l of lanes.values()) if (l.items.some((i) => i.status === 'error')) retryFailed(l.id)
+    lastOnline = Date.now()
+    for (const l of lanes.values()) retryFailed(l.id, true)
   })
 }
