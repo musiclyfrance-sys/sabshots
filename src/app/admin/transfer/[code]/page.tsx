@@ -35,6 +35,7 @@ import {
   effectiveStatus,
   formatBytes,
   isLang,
+  isPrepaidOrder,
   parseItems,
   retouchDueAt,
   type Lang,
@@ -100,7 +101,9 @@ function eventText(e: TransferEvent, count: number): string {
     }
     case 'retouch_delivered': {
       const [sent, qty] = meta.split('|')
-      return `Retouches livrées : ${sent} photo${Number(sent) > 1 ? 's' : ''} sur ${qty}`
+      const n = `${sent} photo${Number(sent) > 1 ? 's' : ''}`
+      // qty 0: retouching already paid elsewhere, no number was ordered here.
+      return qty === '0' ? `Photos retouchées livrées : ${n}` : `Retouches livrées : ${n} sur ${qty}`
     }
     case 'tip':
       return `A laissé un pourboire de ${euros(meta)}`
@@ -419,7 +422,22 @@ export default function TransferDetailPage() {
             }
           : d
       )
-      setOrderNote((n) => ({ ...n, [orderId]: again ? (res.mail === 'sent' ? "L'e-mail a été renvoyé au client." : MAIL_NOTE[res.mail]) : `Livré. ${MAIL_NOTE[res.mail]}` }))
+      const done = isPrepaidOrder(orderId) ? 'Livré. Prévenez le client par WhatsApp.' : `Livré. ${MAIL_NOTE[res.mail]}`
+      setOrderNote((n) => ({ ...n, [orderId]: again ? (res.mail === 'sent' ? "L'e-mail a été renvoyé au client." : MAIL_NOTE[res.mail]) : done }))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erreur')
+    } finally {
+      setSaving('')
+    }
+  }
+
+  // Retouched photos the client already paid for elsewhere (GetYourGuide...):
+  // the free order of this delivery, then the same drop zone as a paid order.
+  const addPrepaid = async () => {
+    setSaving('prepaid')
+    try {
+      const res = await api<{ order: PaymentRow }>(`/api/admin/transfer/${code}/prepaid`, { method: 'POST' })
+      setData((d) => (d ? { ...d, orders: [...(d.orders ?? []).filter((o) => o.id !== res.order.id), res.order] } : d))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erreur')
     } finally {
@@ -523,6 +541,9 @@ export default function TransferDetailPage() {
   }
 
   const totalBytes = photos.reduce((s, p) => s + p.size, 0)
+  // Orders paid on the page, and the retouching already paid elsewhere.
+  const shopOrders = (data.orders ?? []).filter((o) => !isPrepaidOrder(o.id))
+  const prepaid = data.orders?.find((o) => isPrepaidOrder(o.id) && o.status === 'paid')
   const waLink = `https://wa.me/?text=${encodeURIComponent(message)}`
   const coverIdx = session.cover_idx ?? photos[0]?.idx
   const allPicked = photos.length > 0 && picked.size === photos.length
@@ -681,6 +702,43 @@ export default function TransferDetailPage() {
                 </>
               )}
             </section>
+
+            {!deleted && (prepaid || status === 'draft' || status === 'active') && (
+              <section className={`${box} flex flex-col gap-3`}>
+                <h2 className={h2}>Photos retouchées</h2>
+                {prepaid ? (
+                  <RetouchDelivery
+                    code={code}
+                    order={prepaid}
+                    photos={allPhotos.filter((p) => p.order_id === prepaid.id)}
+                    uploaded={uploaded.filter((p) => p.order_id === prepaid.id)}
+                    maxIdx={maxIdx}
+                    clientName={field('client_name')}
+                    lang={session.lang ?? 'en'}
+                    mail={data.mail}
+                    busy={saving === `deliver-${prepaid.id}`}
+                    note={orderNote[prepaid.id]}
+                    onPhoto={(p) => onPhoto(p, prepaid.id)}
+                    onFinished={() => void load()}
+                    onDelete={(idx) => deletePhotos([idx])}
+                    onDeliver={(again) => void deliver(prepaid.id, again)}
+                    disabled={status !== 'active' && status !== 'draft'}
+                    canDeliver={status === 'active'}
+                    expired={status === 'grace'}
+                  />
+                ) : (
+                  <>
+                    <p className={muted}>
+                      Pour un client qui a déjà payé ses retouches, par exemple sur GetYourGuide. Il les reçoit gratuitement dans sa galerie, sous le titre « Vos
+                      photos retouchées sont prêtes ».
+                    </p>
+                    <button type="button" className={`${btnLight} self-start`} disabled={saving === 'prepaid'} onClick={() => void addPrepaid()}>
+                      {saving === 'prepaid' ? 'Un instant…' : 'Ajouter des photos retouchées'}
+                    </button>
+                  </>
+                )}
+              </section>
+            )}
 
             <section className={`${box} flex flex-col gap-3`}>
               <h2 className={h2}>Lettre au client</h2>
@@ -861,11 +919,11 @@ export default function TransferDetailPage() {
               <p className={muted}>Créée le {formatDateTime(session.created_at)}.</p>
             </section>
 
-            {(data.orders?.length ?? 0) > 0 && (
+            {shopOrders.length > 0 && (
               <section className={`${box} flex flex-col gap-3`}>
                 <h2 className={h2}>Commandes</h2>
                 <ul className="m-0 flex list-none flex-col gap-3 p-0">
-                  {data.orders!.map((o) => {
+                  {shopOrders.map((o) => {
                     const refunded = o.status === 'refunded'
                     const names =
                       o.kind === 'retouch'
@@ -913,6 +971,8 @@ export default function TransferDetailPage() {
                             onDelete={(idx) => deletePhotos([idx])}
                             onDeliver={(again) => void deliver(o.id, again)}
                             disabled={deleted || status !== 'active'}
+                            canDeliver={status === 'active'}
+                            expired={status === 'grace'}
                           />
                         )}
                       </li>
@@ -1002,17 +1062,21 @@ function RetouchDelivery(props: {
   mail?: { enabled: boolean; notify: boolean }
   busy: boolean
   note?: string
-  disabled: boolean
+  disabled: boolean // no more photos can be added
+  canDeliver: boolean // the link is online
+  expired: boolean // the link expired, the photos are still kept
   onPhoto: (p: UploadedPhoto) => void
   onFinished: () => void
   onDelete: (idx: number) => void
   onDeliver: (again: boolean) => void
 }) {
   const { code, order, photos } = props
+  // Retouching already paid elsewhere: no number ordered, no due date, no e-mail.
+  const prepaid = isPrepaidOrder(order.id)
   const delivered = order.delivered_at !== null
   const due = retouchDueAt(order.paid_at ?? 0)
   const [now] = useState(() => Date.now())
-  const late = !delivered && now > due
+  const late = !prepaid && !delivered && now > due
   const short = photos.length < order.qty
   // Delivering while retouched photos are still on their way would mail the client too early.
   const uploading = useSyncExternalStore(subscribeUploads, () => laneActive(laneId(code, order.id)), () => false)
@@ -1021,19 +1085,25 @@ function RetouchDelivery(props: {
   const waText = `${t.hello(props.clientName.trim())} ${t.readyText(photos.length)} ${pageUrl}`
 
   return (
-    <div className="mt-1 flex flex-col gap-3 border-t border-[rgb(232,234,238)] pt-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={`text-[13px] font-semibold ${late ? 'text-[rgb(185,28,28)]' : 'text-[rgb(17,17,19)]'}`}>
-          {delivered
-            ? `Livré le ${formatDateTime(order.delivered_at!)}`
-            : late
-              ? `En retard : à livrer au plus tard le ${formatDay(due)}`
-              : `À livrer au plus tard le ${formatDay(due)}`}
-        </span>
-        <span className="text-[12px] tabular-nums text-[rgb(107,114,128)]">
-          {photos.length} sur {order.qty} photo{order.qty > 1 ? 's' : ''} retouchée{order.qty > 1 ? 's' : ''}
-        </span>
-      </div>
+    <div className={`flex flex-col gap-3 ${prepaid ? '' : 'mt-1 border-t border-[rgb(232,234,238)] pt-3'}`}>
+      {(!prepaid || photos.length > 0) && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className={`text-[13px] font-semibold ${late ? 'text-[rgb(185,28,28)]' : 'text-[rgb(17,17,19)]'}`}>
+            {delivered
+              ? `Livré le ${formatDateTime(order.delivered_at!)}`
+              : prepaid
+                ? 'Pas encore visibles par le client'
+                : late
+                  ? `En retard : à livrer au plus tard le ${formatDay(due)}`
+                  : `À livrer au plus tard le ${formatDay(due)}`}
+          </span>
+          <span className="text-[12px] tabular-nums text-[rgb(107,114,128)]">
+            {prepaid
+              ? `${photos.length} photo${photos.length > 1 ? 's' : ''} retouchée${photos.length > 1 ? 's' : ''}`
+              : `${photos.length} sur ${order.qty} photo${order.qty > 1 ? 's' : ''} retouchée${order.qty > 1 ? 's' : ''}`}
+          </span>
+        </div>
+      )}
 
       {photos.length > 0 && (
         <ul className="m-0 grid list-none grid-cols-4 gap-1.5 p-0">
@@ -1067,7 +1137,7 @@ function RetouchDelivery(props: {
           title="Glissez ici les photos retouchées"
           hint={
             delivered
-              ? 'Commande déjà livrée : une photo ajoutée ici apparaît tout de suite chez le client.'
+              ? `${prepaid ? 'Déjà livrées' : 'Commande déjà livrée'} : une photo ajoutée ici apparaît tout de suite chez le client.`
               : "Elles restent cachées au client jusqu'à ce que vous cliquiez sur « Livrer au client »."
           }
           onPhoto={props.onPhoto}
@@ -1075,7 +1145,15 @@ function RetouchDelivery(props: {
         />
       )}
 
-      {!delivered && photos.length > 0 && !props.disabled &&
+      {!delivered && props.expired && (
+        <p className="m-0 text-[12px] text-[rgb(75,85,99)]">
+          Le lien a expiré. Rouvrez-le avec « Rouvrir gratuitement pour 7 jours » pour ajouter ou livrer ces photos.
+        </p>
+      )}
+      {!delivered && !props.disabled && !props.canDeliver && photos.length > 0 && (
+        <p className="m-0 text-[12px] text-[rgb(75,85,99)]">Vous pourrez les livrer au client dès que le lien sera en ligne.</p>
+      )}
+      {!delivered && photos.length > 0 && !props.disabled && props.canDeliver &&
         (short ? (
           <ConfirmButton
             confirm={`Livrer quand même ${photos.length} photo${photos.length > 1 ? 's' : ''} sur ${order.qty}`}
@@ -1091,11 +1169,11 @@ function RetouchDelivery(props: {
             {props.busy ? 'Livraison…' : 'Livrer au client'}
           </button>
         ))}
-      {!delivered && photos.length > 0 && !props.disabled && uploading && (
+      {!delivered && photos.length > 0 && !props.disabled && props.canDeliver && uploading && (
         <p className="m-0 text-[12px] text-[rgb(75,85,99)]">Vous pourrez livrer dès que toutes les photos retouchées seront envoyées.</p>
       )}
 
-      {delivered && (
+      {delivered && !prepaid && (
         <span className="text-[12px] text-[rgb(75,85,99)]">
           {order.ready_mailed_at
             ? `E-mail « photos prêtes » envoyé le ${formatDateTime(order.ready_mailed_at)}.`

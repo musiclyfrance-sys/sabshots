@@ -43,6 +43,16 @@ export const RETOUCH_DELIVERY_DAYS = 3
 export function retouchDueAt(paidAt: number): number {
   return paidAt + RETOUCH_DELIVERY_DAYS * DAY
 }
+// Retouched photos the client already paid for elsewhere (on GetYourGuide for
+// instance): one free order per delivery, added by Yassir from the admin. It
+// sends no e-mail, has no due date, and the client only sees it once delivered.
+const PREPAID_PREFIX = 'prepaid_'
+export function prepaidOrderId(code: string): string {
+  return PREPAID_PREFIX + code
+}
+export function isPrepaidOrder(id: string): boolean {
+  return id.startsWith(PREPAID_PREFIX)
+}
 // Folder of the retouched photos inside "Download all" (language of the delivery).
 export const RETOUCH_FOLDER: Record<Lang, string> = {
   en: 'Retouched',

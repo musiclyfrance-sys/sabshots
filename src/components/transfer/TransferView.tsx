@@ -450,6 +450,7 @@ export default function TransferView(props: TransferViewProps) {
           mode={mode}
           photos={originals}
           retouched={props.retouched}
+          bought={props.retouched.length > 0 || retouchedPhotos.length > 0}
           pendingQty={pending.reduce((sum, o) => sum + o.qty, 0)}
           pendingDue={pendingDue}
           mailOn={props.mailOn}

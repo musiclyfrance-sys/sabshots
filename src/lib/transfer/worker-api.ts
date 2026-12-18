@@ -18,6 +18,7 @@
 //   POST|DELETE         /api/admin/transfer/<code>/photo/<idx>        (POST { order } = retouched photo)
 //   POST                /api/admin/transfer/<code>/order/<id>/deliver (retouched photos to the client + e-mail)
 //   POST                /api/admin/transfer/<code>/order/<id>/mail    (sends "ready" e-mail again)
+//   POST                /api/admin/transfer/<code>/prepaid            (free order: retouching paid elsewhere)
 //   GET|PUT             /api/admin/transfer-settings
 //   POST                /api/admin/transfer-settings/test             (test e-mail to Yassir)
 import { jwtVerify } from 'jose'
@@ -36,6 +37,7 @@ import {
 } from './config'
 import {
   addEvent,
+  addPrepaidOrder,
   cleanGuard,
   countOrderPhotos,
   createSession,
@@ -427,6 +429,15 @@ async function adminRoute(request: Request, env: TransferEnv, url: URL): Promise
     if (session.photo_count === 0) return json({ error: 'no_photos' }, 409)
     await openAccess(env.TDB, code)
     return json({ session: await getSession(env.TDB, code) })
+  }
+
+  // POST /api/admin/transfer/<code>/prepaid : retouched photos the client
+  // already paid for elsewhere (GetYourGuide...). Creates the free order of
+  // this delivery, or returns it if it exists.
+  if (parts[4] === 'prepaid' && parts.length === 5 && method === 'POST') {
+    if (session.status === 'deleted' || session.status === 'removed') return json({ error: 'deleted' }, 409)
+    const order = await addPrepaidOrder(env.TDB, code)
+    return order ? json({ order }) : json({ error: 'failed' }, 500)
   }
 
   // POST /api/admin/transfer/<code>/order/<id>/deliver : the retouched photos

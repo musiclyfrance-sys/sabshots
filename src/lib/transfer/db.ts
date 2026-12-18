@@ -4,7 +4,9 @@ import {
   DAY,
   GRACE_DAYS,
   generateCode,
+  isPrepaidOrder,
   parseItems,
+  prepaidOrderId,
   RETOUCH_DELIVERY_DAYS,
   RETOUCH_KEEP_DAYS,
   type Lang,
@@ -104,8 +106,8 @@ export async function listSessions(db: D1Like): Promise<SessionSummary[]> {
         (SELECT COUNT(*) FROM events e WHERE e.code = s.code AND e.type = 'offer') AS offers,
         (SELECT MAX(at) FROM events e WHERE e.code = s.code AND e.type = 'open') AS last_open,
         (SELECT COALESCE(SUM(amount), 0) FROM payments p WHERE p.code = s.code AND p.status = 'paid') AS paid_cents,
-        (SELECT COALESCE(SUM(qty), 0) FROM payments p WHERE p.code = s.code AND p.status = 'paid' AND p.kind = 'retouch' AND p.delivered_at IS NULL) AS retouch_qty,
-        (SELECT MIN(paid_at) + ?2 FROM payments p WHERE p.code = s.code AND p.status = 'paid' AND p.kind = 'retouch' AND p.delivered_at IS NULL) AS retouch_due
+        (SELECT COALESCE(SUM(qty), 0) FROM payments p WHERE p.code = s.code AND p.status = 'paid' AND p.kind = 'retouch' AND p.amount > 0 AND p.delivered_at IS NULL) AS retouch_qty,
+        (SELECT MIN(paid_at) + ?2 FROM payments p WHERE p.code = s.code AND p.status = 'paid' AND p.kind = 'retouch' AND p.amount > 0 AND p.delivered_at IS NULL) AS retouch_due
        FROM sessions s
        WHERE s.status != 'removed' AND (s.status != 'deleted' OR s.deleted_at > ?1)
        ORDER BY s.created_at DESC
@@ -308,7 +310,7 @@ export async function sessionsToErase(db: D1Like, now = Date.now()): Promise<str
        )
        AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.code = sessions.code AND p.status = 'pending' AND p.created_at > ?3)
        AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.code = sessions.code AND p.status = 'paid' AND p.kind = 'retouch'
-                       AND p.delivered_at IS NULL AND p.paid_at > ?4)
+                       AND p.amount > 0 AND p.delivered_at IS NULL AND p.paid_at > ?4)
        LIMIT 20`
     )
     .bind(now, now - 30 * DAY, now - PAYMENT_HOLD_MS, now - 60 * DAY)
@@ -385,6 +387,7 @@ export async function paidOrders(db: D1Like, code: string): Promise<PaidOrders> 
     if (r.kind === 'extend') out.maxExtendDays = Math.max(out.maxExtendDays, r.days)
     else if (r.kind === 'tip') out.tipped += r.amount
     else if (r.kind === 'retouch') {
+      if (isPrepaidOrder(r.id) && !r.delivered_at) continue // the client sees it once delivered
       out.retouchOrders.push({ id: r.id, qty: r.qty, paidAt: r.paid_at ?? 0, deliveredAt: r.delivered_at })
       for (const idx of parseItems(r.items)) retouched.add(idx)
     }
@@ -402,6 +405,21 @@ export async function listOrders(db: D1Like, code: string): Promise<PaymentRow[]
   return results
 }
 
+
+// Retouched photos already paid elsewhere (GetYourGuide...): the free order of
+// this delivery, created once. Born paid, with every e-mail of an order marked
+// as done (there is no client e-mail and nothing to remind).
+export async function addPrepaidOrder(db: D1Like, code: string, now = Date.now()): Promise<PaymentRow | null> {
+  const id = prepaidOrderId(code)
+  await db
+    .prepare(
+      `INSERT OR IGNORE INTO payments (id, code, kind, days, qty, items, amount, currency, lang, status, created_at, paid_at, notified_at, confirmed_at, reminded_at)
+       VALUES (?1, ?2, 'retouch', 0, 0, NULL, 0, 'eur', NULL, 'paid', ?3, ?3, ?3, ?3, ?3)`
+    )
+    .bind(id, code, now)
+    .run()
+  return getOrder(db, code, id)
+}
 
 // Payment pages opened for this gallery in the last hour (simple flood guard).
 export async function recentCheckouts(db: D1Like, code: string, now = Date.now()): Promise<number> {
@@ -496,7 +514,9 @@ export function cleanEmail(v: unknown): string | null {
 
 // Marks a retouching order as delivered: its retouched photos become visible
 // to the client, and the gallery stays open at least RETOUCH_KEEP_DAYS more so
-// they have time to download them. Delivering again changes nothing.
+// they have time to download them. Retouching already paid elsewhere (prepaid
+// order, amount 0) keeps the end date of the gallery unchanged, as Yassir asked.
+// Delivering again changes nothing.
 export async function deliverOrder(db: D1Like, code: string, id: string, now = Date.now()): Promise<boolean> {
   const results = (await db.batch([
     db
@@ -505,7 +525,7 @@ export async function deliverOrder(db: D1Like, code: string, id: string, now = D
            expires_at = MAX(COALESCE(expires_at, 0), ?3 + ?4),
            grace_until = MAX(COALESCE(expires_at, 0), ?3 + ?4) + ?5
          WHERE code = ?1 AND status = 'active'
-           AND EXISTS (SELECT 1 FROM payments WHERE id = ?2 AND code = ?1 AND kind = 'retouch' AND status = 'paid' AND delivered_at IS NULL)`
+           AND EXISTS (SELECT 1 FROM payments WHERE id = ?2 AND code = ?1 AND kind = 'retouch' AND status = 'paid' AND amount > 0 AND delivered_at IS NULL)`
       )
       .bind(code, id, now, RETOUCH_KEEP_DAYS * DAY, GRACE_DAYS * DAY),
     db
@@ -543,7 +563,7 @@ export async function releaseMail(db: D1Like, id: string, step: MailStep): Promi
 export async function mailQueue(db: D1Like, now = Date.now()): Promise<PaymentRow[]> {
   const { results } = await db
     .prepare(
-      `SELECT * FROM payments WHERE status = 'paid' AND (
+      `SELECT * FROM payments WHERE status = 'paid' AND amount > 0 AND (
          (paid_at > ?1 AND (notified_at IS NULL OR (confirmed_at IS NULL AND kind != 'tip'))) OR
          (kind = 'retouch' AND delivered_at > ?1 AND ready_mailed_at IS NULL) OR
          (kind = 'retouch' AND delivered_at IS NULL AND reminded_at IS NULL AND paid_at < ?2 AND paid_at > ?3)

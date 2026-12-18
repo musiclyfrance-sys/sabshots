@@ -22,6 +22,7 @@ interface Props {
   mode: DeviceMode
   photos: ViewPhoto[]
   retouched: number[]
+  bought: boolean // the client already has retouched photos (bought here or elsewhere)
   pendingQty: number // photos ordered and not delivered yet
   pendingDue: number | null // latest promised delivery date of those
   mailOn: boolean
@@ -36,7 +37,7 @@ const FAN_LEFT = 'tx-pile-1 -rotate-[9deg] -translate-x-[58px] translate-y-[6px]
 const FAN_RIGHT = 'tx-pile-3 rotate-[8deg] translate-x-[58px] translate-y-[6px]'
 const FAN_CENTER = 'z-10'
 
-export default function AddOns({ code, lang, dict, t, mode, photos, retouched, pendingQty, pendingDue, mailOn, tipped, expiresAt, now }: Props) {
+export default function AddOns({ code, lang, dict, t, mode, photos, retouched, bought, pendingQty, pendingDue, mailOn, tipped, expiresAt, now }: Props) {
   const [picker, setPicker] = useState<Layer>('hidden')
   const [tip, setTip] = useState<{ amount: number; closing: boolean } | null>(null)
   const left = photos.length - retouched.length
@@ -123,7 +124,7 @@ export default function AddOns({ code, lang, dict, t, mode, photos, retouched, p
               <p className="m-0 text-[15px] leading-[1.6] text-[rgb(100,100,100)]">{t.retouchText}</p>
               <p className="m-0 text-[15px] font-medium text-[rgb(1,1,1)]">{t.retouchPrice(unit, RETOUCH_MIN)}</p>
             </div>
-            {retouched.length === 0 && (
+            {!bought && (
               <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3">
                 {t.retouchSteps.map((step, i) => (
                   <li
@@ -142,13 +143,13 @@ export default function AddOns({ code, lang, dict, t, mode, photos, retouched, p
                 type="button"
                 onClick={openPicker}
                 className={`tx-press inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full px-6 text-[16px] font-medium ${
-                  retouched.length > 0
+                  bought
                     ? 'border border-[rgb(225,227,232)] bg-white text-[rgb(1,1,1)] hover:bg-[rgb(247,248,253)]'
                     : 'tx-shine bg-[rgb(1,1,1)] text-white hover:opacity-90'
                 }`}
               >
                 <SparklesIcon size={18} />
-                {retouched.length > 0 ? t.retouchMore : t.retouchCta}
+                {bought ? t.retouchMore : t.retouchCta}
               </button>
             )}
           </div>
