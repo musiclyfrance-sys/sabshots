@@ -5,6 +5,8 @@
 // Location carries a full URL in its query string.
 import handler from './.open-next/worker.js'
 import { eraseExpired, handleTransfer } from './src/lib/transfer/worker-api.ts'
+import { handleAiVisit } from './src/lib/ai-visits.ts'
+import { flushIndexNow } from './src/lib/indexnow-queue.ts'
 
 const OLD_MEDIA = 'https://kzoyeuyblxeailoypohf.supabase.co/storage/v1/object/public/sabshots/'
 const NEW_MEDIA = 'https://media.sabshots.com/'
@@ -27,6 +29,18 @@ function upgradeLegacyImageRequest(request) {
   return changed ? new Request(url.toString(), request) : request
 }
 
+// Public pages come back from OpenNext marked cacheable at the edge for a year
+// (the admin's save purges them when something changes). Cap that lifetime so a
+// copy left behind by a failed purge corrects itself within a few hours.
+function capEdgeLifetime(response, pathname) {
+  if (pathname.startsWith('/_next/') || pathname.startsWith('/api/')) return response
+  const cacheControl = response.headers.get('cache-control')
+  if (!cacheControl || !cacheControl.includes('s-maxage=31536000')) return response
+  const headers = new Headers(response.headers)
+  headers.set('cache-control', cacheControl.replace('s-maxage=31536000', 's-maxage=14400'))
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+}
+
 // Client galleries are private: never indexed, cached or leaked through the referrer.
 function privatePage(response) {
   const headers = new Headers(response.headers)
@@ -42,8 +56,12 @@ const worker = {
     // straight from R2, without going through Next.js.
     const transfer = await handleTransfer(request, env, ctx)
     if (transfer) return transfer
+    // Cookie-free counter of the visits sent by AI assistants.
+    const visit = await handleAiVisit(request, env, ctx)
+    if (visit) return visit
     const response = await handler.fetch(upgradeLegacyImageRequest(request), env, ctx)
-    return new URL(request.url).pathname.startsWith('/transfer/') ? privatePage(response) : response
+    const pathname = new URL(request.url).pathname
+    return pathname.startsWith('/transfer/') ? privatePage(response) : capEdgeLifetime(response, pathname)
   },
 
   // Hourly cron (wrangler.jsonc): erases galleries whose grace period is over.
@@ -53,6 +71,8 @@ const worker = {
         if (codes.length > 0) console.log('transfer: erased', codes.length, 'galleries')
       })
     )
+    // Same hourly run: tells the search engines which public pages changed (IndexNow).
+    ctx.waitUntil(flushIndexNow(env))
   },
 }
 

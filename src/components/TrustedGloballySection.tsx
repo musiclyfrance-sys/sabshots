@@ -190,7 +190,7 @@ export default function TrustedGloballySection() {
                 textAlign: 'center',
               }}
             >
-              More than 500 clients from over 80 nationalities have trusted me to capture their
+              More than 1,000 clients from over 80 nationalities have trusted me to capture their
               Paris memories.
             </p>
           </div>

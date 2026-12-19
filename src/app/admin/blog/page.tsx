@@ -10,7 +10,7 @@ import type { CmsBlogPost } from '@/lib/cms/types'
 
 export default function AdminBlogList() {
   const router = useRouter()
-  const { content, loading, saving, error, save } = useContent()
+  const { content, loading, saving, error, notice, save } = useContent()
   const [posts, setPosts] = useState<CmsBlogPost[]>([])
   const [adding, setAdding] = useState(false)
   const [title, setTitle] = useState('')
@@ -58,6 +58,7 @@ export default function AdminBlogList() {
           <h1 style={{ fontSize: '28px', fontWeight: 700, letterSpacing: '-0.02em', margin: 0 }}>Articles</h1>
           {msg && <span style={{ color: 'rgb(22,163,74)', fontSize: '14px', fontWeight: 600 }}>{msg}</span>}
           {error && <span style={{ color: 'rgb(220,38,38)', fontSize: '14px' }}>{error}</span>}
+          {notice && <span style={{ color: 'rgb(180,120,20)', fontSize: '14px' }}>{notice}</span>}
         </div>
         <p style={{ color: 'rgb(107,114,128)', margin: '0 0 26px' }}>Écris des articles optimisés SEO. Les brouillons n&apos;apparaissent pas sur le site.</p>
 
@@ -77,7 +78,7 @@ export default function AdminBlogList() {
                       <div style={{ fontWeight: 600, fontSize: '15px', lineHeight: '1.35' }}>{post.title}</div>
                     </div>
                   </Link>
-                  <button onClick={() => del(post.slug)} style={{ position: 'absolute', top: '8px', right: '8px', padding: '5px 10px', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.92)', color: 'rgb(190,40,40)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>Supprimer</button>
+                  <button onClick={() => del(post.slug)} disabled={saving} style={{ position: 'absolute', top: '8px', right: '8px', padding: '5px 10px', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.92)', color: 'rgb(190,40,40)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>Supprimer</button>
                 </div>
               ))}
             </div>

@@ -11,16 +11,21 @@ export const AUTH_KEY = 'auth.json'
 // Minimal shape of the R2 binding methods used here (kept local so the global
 // Workers types do not override the browser types used by the admin pages).
 interface R2ObjectBody {
+  etag: string
   json(): Promise<unknown>
   text(): Promise<string>
 }
 interface R2BucketLike {
   get(key: string): Promise<R2ObjectBody | null>
+  // Resolves to null when the onlyIf condition is not met (nothing is written).
   put(
     key: string,
     value: ArrayBuffer | string,
-    options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }
-  ): Promise<unknown>
+    options?: {
+      httpMetadata?: { contentType?: string; cacheControl?: string }
+      onlyIf?: { etagMatches: string }
+    }
+  ): Promise<{ etag: string } | null>
 }
 
 interface StorageBindings {
@@ -57,6 +62,38 @@ export async function writeDataJson(key: string, value: unknown): Promise<void> 
   await b.DATA.put(key, JSON.stringify(value), {
     httpMetadata: { contentType: 'application/json', cacheControl: 'no-store' },
   })
+}
+
+// A JSON file together with its R2 version tag (etag). The tag changes on every
+// write, which lets a save detect that someone else saved in between.
+export async function readDataJsonVersioned<T>(key: string): Promise<{ value: T; version: string } | null> {
+  const b = await getBuckets()
+  if (!b) return null
+  const obj = await b.DATA.get(key)
+  if (!obj) return null
+  return { value: (await obj.json()) as T, version: obj.etag }
+}
+
+// Writes the file only if it is still at `expectedVersion` (null means it must not
+// exist yet). Returns the new version tag, or null when the stored file has changed.
+export async function writeDataJsonIfUnchanged(
+  key: string,
+  value: unknown,
+  expectedVersion: string | null
+): Promise<string | null> {
+  const b = await getBuckets()
+  if (!b) throw new Error('Stockage non configuré')
+  const httpMetadata = { contentType: 'application/json', cacheControl: 'no-store' }
+  if (expectedVersion === null) {
+    if (await b.DATA.get(key)) return null
+    const created = await b.DATA.put(key, JSON.stringify(value), { httpMetadata })
+    return created ? created.etag : null
+  }
+  const written = await b.DATA.put(key, JSON.stringify(value), {
+    httpMetadata,
+    onlyIf: { etagMatches: expectedVersion },
+  })
+  return written ? written.etag : null
 }
 
 // Stores an image in the public MEDIA bucket and returns its public URL.

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { WHATSAPP_BOOKING_URL } from '@/lib/site-data'
+import { useBookingUrl } from '@/components/BookingLink'
 import { WhatsAppGlyph } from '@/components/icons'
 
 // Hero for experience landing pages: identical language to the homepage hero
@@ -20,6 +20,7 @@ export default function ExperienceHero({
   secondaryHref: string
   secondaryLabel: string
 }) {
+  const bookingUrl = useBookingUrl()
   return (
     <section
       style={{
@@ -146,7 +147,7 @@ export default function ExperienceHero({
             {/* CTAs, same pair as the homepage hero */}
             <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '10px', marginTop: '6px', position: 'relative' }}>
               <a
-                href={WHATSAPP_BOOKING_URL}
+                href={bookingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-book btn-pulse"

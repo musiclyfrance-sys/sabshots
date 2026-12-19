@@ -24,7 +24,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'When will I receive my photos?',
-    answer: 'Your edited photos are delivered within 24 to 72 hours after your session.',
+    answer: 'Most galleries are edited and delivered the same day. For bigger sessions, like weddings, I confirm the exact timing when you book.',
   },
   {
     question: 'Do you photograph couples and proposals?',

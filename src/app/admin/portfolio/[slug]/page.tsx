@@ -97,7 +97,7 @@ type CropTarget = { kind: 'photo'; id: string } | { kind: 'cover' } | null
 export default function AlbumEditor() {
   const params = useParams<{ slug: string }>()
   const slug = params?.slug
-  const { content, loading, saving, error, save } = useContent()
+  const { content, loading, saving, error, notice, save } = useContent()
   const [album, setAlbum] = useState<CmsAlbum | null>(null)
   const [dirty, setDirty] = useState(false)
   const [msg, setMsg] = useState('')
@@ -212,6 +212,7 @@ export default function AlbumEditor() {
               <span style={{ color: 'rgb(107,114,128)', fontSize: '13px' }}>{counts.l} paysage{counts.l > 1 ? 's' : ''} · {counts.p} portrait{counts.p > 1 ? 's' : ''}</span>
               <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', alignItems: 'center' }}>
                 {msg && <span style={{ color: msg.includes('✓') ? 'rgb(22,163,74)' : 'rgb(220,38,38)', fontSize: '14px', fontWeight: 600 }}>{msg}</span>}
+                {notice && <span style={{ color: 'rgb(180,120,20)', fontSize: '14px' }}>{notice}</span>}
                 {error && <span style={{ color: 'rgb(220,38,38)', fontSize: '13px' }}>{error}</span>}
                 <button onClick={persist} disabled={!dirty || saving} style={{ padding: '10px 18px', borderRadius: '11px', border: 'none', fontSize: '14px', fontWeight: 600, background: dirty && !saving ? 'rgb(37,211,102)' : 'rgb(220,222,228)', color: dirty && !saving ? 'white' : 'rgb(140,144,152)', cursor: dirty && !saving ? 'pointer' : 'default' }}>
                   {saving ? 'Enregistrement…' : 'Enregistrer'}

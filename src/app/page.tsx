@@ -11,8 +11,6 @@ import { BlogSection } from '@/components/BlogSection'
 import Footer from '@/components/Footer'
 import { getPortfolioItems, getBlogPosts } from '@/lib/cms/public-data'
 
-export const revalidate = 300
-
 export default async function Home() {
   const projects = (await getPortfolioItems()).slice(0, 6)
   const blogTeaser = (await getBlogPosts())

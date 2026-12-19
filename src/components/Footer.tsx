@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { useBookingUrl } from '@/components/BookingLink'
 
 export default function Footer() {
+  const bookingUrl = useBookingUrl()
   return (
     <footer
       style={{
@@ -363,7 +365,7 @@ export default function Footer() {
               >
                 {/* GetYourGuide */}
                 <a
-                  href="https://www.getyourguide.com/yassir-sabounji-s514149/"
+                  href="https://www.getyourguide.com/sabshots-s514149/"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Book on GetYourGuide"
@@ -427,7 +429,7 @@ export default function Footer() {
                 </a>
                 {/* WhatsApp */}
                 <a
-                  href="https://wa.me/33652656404?text=Hey%2C%20I%20just%20saw%20your%20website%20and%20I%20want%20to%20book%20a%20photo%20session%20in%20Paris."
+                  href={bookingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"

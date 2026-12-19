@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { WHATSAPP_BOOKING_URL } from '@/lib/site-data'
+import { useAiVisitReport, useBookingUrl } from '@/components/BookingLink'
 import { WhatsAppGlyph } from '@/components/icons'
 import type { NavItem } from '@/types'
 
@@ -19,6 +19,8 @@ const navItems: NavItem[] = [
 
 export default function NavBar() {
   const pathname = usePathname()
+  const bookingUrl = useBookingUrl()
+  useAiVisitReport()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [reduced, setReduced] = useState(false)
 
@@ -140,7 +142,7 @@ export default function NavBar() {
 
           {/* CTA Button — right side — "Book a Session" → WhatsApp */}
           <a
-            href={WHATSAPP_BOOKING_URL}
+            href={bookingUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-book hidden md:flex flex-row justify-center items-center text-white no-underline"
@@ -309,7 +311,7 @@ export default function NavBar() {
           }}
         >
           <a
-            href={WHATSAPP_BOOKING_URL}
+            href={bookingUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-book-wa btn-pulse"

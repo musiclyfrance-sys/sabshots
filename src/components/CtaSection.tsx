@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
-import { WHATSAPP_BOOKING_URL } from '@/lib/site-data'
+import { useBookingUrl } from '@/components/BookingLink'
 import { WhatsAppGlyph } from '@/components/icons'
 
 export default function CtaSection() {
   const wrapperRef = useRef<HTMLDivElement>(null)
+  const bookingUrl = useBookingUrl()
   const videoRef = useRef<HTMLVideoElement>(null)
 
   // Force video play (handles browsers where autoplay attribute alone is insufficient)
@@ -193,7 +194,7 @@ export default function CtaSection() {
 
                 {/* Primary CTA — "Book a Session" → WhatsApp */}
                 <a
-                  href={WHATSAPP_BOOKING_URL}
+                  href={bookingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-book btn-pulse"

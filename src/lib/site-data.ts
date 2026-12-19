@@ -1,12 +1,6 @@
 // Shared data for blog posts and portfolio items
 // Used by both list pages and detail pages
 
-// Primary conversion CTA — opens WhatsApp with a pre-filled booking message so
-// Yassir knows the lead came from the website. Single source of truth for every
-// "Book a Session" button across the site.
-export const WHATSAPP_BOOKING_URL =
-  'https://wa.me/33652656404?text=Hey%2C%20I%20just%20saw%20your%20website%20and%20I%20want%20to%20book%20a%20photo%20session%20in%20Paris.'
-
 export interface BlogPost {
   slug: string
   title: string
@@ -136,7 +130,7 @@ A Paris photo session typically involves moving between several locations on foo
 
 ## Understand the Delivery Process
 
-After a professional photo session in Paris, edited photos are typically delivered within 24 to 72 hours via a private online gallery. RAW files are usually available on request. Make sure you understand what is included in your session before booking, including the number of edited photos, the delivery format, and any options for prints or albums.
+After a professional photo session in Paris, edited photos usually arrive the same day via a private online gallery, and the exact timing is confirmed when you book. RAW files are usually available on request. Make sure you understand what is included in your session before booking, including the number of edited photos, the delivery format, and any options for prints or albums.
 
 ## Relax and Be Present
 

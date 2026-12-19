@@ -383,7 +383,7 @@ export default function ExpertiseSection() {
                 </div>
               </div>
 
-              {/* Mini stat card — "Over 500+ happy clients served." */}
+              {/* Mini stat card — "Over 1,000 happy clients served." */}
               <div
                 style={{
                   display: 'flex',
@@ -401,7 +401,7 @@ export default function ExpertiseSection() {
                 }}
                 className="hover:scale-105"
               >
-                {/* Icon — badge/medal (Over 500+ clients) */}
+                {/* Icon — badge/medal (Over 1,000 clients) */}
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgb(1,1,1)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="12" cy="8" r="6"/>
                   <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
@@ -427,7 +427,7 @@ export default function ExpertiseSection() {
                       textAlign: 'left',
                     }}
                   >
-                    Over 500+ happy clients served.
+                    Over 1,000 happy clients served.
                   </div>
                 </div>
               </div>

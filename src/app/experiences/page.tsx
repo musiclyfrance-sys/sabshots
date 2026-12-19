@@ -8,8 +8,6 @@ import PageHero from '@/components/PageHero'
 import { EXPERIENCES } from '@/lib/experiences'
 import { getGalleryAlbum } from '@/lib/cms/public-data'
 
-export const revalidate = 300
-
 export const metadata = {
   title: 'SabShots | Paris Photoshoot Experiences, Spots and Themes',
   description:

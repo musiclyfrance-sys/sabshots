@@ -3,11 +3,12 @@
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
-import { WHATSAPP_BOOKING_URL } from '@/lib/site-data'
+import { useBookingUrl } from '@/components/BookingLink'
 import { WhatsAppGlyph } from '@/components/icons'
 
 export default function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null)
+  const bookingUrl = useBookingUrl()
 
   useEffect(() => {
     const section = sectionRef.current
@@ -181,7 +182,7 @@ export default function HeroSection() {
                   margin: 0,
                 }}
               >
-                Private photo sessions in Paris, tailored to you and trusted by over 500 clients
+                Private photo sessions in Paris, tailored to you and trusted by over 1,000 clients
                 worldwide.
               </p>
             </div>
@@ -197,7 +198,7 @@ export default function HeroSection() {
             >
               {/* Primary button — "Book a Session" → WhatsApp */}
               <a
-                href={WHATSAPP_BOOKING_URL}
+                href={bookingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-book btn-pulse"

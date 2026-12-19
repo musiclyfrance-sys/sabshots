@@ -68,7 +68,7 @@ const siteJsonLd = {
       founder: { "@type": "Person", name: "Yassir" },
       knowsLanguage: ["English", "French", "Arabic", "Spanish"],
       sameAs: [
-        "https://www.getyourguide.com/yassir-sabounji-s514149/",
+        "https://www.getyourguide.com/sabshots-s514149/",
         "https://www.instagram.com/sab.shots/",
       ],
     },

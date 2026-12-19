@@ -73,12 +73,12 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-eiffel-tower-photoshoot-01.jpg",
-    "metaDescription": "Book an Eiffel Tower photographer in Paris for the Trocadero, Bir-Hakeim and the Seine, with guided posing and edited photos delivered within 72 hours.",
+    "metaDescription": "Book an Eiffel Tower photographer in Paris for the Trocadero, Bir-Hakeim and the Seine, with guided posing and edited photos usually delivered the same day.",
     "heroSubtitle": "The Trocadero esplanade, the arches of Bir-Hakeim, and a relaxed session with a Paris photographer who plans every angle for you.",
     "introH2": "Your Eiffel Tower Photographer in Paris",
     "introParagraphs": [
       "As an Eiffel Tower photographer, I have spent eight years learning exactly where the light falls on this monument and which corners the crowds never find. If you want Paris photography that feels calm instead of rushed, this is the session I recommend starting with.",
-      "An Eiffel Tower photographer is a local professional who plans your shoot around the monument’s best viewpoints, from the Trocadero esplanade to Pont de Bir-Hakeim and the Champ de Mars. Sessions are built around soft, flattering light, with guided posing throughout and edited photos delivered within 24 to 72 hours."
+      "An Eiffel Tower photographer is a local professional who plans your shoot around the monument’s best viewpoints, from the Trocadero esplanade to Pont de Bir-Hakeim and the Champ de Mars. Sessions are built around soft, flattering light, with guided posing throughout and edited photos usually delivered the same day."
     ],
     "spotsH2": "Where Are the Best Photo Spots at the Eiffel Tower?",
     "spots": [
@@ -170,22 +170,22 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-instagrammable-photoshoot-02.jpg",
-    "metaDescription": "Book a Louvre photoshoot with a private photographer in Paris. Golden light at the glass pyramid, quiet courtyards, and edited photos within 24 to 72 hours.",
-    "heroSubtitle": "I offer private Paris photography sessions at the glass pyramid, in the Cour Carree, and in the calm side courtyards the crowds never find.",
+    "metaDescription": "Book a Louvre photoshoot with a private photographer in Paris: an outdoor session around the palace and its glass pyramid, with every spot explained beforehand.",
+    "heroSubtitle": "I offer private Paris photography sessions around the Louvre, with the palace and its glass pyramid as your backdrop, and I explain the possible spots before we meet.",
     "introH2": "A Louvre photoshoot planned around the light",
     "introParagraphs": [
-      "A Louvre photoshoot gives you the most iconic backdrop in the city without the stress of figuring it out alone. I am Yassir, a private Paris photographer, and for eight years I have guided travelers through the pyramid, the courtyards, and the quiet corners most visitors walk right past. You show up, and I handle everything else.",
-      "A Louvre photoshoot is a private photo session around the exterior of the Louvre in Paris, including the glass pyramid, the Cour Carree, and the surrounding arcades. The wide plazas and enclosed courtyards offer flattering light and endless backdrops, and no ticket is needed for the outdoor locations."
+      "A Louvre photoshoot gives you the most iconic backdrop in the city without the stress of figuring it out alone. I am Yassir, a private Paris photographer, and for eight years I have guided travelers around the pyramid, the courtyards, and the quiet corners most visitors walk right past. You show up, and I handle everything else.",
+      "A Louvre photoshoot is a private outdoor photo session around the Louvre in Paris, with the palace, its glass pyramid, and the neighboring arcades as backdrops. Professional shoots at the Louvre itself require an authorization from the museum, so my sessions take place around it, and I explain the possible spots on WhatsApp before we meet."
     ],
     "spotsH2": "Where are the best photo spots at the Louvre?",
     "spots": [
       {
         "title": "The Glass Pyramid",
-        "text": "The icon itself, glass and reflections behind you, shot wide so the pyramid towers over the frame."
+        "text": "The icon itself, glass and reflections all around, and a backdrop everyone recognises in a second."
       },
       {
         "title": "Cour Carree",
-        "text": "An enclosed stone courtyard with soft, even light, made for calm and symmetrical portraits."
+        "text": "An enclosed stone courtyard with soft, even light and surprisingly few people."
       },
       {
         "title": "The Stone Arcades",
@@ -205,15 +205,15 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "galleryH2": "Recent photo sessions at the Louvre",
-    "gallerySubtitle": "Sessions at the pyramid, in the Cour Carree, and under the arcades, in every season and every light.",
+    "gallerySubtitle": "Sessions around the pyramid, the courtyards, and the arcades, in every season and every light.",
     "faq": [
       {
-        "question": "Do I need a ticket for a photoshoot at the Louvre?",
-        "answer": "No ticket is needed for the areas where we shoot. The pyramid plaza, the Cour Carree, and the surrounding courtyards are open outdoor spaces. Going inside the museum is a separate matter, since interiors require tickets and follow the Louvre's own rules, so I keep sessions to the exteriors."
+        "question": "Do I need a ticket or a permit for a photoshoot at the Louvre?",
+        "answer": "You do not need a ticket, because the session stays outdoors. Professional shoots at the Louvre itself require an authorization from the museum, so my sessions take place around it, with the palace and its pyramid as your backdrop. I explain the possible spots on WhatsApp before we meet, so you know what to expect."
       },
       {
         "question": "Is the Louvre too crowded for a photoshoot?",
-        "answer": "The pyramid plaza can be lively, but the Louvre is vast and most visitors gather in one place. A few steps into the Cour Carree or under the arcades and the crowd is gone from your frame."
+        "answer": "The pyramid plaza can be lively, but the Louvre is vast and most visitors gather in one place. A few steps away, under the arcades or in the quieter corners around the palace, the crowd is gone from your frame."
       },
       {
         "question": "How do I book a Louvre photo session?",
@@ -221,7 +221,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How soon will I get my edited photos?",
-        "answer": "You receive your edited photos within 24 to 72 hours of the session. After eight years of Paris photography, I have a streamlined editing process, so you can post your favorites while you are still traveling instead of waiting weeks for your gallery."
+        "answer": "Most galleries are delivered the same day, and it can take a little longer depending on the session. After eight years of Paris photography, I have a streamlined editing process, so you can post your favorites while you are still traveling instead of waiting weeks for your gallery."
       }
     ]
   },
@@ -487,8 +487,8 @@ export const EXPERIENCES: Experience[] = [
     "gallerySubtitle": "A look at how the steps, the domes, and the skyline photograph across the seasons.",
     "faq": [
       {
-        "question": "Do I need a permit or ticket for a Sacre-Coeur photoshoot?",
-        "answer": "The basilica is an active place of worship, so the shoot happens entirely outside, on the grand steps, the lawns, and the parvis with its panoramic view. That is where the best frames are anyway, and no ticket or permit is needed for a personal session there."
+        "question": "Do I need a ticket for a Sacre-Coeur photoshoot?",
+        "answer": "The basilica is an active place of worship, so the shoot happens entirely outside, on the grand steps, the lawns, and the parvis with its panoramic view. That is where the best frames are anyway, and no ticket is needed to be there."
       },
       {
         "question": "Is a Sacre-Coeur photoshoot physically demanding?",
@@ -500,7 +500,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How soon will I receive my photos?",
-        "answer": "Your gallery is edited and sent between one and three days after we shoot, so the photos usually land while you are still in Paris. That leaves time to print one at a souvenir shop or share the view with everyone back home."
+        "answer": "Most galleries are edited and sent the same day, so the photos usually land while you are still in Paris. That leaves time to print one at a souvenir shop or share the view with everyone back home."
       }
     ]
   },
@@ -542,7 +542,7 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-instagrammable-photoshoot-18.jpg",
-    "metaDescription": "Book a Le Marais photoshoot with a private Paris photographer. Hidden courtyards, Place des Vosges arcades, and edited photos delivered within 24 to 72 hours.",
+    "metaDescription": "Book a Le Marais photoshoot with a private Paris photographer. Hidden courtyards, Place des Vosges arcades, and edited photos usually delivered the same day.",
     "heroSubtitle": "I photograph you among hidden courtyards, warm stone, and the arcades of Place des Vosges, at an easy and unhurried pace.",
     "introH2": "A Le Marais photoshoot built around hidden courtyards and warm stone",
     "introParagraphs": [
@@ -621,8 +621,8 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-instagrammable-photoshoot-01.jpg",
-    "metaDescription": "Book an Instagram photographer in Paris for feed-ready photos: pastel streets, cafe scenes and aesthetic spots, edited and delivered within 72 hours.",
-    "heroSubtitle": "I photograph creators and travelers who want feed-ready photos: pastel streets, cafe scenes, and aesthetic light, delivered fast enough to post while you are still in Paris.",
+    "metaDescription": "Book an Instagram photographer in Paris for feed-ready photos: pastel streets, cafe scenes and aesthetic spots, edited and delivered within about three days.",
+    "heroSubtitle": "I photograph creators and travelers who want feed-ready photos: pastel streets, cafe scenes, and aesthetic light, edited and delivered within about three days.",
     "introH2": "An Instagram Photographer in Paris Who Shoots for Your Feed",
     "introParagraphs": [
       "If your camera roll never quite matches the Paris you pictured, that is where I come in. As an Instagram photographer in Paris, I plan every session around backdrops that photograph beautifully together. After 8 years as a Paris photographer, I know which pastel streets, cafe terraces, and corners catch the light, and I know exactly when to shoot them.",
@@ -668,7 +668,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How fast do we get the photos?",
-        "answer": "Photos come back post-ready within 72 hours at most, sized for your feed. Most clients are still in Paris when the gallery lands, which means you can publish with the city outside your window."
+        "answer": "Photos come back post-ready within about three days, sized for your feed. Many clients are still in Paris when the gallery lands, which means you can publish with the city outside your window."
       },
       {
         "question": "How do I book an Instagram photographer in Paris?",
@@ -747,7 +747,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "What happens right after the yes?",
-        "answer": "We continue with a short celebration session while the emotion is real: the ring, the hug, the happy tears. The edited gallery follows within 24 to 72 hours, ready for the announcement."
+        "answer": "We continue with a short celebration session while the emotion is real: the ring, the hug, the happy tears. The edited gallery usually follows the same day, ready for the announcement."
       },
       {
         "question": "What if the weather turns bad?",
@@ -784,7 +784,7 @@ export const EXPERIENCES: Experience[] = [
     "introH2": "A Wedding Photoshoot in Paris, from Vows to Portraits",
     "introParagraphs": [
       "A wedding photoshoot in Paris deserves more than stiff poses. After eight years photographing weddings and elopements here, I move between documentary moments and guided portraits, so your day is fully covered and your gallery still feels like you. Paris does the rest of the work.",
-      "A wedding photoshoot in Paris is professional photography coverage of your ceremony, elopement, or day-after session, combining candid documentary moments with a dedicated couple portrait session. Coverage adapts to the shape of your day, from a chateau ceremony to rooftop vows, with edited photos delivered within 24 to 72 hours."
+      "A wedding photoshoot in Paris is professional photography coverage of your ceremony, elopement, or day-after session, combining candid documentary moments with a dedicated couple portrait session. Coverage adapts to the shape of your day, from a chateau ceremony to rooftop vows, with edited photos delivered in about a week."
     ],
     "spotsH2": "Where Should You Take Wedding Photos in Paris?",
     "spots": [
@@ -814,7 +814,7 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "galleryH2": "Real Weddings and Elopements in Paris",
-    "gallerySubtitle": "A selection of ceremonies, rooftop vows, and day-after sessions photographed for couples from more than 80 nationalities.",
+    "gallerySubtitle": "A selection of ceremonies, rooftop vows, and day-after sessions. Across all my sessions, I have photographed clients from more than 80 nationalities.",
     "faq": [
       {
         "question": "Do you cover full weddings or only couple sessions?",
@@ -858,7 +858,7 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "https://media.sabshots.com/crops/1781191892072-78t05j.jpg",
-    "metaDescription": "Book an event photographer in Paris for club nights, DJ sets, birthdays, and brand events. Discreet coverage, real-light images, delivered in 24 to 72 hours.",
+    "metaDescription": "Book an event photographer in Paris for club nights, DJ sets, birthdays, and brand events, with discreet coverage and images shot in the real light of the room.",
     "heroSubtitle": "Discreet Paris photography for club nights, DJ sets, birthdays, and brand events, shot in the real light of the room and delivered fast.",
     "introH2": "An Event Photographer in Paris Who Works With Real Light",
     "introParagraphs": [
@@ -901,7 +901,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How fast will we get the photos after the event?",
-        "answer": "Galleries go out within 24 to 72 hours, while the night is still fresh and worth posting about. If your team needs a few key images sooner for social posts, mention it when you book over WhatsApp and we will plan around it."
+        "answer": "The delivery time depends on the event, and we agree on it when you book. If your team needs a few key images sooner for social posts, mention it when you book over WhatsApp and we will plan around it."
       },
       {
         "question": "Do you photograph private parties and birthdays, or only club events?",

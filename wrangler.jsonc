@@ -38,6 +38,9 @@
 	// (or billing CPU for) the Worker. Each new deployment starts with an empty cache.
 	"cache": { "enabled": true },
 	"observability": { "enabled": true },
-	"workers_dev": true,
+	// The workers.dev address is off: the edge cache has one copy per path for every
+	// host name, so a page first rendered through workers.dev (noindex) could be
+	// served on www.sabshots.com, and the other way round.
+	"workers_dev": false,
 	"preview_urls": false
 }

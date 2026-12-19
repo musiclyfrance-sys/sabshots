@@ -12,7 +12,6 @@ import MoreExperiences from '@/components/experience/MoreExperiences'
 import { EXPERIENCES, getExperience } from '@/lib/experiences'
 import { getGalleryAlbum } from '@/lib/cms/public-data'
 
-export const revalidate = 300
 export const dynamicParams = false
 
 export function generateStaticParams() {

@@ -6,7 +6,6 @@ import Footer from '@/components/Footer'
 import CtaSection from '@/components/CtaSection'
 import { getPortfolioItems, getPortfolioItem } from '@/lib/cms/public-data'
 
-export const revalidate = 300
 export const dynamicParams = true
 
 // Per-album SEO: a keyword H1 visitors actually search for, a 50-60 character
@@ -60,8 +59,21 @@ const ALBUM_SEO: Record<string, { h1: string; titleTag: string; metaDescription:
     h1: 'Paris Nightlife and Event Photographer',
     titleTag: 'Paris Nightlife, Club and Event Photographer',
     metaDescription:
-      'Cover your Paris event with SabShots: nightlife and club photography, DJ sets, private parties, and brand events, captured with energy and delivered fast.',
+      'Cover your Paris event with SabShots: nightlife and club photography, DJ sets, private parties, and brand events, all shot in the real light of the room.',
   },
+}
+
+// Each album points to the photoshoot experience it illustrates: one discreet
+// pill in the header card, in the same style as the pills on the experience pages.
+const ALBUM_EXPERIENCE: Record<string, { href: string; label: string }> = {
+  'eiffel-tower': { href: '/experiences/eiffel-tower-photographer', label: 'Eiffel Tower photoshoot' },
+  'instagrammable-paris': { href: '/experiences/instagram-photographer-paris', label: 'Instagram photoshoot' },
+  'street-photography': { href: '/experiences/le-marais-photoshoot', label: 'Le Marais photoshoot' },
+  couples: { href: '/experiences/eiffel-tower-photographer', label: 'Eiffel Tower photoshoot' },
+  proposals: { href: '/experiences/surprise-proposal-paris', label: 'Surprise proposal in Paris' },
+  families: { href: '/experiences/eiffel-tower-photographer', label: 'Eiffel Tower photoshoot' },
+  weddings: { href: '/experiences/wedding-photoshoot-paris', label: 'Wedding photoshoot in Paris' },
+  nightclubs: { href: '/experiences/event-photographer-paris', label: 'Event photographer in Paris' },
 }
 
 function albumSeo(slug: string, title: string, description: string) {
@@ -105,6 +117,7 @@ export default async function PortfolioDetailPage({ params }: { params: Promise<
   if (!item) notFound()
 
   const seo = albumSeo(slug, item.title, item.description)
+  const experienceLink = ALBUM_EXPERIENCE[slug]
   // The description is written in the admin; blank lines split it into paragraphs.
   const descriptionParagraphs = item.description.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
 
@@ -170,6 +183,24 @@ export default async function PortfolioDetailPage({ params }: { params: Promise<
               </p>
             ))}
           </div>
+          {experienceLink && (
+            <Link
+              href={experienceLink.href}
+              className="btn-back"
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '20px',
+                padding: '11px 20px', borderRadius: '99px', fontSize: '14px', fontWeight: 400,
+                color: 'rgb(1,1,1)', backgroundColor: 'rgb(247, 248, 253)',
+                border: '1px solid rgb(240, 242, 246)', textDecoration: 'none', whiteSpace: 'nowrap',
+              }}
+            >
+              {experienceLink.label}
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M7 17L17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </Link>
+          )}
         </div>
 
         {/* Gallery — alternating landscape (3:2) and portrait (2:3) rows.

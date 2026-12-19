@@ -1,52 +1,148 @@
 import { revalidatePath } from 'next/cache'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { getContent, saveContent } from '@/lib/cms/store'
+import { getContentWithVersion, saveContent, type VersionedContent } from '@/lib/cms/store'
 import { isAdmin } from '@/lib/cms/require-admin'
+import { changedPublicUrls, queueForIndexNow } from '@/lib/indexnow'
 import type { CmsContent } from '@/lib/cms/types'
 
 export const dynamic = 'force-dynamic'
 
+// The admin sends back the version of content.json it loaded. A save is refused
+// when the stored file has moved on since, so two saves (two tabs, two devices,
+// or a site update) can never silently overwrite each other.
+const VERSION_HEADER = 'x-content-version'
+const NO_VERSION = 'none'
+const PRIVATE = { 'Cache-Control': 'private, no-store' }
+
+const STALE_PAGE =
+  "Cette page date d'avant une mise à jour du site. Copie le texte que tu viens d'écrire, recharge la page, puis refais ta modification."
+const CONFLICT =
+  "Le contenu a été modifié ailleurs depuis l'ouverture de cette page (autre onglet, autre appareil ou mise à jour du site). Copie d'abord le texte que tu viens d'écrire, recharge la page pour récupérer la dernière version, puis refais ta modification."
+const REFRESH_WARNING =
+  "Enregistré, mais le rafraîchissement du site public n'est pas confirmé. Si l'ancien contenu s'affiche encore dans quelques minutes, réenregistre une fois."
+const UNAVAILABLE = 'Le stockage ne répond pas. Réessaie dans un instant.'
+
+function json(body: unknown, status = 200, headers: Record<string, string> = {}) {
+  return Response.json(body, { status, headers: { ...PRIVATE, ...headers } })
+}
+
 export async function GET() {
-  if (!(await isAdmin())) return Response.json({ error: 'unauthorized' }, { status: 401 })
-  return Response.json(await getContent())
+  if (!(await isAdmin())) return json({ error: 'unauthorized' }, 401)
+  try {
+    const { content, version } = await getContentWithVersion()
+    return json(content, 200, { [VERSION_HEADER]: version ?? NO_VERSION })
+  } catch {
+    return json({ error: UNAVAILABLE }, 503)
+  }
 }
 
 export async function PUT(request: Request) {
-  if (!(await isAdmin())) return Response.json({ error: 'unauthorized' }, { status: 401 })
+  if (!(await isAdmin())) return json({ error: 'unauthorized' }, 401)
+
+  const sentVersion = request.headers.get(VERSION_HEADER)
+  if (!sentVersion) return json({ error: STALE_PAGE }, 428)
 
   let content: CmsContent
   try {
     content = await request.json()
   } catch {
-    return Response.json({ error: 'JSON invalide' }, { status: 400 })
+    return json({ error: 'JSON invalide' }, 400)
   }
   if (!content || !Array.isArray(content.albums) || !Array.isArray(content.posts)) {
-    return Response.json({ error: 'Contenu invalide' }, { status: 400 })
+    return json({ error: 'Contenu invalide' }, 400)
   }
 
+  let before: VersionedContent
   try {
-    await saveContent(content)
-  } catch (e) {
-    return Response.json({ error: (e as Error).message }, { status: 500 })
+    before = await getContentWithVersion()
+  } catch {
+    return json({ error: UNAVAILABLE }, 503)
   }
+  if ((before.version ?? NO_VERSION) !== sentVersion) return json({ error: CONFLICT }, 409)
 
-  // Refresh the public pages that read this content.
-  for (const path of ['/', '/portfolio', '/blog', '/sitemap.xml']) revalidatePath(path)
-  revalidatePath('/portfolio/[slug]', 'page')
-  revalidatePath('/blog/[slug]', 'page')
-  await purgeEdgeCache()
+  let version: string | null
+  try {
+    // Conditional write: R2 itself refuses it if another save landed in between.
+    version = await saveContent(content, before.version)
+  } catch (e) {
+    return json({ error: (e as Error).message }, 500)
+  }
+  if (version === null) return json({ error: CONFLICT }, 409)
 
-  return Response.json({ ok: true })
+  // Public pages are cached until something changes: refresh the ones that read
+  // this content. This is the only moment they are rebuilt, apart from a deploy,
+  // so a failure here is reported to the admin instead of being swallowed.
+  let refreshed = true
+  try {
+    for (const path of ['/', '/portfolio', '/blog', '/experiences', '/sitemap.xml']) revalidatePath(path)
+    for (const route of ['/portfolio/[slug]', '/blog/[slug]', '/experiences/[slug]']) revalidatePath(route, 'page')
+  } catch (e) {
+    refreshed = false
+    console.warn('admin save: pages not refreshed,', (e as Error).message)
+  }
+  if (!(await purgeEdgeCache())) refreshed = false
+  await notifySearchEngines(request, before.content, content)
+
+  return json(refreshed ? { ok: true, version } : { ok: true, version, warning: REFRESH_WARNING })
 }
 
-// Workers Cache keeps public pages at the edge for up to 5 minutes. Purge it so
-// a change saved in the admin is visible right away.
-async function purgeEdgeCache(): Promise<void> {
+// Workers Cache keeps a copy of the public pages at the edge. Purge it so a change
+// saved in the admin is visible right away. The refresh marks are written to the
+// database just after the response leaves, so a visitor arriving in that instant
+// can put the old page back at the edge: a second purge sweeps it away.
+interface EdgeCache {
+  purge(options: { purgeEverything: boolean }): Promise<{ success: boolean; errors?: unknown } | undefined>
+}
+
+// Only one delayed purge waits at a time: quick successive saves share it, which
+// also protects the small purge budget (five per minute, shared bucket).
+let secondPurgePending = false
+
+async function purgeEdgeCache(): Promise<boolean> {
   try {
     const { ctx } = await getCloudflareContext({ async: true })
-    const cache = (ctx as unknown as { cache?: { purge(o: { purgeEverything: boolean }): Promise<unknown> } }).cache
-    await cache?.purge({ purgeEverything: true })
-  } catch {
-    // Pages still refresh on their own within 5 minutes.
+    const cache = (ctx as unknown as { cache?: EdgeCache }).cache
+    if (!cache) return true
+    const ok = await purgeOnce(cache)
+    if (!secondPurgePending) {
+      secondPurgePending = true
+      ctx.waitUntil(
+        new Promise((resolve) => setTimeout(resolve, 15_000))
+          .then(() => purgeOnce(cache))
+          .finally(() => { secondPurgePending = false })
+      )
+    }
+    return ok
+  } catch (e) {
+    console.warn('admin save: edge cache not purged,', (e as Error).message)
+    return false
+  }
+}
+
+async function purgeOnce(cache: EdgeCache): Promise<boolean> {
+  try {
+    const result = await cache.purge({ purgeEverything: true })
+    if (result?.success) return true
+    console.warn('admin save: edge cache purge refused,', JSON.stringify(result?.errors ?? null))
+    return false
+  } catch (e) {
+    console.warn('admin save: edge cache not purged,', (e as Error).message)
+    return false
+  }
+}
+
+// Adds the public pages that just changed to the IndexNow waiting list (the hourly
+// job then tells Bing). Done after the response, only from the live site, and never
+// able to fail a save.
+async function notifySearchEngines(request: Request, before: CmsContent, after: CmsContent): Promise<void> {
+  try {
+    const host = request.headers.get('host') ?? new URL(request.url).host
+    if (host.toLowerCase() !== 'www.sabshots.com') return
+    const urls = changedPublicUrls(before, after)
+    if (urls.length === 0) return
+    const { ctx } = await getCloudflareContext({ async: true })
+    ctx.waitUntil(queueForIndexNow(urls))
+  } catch (e) {
+    console.warn('admin save: search engines not notified,', (e as Error).message)
   }
 }

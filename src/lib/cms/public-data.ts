@@ -1,4 +1,4 @@
-// Adapters the public pages use to read CMS content (from Supabase, falling back
+// Adapters the public pages use to read CMS content (from R2, falling back
 // to the seed). React `cache` dedupes the fetch within a single render/request.
 import { cache } from 'react'
 import { getContent } from './store'
@@ -62,9 +62,12 @@ export const getGalleryAlbum = cache(
   }
 )
 
+// Public blog: drafts are excluded everywhere (list, homepage, sitemap, article
+// pages), so an unpublished article cannot be read through its direct address.
+// The admin reads the full content through its own API, never through this file.
 export const getBlogPosts = cache(async (): Promise<CmsBlogPost[]> => {
   const { posts } = await getContent()
-  return posts
+  return posts.filter((p) => !p.draft)
 })
 
 export const getBlogPost = cache(

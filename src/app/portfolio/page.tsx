@@ -23,8 +23,6 @@ export const metadata = {
   },
 }
 
-export const revalidate = 300
-
 export default async function PortfolioPage() {
   const portfolioItems = await getPortfolioItems()
   return (

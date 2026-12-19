@@ -23,7 +23,7 @@ const statusColor: Record<SeoStatus, string> = { ok: 'rgb(22,163,74)', warn: 'rg
 
 export default function BlogEditor() {
   const slug = useParams<{ slug: string }>()?.slug
-  const { content, loading, saving, error, save } = useContent()
+  const { content, loading, saving, error, notice, save } = useContent()
   const [post, setPost] = useState<CmsBlogPost | null>(null)
   const [bodyHtml, setBodyHtml] = useState('')
   const [ready, setReady] = useState(false)
@@ -100,6 +100,7 @@ export default function BlogEditor() {
               <h1 style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '-0.02em', margin: 0 }}>{post.title || 'Sans titre'}</h1>
               <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', alignItems: 'center' }}>
                 {msg && <span style={{ color: 'rgb(22,163,74)', fontSize: '14px', fontWeight: 600 }}>{msg}</span>}
+                {notice && <span style={{ color: 'rgb(180,120,20)', fontSize: '14px' }}>{notice}</span>}
                 {error && <span style={{ color: 'rgb(220,38,38)', fontSize: '13px' }}>{error}</span>}
                 <button onClick={() => update((p) => { p.draft = !p.draft })} style={{ padding: '10px 14px', borderRadius: '11px', border: '1px solid rgb(224,226,232)', background: post.draft ? 'white' : 'rgb(236,253,243)', color: post.draft ? 'rgb(120,124,132)' : 'rgb(22,163,74)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
                   {post.draft ? 'Brouillon' : 'Publié'}

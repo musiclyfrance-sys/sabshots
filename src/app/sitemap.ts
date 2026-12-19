@@ -4,8 +4,6 @@ import { EXPERIENCES } from '@/lib/experiences'
 
 const BASE = 'https://www.sabshots.com'
 
-export const revalidate = 300
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [portfolioItems, posts] = await Promise.all([getPortfolioItems(), getBlogPosts()])
 

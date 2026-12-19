@@ -114,7 +114,7 @@ function AlbumCard({ album, onDelete }: { album: CmsAlbum; onDelete: (slug: stri
 
 export default function AdminPortfolioList() {
   const router = useRouter()
-  const { content, loading, saving, error, save } = useContent()
+  const { content, loading, saving, error, notice, save } = useContent()
   const [albums, setAlbums] = useState<CmsAlbum[]>([])
   const [dirty, setDirty] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -186,6 +186,7 @@ export default function AdminPortfolioList() {
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', alignItems: 'center' }}>
             {msg && <span style={{ color: 'rgb(22,163,74)', fontSize: '14px', fontWeight: 600 }}>{msg}</span>}
             {error && <span style={{ color: 'rgb(220,38,38)', fontSize: '14px' }}>{error}</span>}
+            {notice && <span style={{ color: 'rgb(180,120,20)', fontSize: '14px' }}>{notice}</span>}
             <button
               onClick={() => persist(albums)}
               disabled={!dirty || saving}
