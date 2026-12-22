@@ -72,7 +72,7 @@ const personJsonLd = {
   name: 'Yassir',
   jobTitle: 'Photographer',
   description:
-    'Paris photographer with 8 years of experience in private photo sessions, from the Eiffel Tower to the streets of the city.',
+    'Paris photographer with more than ten years of experience in private photo sessions, from the Eiffel Tower to the streets of the city.',
   url: 'https://www.sabshots.com/about',
   image: 'https://www.sabshots.com/assets/yassir-paris-photographer-eiffel-tower.jpg',
   worksFor: { '@type': 'Organization', name: 'SabShots', '@id': 'https://www.sabshots.com/#business' },

@@ -546,7 +546,7 @@ export const EXPERIENCES: Experience[] = [
     "heroSubtitle": "I photograph you among hidden courtyards, warm stone, and the arcades of Place des Vosges, at an easy and unhurried pace.",
     "introH2": "A Le Marais photoshoot built around hidden courtyards and warm stone",
     "introParagraphs": [
-      "If you want photos that feel like old Paris, a Le Marais photoshoot is hard to beat. I have spent 8 years doing Paris photography in these narrow medieval streets, and I still find new corners: heavy ancient doors, quiet courtyards, cafe terraces, and the arcades of Place des Vosges, all within a short walk of each other.",
+      "If you want photos that feel like old Paris, a Le Marais photoshoot is hard to beat. I have spent more than ten years doing Paris photography in these narrow medieval streets, and I still find new corners: heavy ancient doors, quiet courtyards, cafe terraces, and the arcades of Place des Vosges, all within a short walk of each other.",
       "A Le Marais photoshoot is a private photo session in the Marais, the historic district on the Right Bank of Paris. Sessions typically move on foot between Place des Vosges, medieval side streets, and hidden courtyards, so you can capture several distinct backdrops, from grand arcades to textured stone walls, within a single session."
     ],
     "spotsH2": "Where are the best photo spots in Le Marais?",
@@ -625,7 +625,7 @@ export const EXPERIENCES: Experience[] = [
     "heroSubtitle": "I photograph creators and travelers who want feed-ready photos: pastel streets, cafe scenes, and aesthetic light, edited and delivered within about three days.",
     "introH2": "An Instagram Photographer in Paris Who Shoots for Your Feed",
     "introParagraphs": [
-      "If your camera roll never quite matches the Paris you pictured, that is where I come in. As an Instagram photographer in Paris, I plan every session around backdrops that photograph beautifully together. After 8 years as a Paris photographer, I know which pastel streets, cafe terraces, and corners catch the light, and I know exactly when to shoot them.",
+      "If your camera roll never quite matches the Paris you pictured, that is where I come in. As an Instagram photographer in Paris, I plan every session around backdrops that photograph beautifully together. After more than ten years as a Paris photographer, I know which pastel streets, cafe terraces, and corners catch the light, and I know exactly when to shoot them.",
       "An Instagram photographer in Paris is a photographer who plans sessions specifically for social media: several aesthetic backdrops within a short walk, a mix of posed shots and candid in-between frames, and images cropped and sized for posting. The goal is a set of varied, cohesive photos that look intentional on your feed rather than like one repeated pose."
     ],
     "spotsH2": "Where Are the Best Instagram Photo Spots in Paris?",
@@ -862,7 +862,7 @@ export const EXPERIENCES: Experience[] = [
     "heroSubtitle": "Discreet Paris photography for club nights, DJ sets, birthdays, and brand events, shot in the real light of the room and delivered fast.",
     "introH2": "An Event Photographer in Paris Who Works With Real Light",
     "introParagraphs": [
-      "If you are looking for an event photographer in Paris who feels at home after dark, you are in the right place. I have spent 8 years covering nights in this city, from packed dance floors to intimate birthday dinners, and my approach to Paris photography is simple: stay discreet, follow the energy, and bring back images that feel like the night itself.",
+      "If you are looking for an event photographer in Paris who feels at home after dark, you are in the right place. I have spent more than ten years covering nights in this city, from packed dance floors to intimate birthday dinners, and my approach to Paris photography is simple: stay discreet, follow the energy, and bring back images that feel like the night itself.",
       "An event photographer in Paris documents club nights, DJ sets, private parties, and brand events as they happen, without staging or interrupting. The work combines low-light technique, fast reactions, and discretion: sharp images of the DJ and the team, wide frames of the dance floor, and detail shots that capture the atmosphere of the room."
     ],
     "spotsH2": "What Do I Capture at Your Event in Paris?",

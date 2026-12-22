@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   verification: { google: "CvCCu1Gz0bN5_sdtVEwm3wVAVYHmqIWMkVxm-vNBIB8" },
   title: "SabShots | Paris Photographer for Private Photo Sessions",
   description:
-    "Book a private photo session in Paris with SabShots. With 8 years of experience, turn your moments at the Eiffel Tower and beyond into timeless photos.",
+    "Book a private photo session in Paris with SabShots. With more than ten years of experience, turn your moments at the Eiffel Tower and beyond into timeless photos.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -54,7 +54,7 @@ const siteJsonLd = {
       "@id": "https://www.sabshots.com/#business",
       name: "SabShots",
       description:
-        "Private photo sessions in Paris by SabShots, a photographer with 8 years of experience.",
+        "Private photo sessions in Paris by SabShots, a photographer with more than ten years of experience.",
       url: "https://www.sabshots.com",
       image: "https://www.sabshots.com/assets/sabshots-hero.png",
       logo: "https://www.sabshots.com/assets/logo-dark.svg",
