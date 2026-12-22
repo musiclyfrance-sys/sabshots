@@ -24,7 +24,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'When will I receive my photos?',
-    answer: 'Most galleries are edited and delivered the same day. For bigger sessions, like weddings, I confirm the exact timing when you book.',
+    answer: 'You receive all the photos from your session the same day, in your private online gallery. If you add professional editing, I send the edited photos within the next 24 hours. For bigger sessions, like weddings, I confirm the exact timing when you book.',
   },
   {
     question: 'Do you photograph couples and proposals?',
@@ -37,19 +37,29 @@ const faqItems: FAQItem[] = [
 ]
 
 // Structured data so Google and AI assistants can read the questions and answers.
-const faqJsonLd = {
+const buildFaqJsonLd = (items: FAQItem[]) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faqItems.map((item) => ({
+  mainEntity: items.map((item) => ({
     '@type': 'Question',
     name: item.question,
     acceptedAnswer: { '@type': 'Answer', text: item.answer },
   })),
+})
+
+export interface FaqGroup {
+  title: string
+  items: FAQItem[]
 }
 
-export default function FaqSection() {
-  const [open, setOpen] = useState<number | null>(null)
+// Without props: the short 7-question block used on the home, blog and experiences
+// pages. With `groups`: the full FAQ page, one heading per theme, one combined
+// FAQPage markup, and no section header since the page brings its own hero.
+export default function FaqSection({ groups }: { groups?: FaqGroup[] }) {
+  const [open, setOpen] = useState<string | null>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
+  const sections = groups ?? [{ title: '', items: faqItems }]
+  const faqJsonLd = buildFaqJsonLd(sections.flatMap((s) => s.items))
 
   useEffect(() => {
     const elements = sectionRef.current?.querySelectorAll<HTMLElement>('.reveal')
@@ -98,6 +108,7 @@ export default function FaqSection() {
           }}
         >
           {/* section-tittle center — scroll reveal */}
+          {!groups && (
           <div
             className="reveal flex flex-col items-center justify-center"
             style={{ gap: '14px' }}
@@ -158,9 +169,12 @@ export default function FaqSection() {
               Everything you need to know before booking your Paris photo session.
             </p>
           </div>
+          )}
 
-          {/* faq-list — scroll reveal with stagger delay */}
+          {/* faq-list — scroll reveal with stagger delay, one block per theme */}
+          {sections.map((section, gi) => (
           <div
+            key={gi}
             className="reveal reveal-delay-1 flex flex-col items-center justify-start"
             style={{
               gap: '10px',
@@ -170,11 +184,28 @@ export default function FaqSection() {
               overflow: 'hidden',
             }}
           >
-            {faqItems.map((item, i) => {
-              const isOpen = open === i
+            {section.title ? (
+              <h2
+                className="text-center"
+                style={{
+                  fontFamily: 'Manrope, sans-serif',
+                  fontSize: 'clamp(20px, 4vw, 24px)',
+                  fontWeight: 500,
+                  lineHeight: '1.3',
+                  color: 'rgb(1, 1, 1)',
+                  textAlign: 'center',
+                  marginBottom: '8px',
+                }}
+              >
+                {section.title}
+              </h2>
+            ) : null}
+            {section.items.map((item, i) => {
+              const key = `${gi}-${i}`
+              const isOpen = open === key
               return (
                 <div
-                  key={i}
+                  key={key}
                   className="flex flex-col items-center justify-start"
                   style={{
                     backgroundColor: 'rgba(252, 253, 255, 0.97)',
@@ -187,9 +218,9 @@ export default function FaqSection() {
                   {/* faq-question — button so it is focusable and toggles with the keyboard */}
                   <button
                     type="button"
-                    onClick={() => setOpen(isOpen ? null : i)}
+                    onClick={() => setOpen(isOpen ? null : key)}
                     aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${i}`}
+                    aria-controls={`faq-answer-${key}`}
                     className="flex flex-row items-center justify-between w-full cursor-pointer"
                     style={{
                       backgroundColor: 'rgba(252, 253, 255, 0.97)',
@@ -239,7 +270,7 @@ export default function FaqSection() {
 
                   {/* faq-answer */}
                   <div
-                    id={`faq-answer-${i}`}
+                    id={`faq-answer-${key}`}
                     role="region"
                     style={{
                       maxHeight: isOpen ? '1000px' : '0px',
@@ -272,6 +303,7 @@ export default function FaqSection() {
               )
             })}
           </div>
+          ))}
         </div>
       </div>
     </section>

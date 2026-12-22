@@ -3,11 +3,12 @@ import Footer from '@/components/Footer'
 import FaqSection from '@/components/FaqSection'
 import CtaSection from '@/components/CtaSection'
 import PageHero from '@/components/PageHero'
+import { FAQ_GROUPS } from '@/lib/faq'
 
 export const metadata = {
   title: 'SabShots | Paris Photoshoot FAQ and Booking Answers',
   description:
-    'Find answers about booking a photo session in Paris with SabShots: locations, languages, photo delivery times, group sizes, and how custom quotes work.',
+    'Find answers about booking a photo session in Paris with SabShots: locations, languages, photo delivery times, privacy, rain plans, and how custom quotes work.',
   alternates: { canonical: '/faq' },
   openGraph: {
     type: 'website',
@@ -15,7 +16,7 @@ export const metadata = {
     url: 'https://www.sabshots.com/faq',
     title: 'SabShots | Paris Photoshoot FAQ and Booking Answers',
     description:
-      'Find answers about booking a photo session in Paris with SabShots: locations, languages, photo delivery times, group sizes, and how custom quotes work.',
+      'Find answers about booking a photo session in Paris with SabShots: locations, languages, photo delivery times, privacy, rain plans, and how custom quotes work.',
     images: ['/seo/og-image.jpg'],
   },
 }
@@ -41,7 +42,7 @@ export default function FaqPage() {
         subtitle="Everything about booking, locations, quotes, and your photo delivery."
       />
 
-      <FaqSection />
+      <FaqSection groups={FAQ_GROUPS} />
       <CtaSection />
       <Footer />
     </main>

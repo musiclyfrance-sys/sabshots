@@ -73,12 +73,12 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-eiffel-tower-photoshoot-01.jpg",
-    "metaDescription": "Book an Eiffel Tower photographer in Paris for the Trocadero, Bir-Hakeim and the Seine, with guided posing and edited photos usually delivered the same day.",
+    "metaDescription": "Book an Eiffel Tower photographer in Paris for the Trocadero, Bir-Hakeim and the Seine, with guided posing and all your photos delivered the same day.",
     "heroSubtitle": "The Trocadero esplanade, the arches of Bir-Hakeim, and a relaxed session with a Paris photographer who plans every angle for you.",
     "introH2": "Your Eiffel Tower Photographer in Paris",
     "introParagraphs": [
       "As an Eiffel Tower photographer, I have spent more than ten years learning exactly where the light falls on this monument and which corners the crowds never find. If you want Paris photography that feels calm instead of rushed, this is the session I recommend starting with.",
-      "An Eiffel Tower photographer is a local professional who plans your shoot around the monument’s best viewpoints, from the Trocadero esplanade to Pont de Bir-Hakeim and the Champ de Mars. Sessions are built around soft, flattering light, with guided posing throughout and edited photos usually delivered the same day."
+      "An Eiffel Tower photographer is a local professional who plans your shoot around the monument’s best viewpoints, from the Trocadero esplanade to Pont de Bir-Hakeim and the Champ de Mars. Sessions are built around soft, flattering light, with guided posing throughout and all your photos delivered the same day."
     ],
     "spotsH2": "Where Are the Best Photo Spots at the Eiffel Tower?",
     "spots": [
@@ -500,7 +500,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How soon will I receive my photos?",
-        "answer": "Most galleries are edited and sent the same day, so the photos usually land while you are still in Paris. That leaves time to print one at a souvenir shop or share the view with everyone back home."
+        "answer": "You receive all the photos from your session the same day, so they usually land while you are still in Paris. That leaves time to print one at a souvenir shop or share the view with everyone back home."
       }
     ]
   },
@@ -542,7 +542,7 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-instagrammable-photoshoot-18.jpg",
-    "metaDescription": "Book a Le Marais photoshoot with a private Paris photographer. Hidden courtyards, Place des Vosges arcades, and edited photos usually delivered the same day.",
+    "metaDescription": "Book a Le Marais photoshoot with a private Paris photographer. Hidden courtyards, Place des Vosges arcades, and all your photos delivered the same day.",
     "heroSubtitle": "I photograph you among hidden courtyards, warm stone, and the arcades of Place des Vosges, at an easy and unhurried pace.",
     "introH2": "A Le Marais photoshoot built around hidden courtyards and warm stone",
     "introParagraphs": [
@@ -700,18 +700,18 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-couple-photoshoot-01.jpg",
-    "metaDescription": "Book a couple photoshoot in Paris with a local photographer: natural moments, gentle guidance, calm hours, and edited photos usually delivered the same day.",
+    "metaDescription": "Book a couple photoshoot in Paris with a local photographer: natural moments, gentle guidance, calm hours, and all your photos delivered the same day.",
     "heroSubtitle": "I photograph couples across Paris at the calm hours, guiding you gently from the first minute, so the photos feel like the two of you.",
     "introH2": "A Couple Photoshoot in Paris Without the Stiff Poses",
     "introParagraphs": [
       "Most couples who plan a couple photoshoot in Paris tell me the same thing: they have no idea how to pose, and they are a little nervous about it. That is exactly where I come in. I am Yassir, and for more than ten years I have photographed couples traveling through Paris, from honeymoons and vacations to anniversary trips, with light guidance that keeps every frame natural.",
-      "A couple photoshoot in Paris is a private photo session for two with a local photographer, built around the city's most romantic backdrops. You walk, talk, and laugh together while I guide the posing lightly and frame each spot. Sessions are planned on WhatsApp, timed for calm hours, with edited photos usually delivered the same day."
+      "A couple photoshoot in Paris is a private photo session for two with a local photographer, built around the city's most romantic backdrops. You walk, talk, and laugh together while I guide the posing lightly and frame each spot. Sessions are planned on WhatsApp, timed for calm hours, with all your photos delivered the same day."
     ],
     "spotsH2": "Where Are the Best Couple Photo Spots in Paris?",
     "spots": [
       {
         "title": "Trocadero Esplanade",
-        "text": "The classic Eiffel Tower frame for two, wide open and almost empty in the early morning."
+        "text": "The classic Eiffel Tower frame for two, with angles that stay calm whatever the hour."
       },
       {
         "title": "Pont de Bir-Hakeim",
@@ -743,7 +743,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How do we choose the location and the time of day?",
-        "answer": "We plan everything together on WhatsApp before your trip. Tell me the mood you want, and I will suggest the spots that fit it, along with the calm hours when they photograph best, like early morning at the Trocadero. You arrive with a clear plan and simply enjoy the session."
+        "answer": "We plan everything together on WhatsApp before your trip. Tell me the mood you want and when you are free, and I will suggest the spots that fit both, because every hour has its charm and I know the corners that stay quiet. You arrive with a clear plan and simply enjoy the session."
       },
       {
         "question": "What should we wear for a couple photoshoot in Paris?",
@@ -751,7 +751,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How long until we receive our photos?",
-        "answer": "Most galleries are edited and delivered the same day, so the photos usually reach you while you are still in Paris. Some sessions need a little more time, and if a few frames are urgent for an announcement, tell me on WhatsApp when you book and I will prioritize them."
+        "answer": "You receive all the photos from your session the same day, usually while you are still in Paris. If you add professional editing, the edited photos follow within the next 24 hours. If a few frames are urgent for an announcement, tell me on WhatsApp and I will prioritize them."
       },
       {
         "question": "What happens if it rains during our couple photoshoot?",
@@ -783,8 +783,8 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-family-photoshoot-cover.jpg",
-    "metaDescription": "Book a family photoshoot in Paris at a child-friendly pace: calm morning spots, real moments with your kids, and edited photos usually delivered the same day.",
-    "heroSubtitle": "I photograph families visiting Paris at a pace built for children, with short walks, playful guided moments, and the calm light of early morning.",
+    "metaDescription": "Book a family photoshoot in Paris at a child-friendly pace: quiet spots, real moments with your kids, and every photo from your session delivered the same day.",
+    "heroSubtitle": "I photograph families visiting Paris at a pace built for children, with short walks, playful guided moments, and quiet spots whatever the hour.",
     "introH2": "A Family Photoshoot in Paris at Your Children's Pace",
     "introParagraphs": [
       "A family photoshoot in Paris should feel like a happy morning out, not a chore your kids have to sit through. I am Yassir, a Paris photographer, and for more than ten years I have photographed traveling families here, with short walks, plenty of play, and the patience that comes from knowing children set the rhythm.",
@@ -794,7 +794,7 @@ export const EXPERIENCES: Experience[] = [
     "spots": [
       {
         "title": "Trocadero Esplanade",
-        "text": "The classic Eiffel Tower view in the calm early morning, wide and open so the kids can move freely."
+        "text": "The classic Eiffel Tower view, wide and open so the kids can move freely, calm when you know where to stand."
       },
       {
         "title": "The Carousel by the Eiffel Tower",
@@ -826,7 +826,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "What is the best time of day for a family photoshoot with kids?",
-        "answer": "Early morning works best for most families. The famous spots like the Trocadero are at their calmest, the light is soft, and children usually have their best energy before the day gets long. We settle the exact time together on WhatsApp, around your family's own rhythm."
+        "answer": "Any time of day can work for a family shoot, because I avoid the crowds and I know spots that stay quiet whatever the hour. What matters most is your children's own rhythm: we plan around naps, meals and their best mood, not the other way around. We settle the exact time together on WhatsApp."
       },
       {
         "question": "What do we do with the stroller and our bags during the shoot?",
@@ -834,7 +834,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "When do we get our photos after the session?",
-        "answer": "The edited gallery usually arrives the same day. That means you can often look through the photos together the same evening, before the trip is even over, instead of waiting weeks to relive the day."
+        "answer": "You receive all the photos from your session the same day. That means you can often look through them together the same evening, before the trip is even over, instead of waiting weeks to relive the day."
       },
       {
         "question": "What if it rains during our family photoshoot?",
@@ -866,7 +866,7 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-proposal-photoshoot-03.jpg",
-    "metaDescription": "Plan a surprise proposal in Paris with a hidden photographer who blends in like a tourist, captures the yes, and delivers edited photos usually the same day.",
+    "metaDescription": "Plan a surprise proposal in Paris with a hidden photographer who blends in like a tourist, captures the yes, and delivers all your photos the same day.",
     "heroSubtitle": "I hide in plain sight, plan every detail with you on WhatsApp, and capture the moment your partner never saw coming.",
     "introH2": "How I Photograph a Surprise Proposal in Paris",
     "introParagraphs": [
@@ -913,7 +913,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "What happens right after the yes?",
-        "answer": "We continue with a short celebration session while the emotion is real: the ring, the hug, the happy tears. The edited gallery usually follows the same day, ready for the announcement."
+        "answer": "We continue with a short celebration session while the emotion is real: the ring, the hug, the happy tears. Your full gallery usually follows the same day, ready for the announcement."
       },
       {
         "question": "What if the weather turns bad?",
@@ -925,7 +925,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "What is the best time of day for a surprise proposal in Paris?",
-        "answer": "Early morning is the calmest option at famous spots like the Trocadero, with soft light and almost nobody around. Sunset is the most romantic and also the busiest, so I plan the exact position more carefully. For a special date like Valentine's Day, write to me on WhatsApp as early as you can so we can lock the spot and the time."
+        "answer": "There is no single best hour for a proposal, because each one has its own magic, soft morning light, golden sunset or the sparkling tower at night. Crowds are my problem, not yours: I know the angles and spots that stay calm at any hour, so the surprise works whenever you are ready. For a special date like Valentine's Day, write to me on WhatsApp as early as you can so we can lock the spot and the time."
       }
     ]
   },
