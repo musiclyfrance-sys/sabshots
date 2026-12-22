@@ -1,0 +1,1561 @@
+{
+  "albums": [
+    {
+      "slug": "street-photography",
+      "title": "Street & Lifestyle",
+      "category": "Lifestyle",
+      "year": "2025",
+      "cover": "https://media.sabshots.com/crops/1781113842313-w0xcrw.jpg",
+      "coverAlt": "Woman in a white corset top outside a Paris fruit shop, chic lifestyle street photography by SabShots",
+      "description": "This album gathers my street style photoshoots in Paris, shot for clients who want editorial images rather than classic tourist portraits. We work the city like a fashion set: Haussmann facades, ochre walls, marble columns, cafe terraces, and the small details that make a frame feel intentional. You bring the outfits, I bring the direction, and the streets do the rest.\n\nA street session is the most flexible way to shoot Paris. We can keep it candid, crossing avenues and catching natural movement, or build precise editorial portraits against textured walls and grand doorways. It works for solo travelers, models building a portfolio, content creators, and anyone who simply loves clothes. I guide every pose, so you never have to guess what to do with your hands.\n\nMost street style sessions happen in the Marais, around the Louvre and Palais-Royal, or along the avenues near the Arc de Triomphe. Tell me the mood you want on WhatsApp, and your edited photos usually arrive the same day, ready to post.",
+      "photos": [
+        {
+          "id": "street-photography-1",
+          "src": "/assets/paris-street-lifestyle-photoshoot-01.jpg",
+          "alt": "Fashion model in a red fur coat outside a Paris gallery, editorial street photography by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "street-photography-2",
+          "src": "/assets/paris-street-lifestyle-photoshoot-02.jpg",
+          "alt": "Two male fashion models in tailored knitwear against a textured Paris wall, menswear street photography by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "street-photography-3",
+          "src": "/assets/paris-street-lifestyle-photoshoot-08.jpg",
+          "alt": "Man in a beige tracksuit before a Haussmann facade in Paris, contemporary street style photography by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "street-photography-4",
+          "src": "/assets/paris-street-lifestyle-photoshoot-09.jpg",
+          "alt": "Woman in red velvet holding heart balloons by a Paris cafe near the Eiffel Tower, lifestyle photography by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "street-photography-5",
+          "src": "/assets/paris-street-lifestyle-photoshoot-10.jpg",
+          "alt": "Woman in a white corset top outside a Paris fruit shop, chic lifestyle street photography by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "street-photography-6",
+          "src": "/assets/paris-street-lifestyle-photoshoot-11.jpg",
+          "alt": "Woman in a trench coat crossing a Paris street with the Eiffel Tower behind, candid lifestyle photography by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "street-photography-7",
+          "src": "/assets/paris-street-lifestyle-photoshoot-12.jpg",
+          "alt": "Woman in leopard trousers and red heels by Paris street signs, candid lifestyle street photography by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "street-photography-8",
+          "src": "/assets/paris-street-lifestyle-photoshoot-13.jpg",
+          "alt": "Woman in a black cardigan and sunglasses on the Buren columns at Palais-Royal in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "street-photography-9",
+          "src": "/assets/paris-street-lifestyle-photoshoot-03.jpg",
+          "alt": "Avant-garde editorial portrait of a man in an oversized suit against a stone wall in Paris by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "street-photography-10",
+          "src": "/assets/paris-street-lifestyle-photoshoot-04.jpg",
+          "alt": "Child watching a giant soap bubble float over the Louvre courtyard in Paris, candid street photography by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "street-photography-11",
+          "src": "/assets/paris-street-lifestyle-photoshoot-14.jpg",
+          "alt": "Woman in a black tailored suit leaning on the Louvre pyramid glass in Paris, editorial fashion photography by SabShots",
+          "wide": false,
+          "template": false,
+          "focusX": 0.634375,
+          "focusY": 0.3828125
+        },
+        {
+          "id": "street-photography-12",
+          "src": "/assets/paris-street-lifestyle-photoshoot-15.jpg",
+          "alt": "Woman in a cream suit in an ornate Parisian doorway, elegant editorial lifestyle portrait by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "street-photography-13",
+          "src": "/assets/paris-street-lifestyle-photoshoot-16.jpg",
+          "alt": "Man in a black hooded coat and leather gloves against an ochre Paris wall, moody editorial street style by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "street-photography-14",
+          "src": "/assets/paris-street-lifestyle-photoshoot-17.jpg",
+          "alt": "Man in a long overcoat leaning in a doorway in golden Paris light, editorial menswear street photography by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "3cb3cf06-1e2d-45e9-92a6-d6a3875a0cf2",
+          "src": "https://media.sabshots.com/street-photography/1781185465968-x1q8cp.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781185465968-x1q8cp.jpg",
+          "path": "street-photography/1781185465968-x1q8cp.jpg",
+          "alt": "Man in a brown leather jacket posing at the Arc de Triomphe, Paris street style photography by SabShots",
+          "wide": false,
+          "width": 974,
+          "height": 1200
+        },
+        {
+          "id": "77b5eee2-9806-4b30-bc28-0cbf9596076a",
+          "src": "https://media.sabshots.com/street-photography/1781185464036-xs0rbk.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781185464036-xs0rbk.jpg",
+          "path": "street-photography/1781185464036-xs0rbk.jpg",
+          "alt": "Man in a brown leather jacket and black tie under Paris streetlights, editorial street photography by SabShots",
+          "wide": false,
+          "width": 1280,
+          "height": 1600
+        },
+        {
+          "id": "street-photography-17",
+          "src": "/assets/paris-street-lifestyle-photoshoot-05.jpg",
+          "alt": "Smiling man in sunglasses and a headscarf posing by a Paris colonnade, candid lifestyle photography by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "street-photography-19",
+          "src": "/assets/paris-street-lifestyle-photoshoot-07.jpg",
+          "alt": "Editorial street style model walking across the Passerelle Debilly bridge over the Seine in Paris by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "ff168fd7-9aa2-4fab-bd27-5b2c246d3629",
+          "src": "https://media.sabshots.com/street-photography/1781186881417-g2a6m6.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781186881417-g2a6m6.jpg",
+          "path": "street-photography/1781186881417-g2a6m6.jpg",
+          "alt": "Two men in a brown overcoat and leather jacket on a Paris sidewalk, street style photography by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 1312
+        },
+        {
+          "id": "88ae80a8-5b8a-4b85-aef1-c988396d040a",
+          "src": "https://media.sabshots.com/street-photography/1781186883126-hda8ss.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781186883126-hda8ss.jpg",
+          "path": "street-photography/1781186883126-hda8ss.jpg",
+          "alt": "Man in a long black coat and beige headwrap on Rue Vivienne, Paris street style portrait by SabShots",
+          "wide": false,
+          "width": 768,
+          "height": 1151
+        },
+        {
+          "id": "eeb5300c-ef65-45fc-9b03-df6e60ad140c",
+          "src": "https://media.sabshots.com/street-photography/1781187670469-jnm9aj.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781187670469-jnm9aj.jpg",
+          "path": "street-photography/1781187670469-jnm9aj.jpg",
+          "alt": "Man in a black cap and wide-leg beige trousers against a Paris wall, editorial street portrait by SabShots",
+          "wide": false,
+          "width": 1200,
+          "height": 1500
+        },
+        {
+          "id": "8482279d-bb6f-403d-92c4-d737c7ab7ce9",
+          "src": "https://media.sabshots.com/street-photography/1781187672043-bxt6r1.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781187672043-bxt6r1.jpg",
+          "path": "street-photography/1781187672043-bxt6r1.jpg",
+          "alt": "Man with a black umbrella in a cream Dior sweater on Paris cobblestones, lifestyle street photography by SabShots",
+          "wide": false,
+          "width": 1024,
+          "height": 1539
+        },
+        {
+          "id": "f3465aea-35aa-4a48-80ca-4eb33e138e37",
+          "src": "https://media.sabshots.com/crops/1781187720496-4irpi6.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781187674854-i9wst5.jpg",
+          "path": "street-photography/1781187674854-i9wst5.jpg",
+          "alt": "Woman in a black blazer dress seated at the Louvre glass pyramid, Paris lifestyle street portrait by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 1308,
+          "crop": {
+            "x": 0,
+            "y": 3.1884550204205144,
+            "width": 100,
+            "height": 84.40366972477065
+          }
+        },
+        {
+          "id": "20c258a2-9791-4ac6-88e1-e00dadf4c242",
+          "src": "https://media.sabshots.com/crops/1781187891329-1swewv.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781187878100-3c7ozd.jpg",
+          "path": "street-photography/1781187878100-3c7ozd.jpg",
+          "alt": "Blonde woman in a brown suede jacket reflected in a car mirror, Paris editorial street photography by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 1139,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 100,
+            "height": 96.92712906057946
+          }
+        },
+        {
+          "id": "fa6b9fe6-b799-45d1-8371-78c71ce23c24",
+          "src": "https://media.sabshots.com/crops/1781185674701-gn6vaj.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781185660131-e3r449.jpg",
+          "path": "street-photography/1781185660131-e3r449.jpg",
+          "alt": "Man in a baseball cap and black leather jacket holding coffee in Paris, lifestyle street photography by SabShots",
+          "wide": true,
+          "width": 736,
+          "height": 736,
+          "crop": {
+            "x": 0,
+            "y": 7.162762216174788,
+            "width": 100,
+            "height": 66.66666666666667
+          }
+        },
+        {
+          "id": "de6cb030-3749-46a7-8d7e-e3026f7797af",
+          "src": "https://media.sabshots.com/crops/1781187711512-el3l7h.jpg",
+          "original": "https://media.sabshots.com/street-photography/1781187673523-ac1n5a.jpg",
+          "path": "street-photography/1781187673523-ac1n5a.jpg",
+          "alt": "Woman in an olive bomber jacket and sunglasses against a blue Paris storefront, street style photography by SabShots",
+          "wide": true,
+          "width": 735,
+          "height": 1096,
+          "crop": {
+            "x": 0,
+            "y": 10.750155267252072,
+            "width": 100,
+            "height": 44.70802919708029
+          }
+        }
+      ],
+      "coverFocusX": 0.634375,
+      "coverFocusY": 0.3828125,
+      "coverCrop": {
+        "x": 0,
+        "y": 17.38095238095238,
+        "width": 100,
+        "height": 53.333333333333336
+      },
+      "coverOriginal": "/assets/paris-street-lifestyle-photoshoot-14.jpg"
+    },
+    {
+      "slug": "eiffel-tower",
+      "title": "Eiffel Tower",
+      "category": "Eiffel Tower",
+      "year": "2025",
+      "cover": "https://media.sabshots.com/crops/1781113875199-f3e0ld.jpg",
+      "coverAlt": "Stylish woman in a beret on a love-lock bridge over the Seine with the Eiffel Tower at golden hour in Paris by SabShots",
+      "description": "An Eiffel Tower photoshoot is the most requested session I shoot in Paris, and for good reason: no other backdrop says the city this clearly. This album shows real client sessions at the Trocadero esplanade, on the love lock bridge, along the Seine quays, and in the quiet streets where the tower appears between Haussmann buildings.\n\nThe secret of a great Eiffel Tower session is timing. At sunrise the terraces are nearly empty and the light is soft and golden, while at blue hour the monument lights up and every frame turns cinematic. I plan the route and the hour for you, guide every pose, and keep the session relaxed, whether you come solo, as a couple, or with your family.\n\nEvery session is tailored to you. Send me your dates and the mood you want on WhatsApp, and I will suggest the right spots and timing. Your edited photos are usually delivered the same day, ready to print and share.",
+      "photos": [
+        {
+          "id": "eiffel-tower-1",
+          "src": "/assets/paris-eiffel-tower-photoshoot-01.jpg",
+          "alt": "Stylish woman in a beret on a love-lock bridge over the Seine with the Eiffel Tower at golden hour in Paris by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "eiffel-tower-2",
+          "src": "/assets/paris-eiffel-tower-photoshoot-02.jpg",
+          "alt": "Elegant woman in white on a sunny Seine riverside terrace with the Eiffel Tower behind her in Paris by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "73ba2019-02ab-4d4f-8802-3380d00902be",
+          "src": "https://media.sabshots.com/eiffel-tower/1781185899054-kht1kq.jpg",
+          "original": "https://media.sabshots.com/eiffel-tower/1781185899054-kht1kq.jpg",
+          "path": "eiffel-tower/1781185899054-kht1kq.jpg",
+          "alt": "Man in a cream sweater and cap reading on steps, autumn Eiffel Tower photoshoot in Paris by SabShots",
+          "wide": false,
+          "width": 1200,
+          "height": 1500
+        },
+        {
+          "id": "eiffel-tower-12",
+          "src": "/assets/paris-eiffel-tower-photoshoot-11.jpg",
+          "alt": "Elegant woman in a black lace gown at night with the illuminated Eiffel Tower in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "65b0bdd3-ef55-4f9a-9a28-91626c226438",
+          "src": "https://media.sabshots.com/eiffel-tower/1781185903148-k05220.jpg",
+          "original": "https://media.sabshots.com/eiffel-tower/1781185903148-k05220.jpg",
+          "path": "eiffel-tower/1781185903148-k05220.jpg",
+          "alt": "Man in a striped rugby shirt perched on a balustrade, Eiffel Tower photo session in Paris by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 981
+        },
+        {
+          "id": "eiffel-tower-3",
+          "src": "https://media.sabshots.com/crops/1781112550106-f34ysz.jpg",
+          "alt": "Chic woman walking the Trocadero steps with a clear morning view of the Eiffel Tower in Paris by SabShots",
+          "wide": false,
+          "template": false,
+          "crop": {
+            "x": 11.11111111111111,
+            "y": 0,
+            "width": 88.88888888888889,
+            "height": 100
+          },
+          "original": "/assets/paris-eiffel-tower-photoshoot-04.jpg"
+        },
+        {
+          "id": "eiffel-tower-8",
+          "src": "/assets/paris-eiffel-tower-photoshoot-09.jpg",
+          "alt": "Trendy woman in sunglasses by leafy trees with the Eiffel Tower and Seine boats in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "eiffel-tower-4",
+          "src": "/assets/paris-eiffel-tower-photoshoot-05.jpg",
+          "alt": "Fashionable woman on the love-lock bridge under blue skies with the Eiffel Tower in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "eiffel-tower-9",
+          "src": "/assets/paris-eiffel-tower-photoshoot-03.jpg",
+          "alt": "Glamorous woman in a black dress blowing a kiss before the golden illuminated Eiffel Tower at night in Paris by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "022ebbb2-22b9-47af-a238-bd61757b1d72",
+          "src": "https://media.sabshots.com/crops/1781185927355-s144qj.jpg",
+          "original": "https://media.sabshots.com/eiffel-tower/1781185900136-mwkjco.jpg",
+          "path": "eiffel-tower/1781185900136-mwkjco.jpg",
+          "alt": "Man in a tweed cap and black coat beneath the Eiffel Tower, vintage photoshoot in Paris by SabShots",
+          "wide": true,
+          "width": 736,
+          "height": 1104,
+          "crop": {
+            "x": 0,
+            "y": 35.69769815318769,
+            "width": 100,
+            "height": 44.444444444444436
+          }
+        },
+        {
+          "id": "eiffel-tower-6",
+          "src": "/assets/paris-eiffel-tower-photoshoot-07.jpg",
+          "alt": "Woman in a leather jacket holding coffee beneath a stone bridge arch with the Eiffel Tower in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "eiffel-tower-7",
+          "src": "/assets/paris-eiffel-tower-photoshoot-08.jpg",
+          "alt": "Loving couple seated against a soft view of the full Eiffel Tower at Trocadero in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "eiffel-tower-5",
+          "src": "/assets/paris-eiffel-tower-photoshoot-06.jpg",
+          "alt": "Romantic couple kissing framed by green leaves with the Eiffel Tower over the Seine in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "eiffel-tower-11",
+          "src": "/assets/paris-eiffel-tower-photoshoot-10.jpg",
+          "alt": "Stylish woman in a trench coat on a quiet cobbled street leading to the Eiffel Tower in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "85f96072-4b23-4fe2-98a5-4b957ec95aeb",
+          "src": "https://media.sabshots.com/eiffel-tower/1781185901720-56jlw9.jpg",
+          "original": "https://media.sabshots.com/eiffel-tower/1781185901720-56jlw9.jpg",
+          "path": "eiffel-tower/1781185901720-56jlw9.jpg",
+          "alt": "Man in a green plaid scarf with the Eiffel Tower at sunset, photo session in Paris by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 1098
+        },
+        {
+          "id": "2d548fe7-8458-430a-9aa9-6c828c64255e",
+          "src": "https://media.sabshots.com/eiffel-tower/1781186068754-k0rvbx.jpg",
+          "original": "https://media.sabshots.com/eiffel-tower/1781186068754-k0rvbx.jpg",
+          "path": "eiffel-tower/1781186068754-k0rvbx.jpg",
+          "alt": "Woman in a checked blazer and loafers on a Seine wall, Eiffel Tower photoshoot in Paris by SabShots",
+          "wide": false,
+          "width": 750,
+          "height": 933
+        }
+      ],
+      "coverOriginal": "/assets/paris-eiffel-tower-photoshoot-01.jpg",
+      "coverCrop": {
+        "x": 2.02205882352941,
+        "y": 1.245051856098168,
+        "width": 97.97794117647058,
+        "height": 98.0392156862745
+      }
+    },
+    {
+      "slug": "instagrammable-paris",
+      "title": "Instagrammable",
+      "category": "Instagram",
+      "year": "2025",
+      "cover": "https://media.sabshots.com/crops/1781113894584-4zbf1f.jpg",
+      "coverAlt": "Woman beside the glowing Louvre Pyramid at golden sunset, an aesthetic instagrammable Paris photo spot by SabShots",
+      "description": "This instagrammable Paris photoshoot album collects the spots my clients love most for a feed that stands out: the glowing Louvre pyramid at sunset, pastel facades, classic cafe terraces, cozy specialty coffee shops, and grand stone columns that frame an outfit perfectly.\n\nAn instagrammable session is built around variety. We move through two or three aesthetic locations close to each other, switch angles quickly, and shoot both posed portraits and natural in-between moments, so you leave with a full set of scroll-stopping images rather than one lucky shot. I also help with outfit choices before the session, because the right colors against Paris stone make every photo cleaner.\n\nIf you have spotted specific places in this album, send them to me on WhatsApp and I will build the route around them. Your photos are edited and delivered within about three days, sized and ready for Instagram.",
+      "photos": [
+        {
+          "id": "instagrammable-paris-1",
+          "src": "/assets/paris-instagrammable-photoshoot-01.jpg",
+          "alt": "Woman enjoying a champagne breakfast on a balcony with an Eiffel Tower view, the ultimate instagrammable Paris moment by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-2",
+          "src": "/assets/paris-instagrammable-photoshoot-02.jpg",
+          "alt": "Woman beside the glowing Louvre Pyramid at golden sunset, an aesthetic instagrammable Paris photo spot by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-3",
+          "src": "/assets/paris-instagrammable-photoshoot-08.jpg",
+          "alt": "Man leaning by the Allee des Cygnes sign on the Pont de Bir-Hakeim, an instagrammable Paris spot by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-4",
+          "src": "/assets/paris-instagrammable-photoshoot-09.jpg",
+          "alt": "Woman smiling in front of the Sacre-Coeur basilica in Montmartre, a charming instagrammable Paris scene by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-5",
+          "src": "/assets/paris-instagrammable-photoshoot-10.jpg",
+          "alt": "Woman in a polka-dot skirt in a historic Parisian courtyard, a chic instagrammable Paris look by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-6",
+          "src": "/assets/paris-instagrammable-photoshoot-11.jpg",
+          "alt": "Woman in yellow at a classic Parisian cafe terrace, an aesthetic instagrammable Paris moment by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-7",
+          "src": "/assets/paris-instagrammable-photoshoot-12.jpg",
+          "alt": "Woman holding a fluffy dog on a Paris crosswalk, a candid instagrammable city scene by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-11",
+          "src": "/assets/paris-instagrammable-photoshoot-14.jpg",
+          "alt": "Woman in a striped sweater with the Eiffel Tower behind, a classic instagrammable Paris portrait by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-9",
+          "src": "/assets/paris-instagrammable-photoshoot-03.jpg",
+          "alt": "Edgy fashion portrait with the illuminated Eiffel Tower at night, a dreamy instagrammable Paris shot by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-10",
+          "src": "/assets/paris-instagrammable-photoshoot-04.jpg",
+          "alt": "Woman in a black lace dress overlooking the Seine city lights at night, a romantic instagrammable Paris view by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-15",
+          "src": "/assets/paris-instagrammable-photoshoot-18.jpg",
+          "alt": "Woman walking a quiet cobbled Parisian street, an aesthetic instagrammable Marais scene by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-8",
+          "src": "/assets/paris-instagrammable-photoshoot-13.jpg",
+          "alt": "Woman seated on stone steps at the Palais de Tokyo, an instagrammable Paris photo location by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-13",
+          "src": "/assets/paris-instagrammable-photoshoot-16.jpg",
+          "alt": "Woman relaxing on a bench outside a Paris cafe, an effortless instagrammable street scene by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-12",
+          "src": "/assets/paris-instagrammable-photoshoot-15.jpg",
+          "alt": "Woman beside a grand wooden Parisian door in golden light, an aesthetic instagrammable Paris portrait by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-14",
+          "src": "/assets/paris-instagrammable-photoshoot-17.jpg",
+          "alt": "Woman on a green chair by a fountain in the Palais-Royal garden, an instagrammable Paris classic by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-16",
+          "src": "/assets/paris-instagrammable-photoshoot-19.jpg",
+          "alt": "Woman on green stools outside a specialty coffee shop in Paris, a cozy instagrammable cafe scene by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "6053fc06-2fee-45fa-861a-3d84705a596e",
+          "src": "https://media.sabshots.com/crops/1781187307524-inkoyx.jpg",
+          "original": "https://media.sabshots.com/instagrammable-paris/1781187294836-8zwwcj.jpg",
+          "path": "instagrammable-paris/1781187294836-8zwwcj.jpg",
+          "alt": "Blonde woman in a black coat posing beneath a marble statue, an instagrammable Paris photo spot by SabShots",
+          "wide": true,
+          "width": 735,
+          "height": 1103,
+          "crop": {
+            "x": 0,
+            "y": 53.13159651590823,
+            "width": 100,
+            "height": 44.42429737080688
+          }
+        },
+        {
+          "id": "instagrammable-paris-18",
+          "src": "/assets/paris-instagrammable-photoshoot-06.jpg",
+          "alt": "Woman in a white suit between the grand columns of the Palais de Tokyo, a minimal instagrammable Paris look by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-19",
+          "src": "/assets/paris-instagrammable-photoshoot-20.jpg",
+          "alt": "Woman striding past a marble fountain in Paris, a dynamic instagrammable photo moment by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "3d663877-a8a8-4bab-8d9c-557b17292286",
+          "src": "https://media.sabshots.com/instagrammable-paris/1781186918613-b79a3w.jpg",
+          "original": "https://media.sabshots.com/instagrammable-paris/1781186918613-b79a3w.jpg",
+          "path": "instagrammable-paris/1781186918613-b79a3w.jpg",
+          "alt": "Man in a grey coat and cap before the Louvre Pyramid, an instagrammable Paris photo spot by SabShots",
+          "wide": false,
+          "width": 1170,
+          "height": 1452
+        },
+        {
+          "id": "c7bdceba-a4d3-4c75-94f2-e3ea55e42e47",
+          "src": "https://media.sabshots.com/instagrammable-paris/1781186919749-vvufel.jpg",
+          "original": "https://media.sabshots.com/instagrammable-paris/1781186919749-vvufel.jpg",
+          "path": "instagrammable-paris/1781186919749-vvufel.jpg",
+          "alt": "Woman in black leaning on a lamppost at the Arc de Triomphe, an instagrammable Paris moment by SabShots",
+          "wide": false,
+          "width": 512,
+          "height": 640
+        },
+        {
+          "id": "b1f94dd7-cbe2-491b-ae59-ddc4608ee708",
+          "src": "https://media.sabshots.com/instagrammable-paris/1781186921854-88astt.jpg",
+          "original": "https://media.sabshots.com/instagrammable-paris/1781186921854-88astt.jpg",
+          "path": "instagrammable-paris/1781186921854-88astt.jpg",
+          "alt": "Woman sipping coffee at a cafe terrace overlooking the Louvre Pyramid, an aesthetic instagrammable Paris moment by SabShots",
+          "wide": false,
+          "width": 1067,
+          "height": 1600
+        },
+        {
+          "id": "a5a51378-3679-4cc5-ab8e-9237189f81b1",
+          "src": "https://media.sabshots.com/instagrammable-paris/1781187442009-p785iw.jpg",
+          "original": "https://media.sabshots.com/instagrammable-paris/1781187442009-p785iw.jpg",
+          "path": "instagrammable-paris/1781187442009-p785iw.jpg",
+          "alt": "Man in a white tee leaning outside a red cafe terrace, an instagrammable Paris street scene by SabShots",
+          "wide": false,
+          "width": 800,
+          "height": 1200
+        },
+        {
+          "id": "c53e650c-4b59-4d32-b6d4-dba7f2e60c25",
+          "src": "https://media.sabshots.com/instagrammable-paris/1781186923036-6fhydo.jpg",
+          "original": "https://media.sabshots.com/instagrammable-paris/1781186923036-6fhydo.jpg",
+          "path": "instagrammable-paris/1781186923036-6fhydo.jpg",
+          "alt": "Woman in sunglasses on a Seine quay opposite the Eiffel Tower, an instagrammable Paris photo spot by SabShots",
+          "wide": false,
+          "width": 750,
+          "height": 933
+        },
+        {
+          "id": "instagrammable-paris-25",
+          "src": "/assets/paris-instagrammable-photoshoot-07.jpg",
+          "alt": "Woman in an oversized leather jacket framed by towering stone columns in Paris, an editorial instagrammable portrait by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "instagrammable-paris-17",
+          "src": "/assets/paris-instagrammable-photoshoot-05.jpg",
+          "alt": "Woman in a fur coat on a crisp winter day in Paris, a cool instagrammable street style look by SabShots",
+          "wide": true,
+          "template": false
+        }
+      ],
+      "coverCrop": {
+        "x": 2.0960154952960686,
+        "y": 2.456749905388929,
+        "width": 96.15384615384615,
+        "height": 96.12380746401365
+      },
+      "coverOriginal": "/assets/paris-instagrammable-photoshoot-02.jpg"
+    },
+    {
+      "slug": "couples",
+      "title": "Couples",
+      "category": "Couples",
+      "year": "2024",
+      "cover": "/assets/paris-couple-photoshoot-01.jpg",
+      "coverAlt": "Joyful couple laughing in the gardens of the Palace of Versailles near Paris during a romantic engagement session by SabShots",
+      "description": "A couple photoshoot in Paris is the simplest way to bring home more than souvenirs. This album shows real couples at the Eiffel Tower, in the gardens of Versailles, on quiet cobbled streets, and at classic brasserie terraces, laughing, twirling, and simply walking together.\n\nYou do not need to be models, and you do not need to know how to pose. I direct every moment with simple prompts, movement, and conversation, so the photos look natural because they are. Sessions work beautifully at sunrise when the city is calm, or at golden hour when the light turns warm and the streets glow.\n\nAnniversaries, honeymoons, engagements, babymoons, or no reason at all: tell me your story on WhatsApp and I will plan the route, the timing, and the spots that fit you two. Your edited photos usually arrive the same day.",
+      "photos": [
+        {
+          "id": "couples-1",
+          "src": "/assets/paris-couple-photoshoot-01.jpg",
+          "alt": "Joyful couple laughing in the gardens of the Palace of Versailles near Paris during a romantic engagement session by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "couples-2",
+          "src": "/assets/paris-couple-photoshoot-02.jpg",
+          "alt": "Stylish couple taking a selfie at a classic red Parisian brasserie terrace, a candid couple moment by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "couples-3",
+          "src": "/assets/paris-couple-photoshoot-03.jpg",
+          "alt": "Couple twirling on a quiet Paris street with the Eiffel Tower behind during a playful photo session by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "couples-4",
+          "src": "/assets/paris-couple-photoshoot-04.jpg",
+          "alt": "Couple sharing a tender kiss beneath leafy branches framing the Eiffel Tower in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "couples-5",
+          "src": "/assets/paris-couple-photoshoot-05.jpg",
+          "alt": "Affectionate couple in matching olive outfits on a Parisian street with the Eiffel Tower by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "couples-6",
+          "src": "/assets/paris-couple-photoshoot-06.jpg",
+          "alt": "Elegant couple holding hands along a Haussmann avenue with the Eiffel Tower in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "couples-7",
+          "src": "/assets/paris-couple-photoshoot-07.jpg",
+          "alt": "Playful couple touching noses on a stone staircase overlooking the Seine in Paris by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "couples-8",
+          "src": "/assets/paris-couple-photoshoot-08.jpg",
+          "alt": "Groom carrying his bride in a flowing tutu dress in front of the Eiffel Tower in Paris by SabShots",
+          "wide": false,
+          "template": false
+        }
+      ]
+    },
+    {
+      "slug": "proposals",
+      "title": "Proposals",
+      "category": "Proposals",
+      "year": "2025",
+      "cover": "https://media.sabshots.com/crops/1781190392975-0psayg.jpg",
+      "coverAlt": "Close-up of a diamond engagement ring as a newly engaged couple kisses, a Paris surprise proposal by SabShots",
+      "description": "As a Paris proposal photographer, my job is to capture the one moment you cannot redo. This album gathers real surprise proposals at the Trocadero, by the Seine, and under the sparkling Eiffel Tower at night, including the ring, the reaction, and the happy tears that follow.\n\nA surprise proposal needs discreet planning, and we prepare everything together on WhatsApp: the exact spot, the time, where I will stand, and the signal you will give. On the day, I blend in like a tourist taking photos until you kneel, then capture the full scene and a mini couple session right after, while the emotion is still real.\n\nSunrise offers privacy and soft light, while the evening sparkles add drama, and I will help you choose what fits your plan. The photos are edited and delivered quickly, usually the same day, so you can announce the news with images that match the moment.",
+      "photos": [
+        {
+          "id": "proposals-1",
+          "src": "/assets/paris-proposal-photoshoot-01.jpg",
+          "alt": "Newly engaged couple holding hands with a diamond ring in front of the Eiffel Tower in Paris by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "4bc1d6f6-059e-4c30-9410-f48453203762",
+          "src": "https://media.sabshots.com/crops/1781190392975-0psayg.jpg",
+          "original": "https://media.sabshots.com/proposals/1781190375126-ctmyou.jpg",
+          "path": "proposals/1781190375126-ctmyou.jpg",
+          "alt": "Woman showing her new diamond ring while kissing her fiance, engagement photo session in Paris by SabShots",
+          "wide": true,
+          "width": 736,
+          "height": 920,
+          "crop": {
+            "x": 0,
+            "y": 20.16536518316937,
+            "width": 100,
+            "height": 53.33333333333334
+          }
+        },
+        {
+          "id": "proposals-3",
+          "src": "/assets/paris-proposal-photoshoot-02.jpg",
+          "alt": "Man kneeling with a ring box as his girlfriend reacts at Trocadero, a Paris marriage proposal by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "proposals-4",
+          "src": "/assets/paris-proposal-photoshoot-03.jpg",
+          "alt": "Boyfriend on one knee proposing at Trocadero with the best Eiffel Tower view, a Paris proposal by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "proposals-5",
+          "src": "/assets/paris-proposal-photoshoot-04.jpg",
+          "alt": "Couple at a candlelit tablescape with roses by the Seine facing the Eiffel Tower, a romantic Paris proposal by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "a21b8b0c-43da-485f-bd48-645e6258c427",
+          "src": "https://media.sabshots.com/crops/1781190405706-nw5b4i.jpg",
+          "original": "https://media.sabshots.com/proposals/1781190376105-4i3qib.jpg",
+          "path": "proposals/1781190376105-4i3qib.jpg",
+          "alt": "Man in a beige suit kneeling by the Seine below the Eiffel Tower, Paris marriage proposal by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 1102,
+          "crop": {
+            "x": 1.0532338592699712e-15,
+            "y": 5.660377358490571,
+            "width": 94.16871752802842,
+            "height": 94.33962264150944
+          }
+        },
+        {
+          "id": "021162bb-5e90-49fd-a3b0-7406a1b59536",
+          "src": "https://media.sabshots.com/proposals/1781190377084-wflu8w.jpg",
+          "original": "https://media.sabshots.com/proposals/1781190377084-wflu8w.jpg",
+          "path": "proposals/1781190377084-wflu8w.jpg",
+          "alt": "Man kneeling as his girlfriend in red reacts beneath the Eiffel Tower, a winter Paris proposal by SabShots",
+          "wide": false,
+          "width": 735,
+          "height": 1101
+        },
+        {
+          "id": "1a44498f-1db4-47ae-9c12-24225da92cea",
+          "src": "https://media.sabshots.com/proposals/1781190378181-oy6he0.jpg",
+          "original": "https://media.sabshots.com/proposals/1781190378181-oy6he0.jpg",
+          "path": "proposals/1781190378181-oy6he0.jpg",
+          "alt": "Man kneeling in a candlelit rose petal heart below the glowing Eiffel Tower, nighttime Paris proposal by SabShots",
+          "wide": false,
+          "width": 714,
+          "height": 921
+        }
+      ],
+      "coverPath": "proposals/1781190375126-ctmyou.jpg",
+      "coverOriginal": "https://media.sabshots.com/proposals/1781190375126-ctmyou.jpg"
+    },
+    {
+      "slug": "families",
+      "title": "Families",
+      "category": "Family",
+      "year": "2024",
+      "cover": "https://media.sabshots.com/crops/1781192040323-pda4ok.jpg",
+      "coverAlt": "Family holding hands down the Trocadero steps with the Eiffel Tower behind, Paris family photo session by SabShots",
+      "description": "A family photoshoot in Paris should feel like a fun outing, not a chore, and this album shows exactly that: parents and kids playing at the Trocadero, sharing drinks at cafe terraces, walking hand in hand past the Louvre, and dancing under the Eiffel Tower.\n\nI keep family sessions short, playful, and flexible. Children set the rhythm, so we alternate between guided portraits for the classic frame and free play for the real laughs. Strollers, grandparents, and surprise mood swings are all welcome, because the goal is photos that look like your family actually felt that morning.\n\nMorning light and calm streets work best with kids, and I will suggest a route that keeps walking to a minimum. Send your dates and the ages of your children on WhatsApp, and your edited gallery usually arrives the same day.",
+      "photos": [
+        {
+          "id": "4d0e633d-e960-4e28-affa-d08c6176a202",
+          "src": "https://media.sabshots.com/families/1781190758945-fw1gl4.jpg",
+          "original": "https://media.sabshots.com/families/1781190758945-fw1gl4.jpg",
+          "path": "families/1781190758945-fw1gl4.jpg",
+          "alt": "Parents and three daughters sipping coffee at a classic Paris cafe terrace, family photo session by SabShots",
+          "wide": true,
+          "width": 1200,
+          "height": 800
+        },
+        {
+          "id": "7b3098a9-99f9-4f22-851c-3333f8b5fe2e",
+          "src": "https://media.sabshots.com/families/1781190754445-k8jj9l.jpg",
+          "original": "https://media.sabshots.com/families/1781190754445-k8jj9l.jpg",
+          "path": "families/1781190754445-k8jj9l.jpg",
+          "alt": "Family of four in winter coats sitting beside the Louvre glass pyramid, Paris family portrait by SabShots",
+          "wide": true,
+          "width": 1000,
+          "height": 667
+        },
+        {
+          "id": "ab9d665d-8850-4757-a4ff-b26032f5ea41",
+          "src": "https://media.sabshots.com/families/1781190755705-i1ow6c.jpg",
+          "original": "https://media.sabshots.com/families/1781190755705-i1ow6c.jpg",
+          "path": "families/1781190755705-i1ow6c.jpg",
+          "alt": "Dressed-up family of five descending the Trocadero stairs near the Eiffel Tower, Paris family portrait by SabShots",
+          "wide": false,
+          "width": 667,
+          "height": 1000
+        },
+        {
+          "id": "families-4",
+          "src": "/assets/paris-family-photoshoot-02.jpg",
+          "alt": "Father lifting his laughing toddler in front of the Eiffel Tower on a Paris family photo session by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "705c6bc7-326a-4a92-b93b-b442463dad6f",
+          "src": "https://media.sabshots.com/families/1781190757438-wp1c37.jpg",
+          "original": "https://media.sabshots.com/families/1781190757438-wp1c37.jpg",
+          "path": "families/1781190757438-wp1c37.jpg",
+          "alt": "Parents and children posing under cherry blossoms near the Eiffel Tower, spring Paris family photo session by SabShots",
+          "wide": false,
+          "width": 1200,
+          "height": 1600
+        },
+        {
+          "id": "families-5",
+          "src": "/assets/paris-family-photoshoot-03.jpg",
+          "alt": "Elegant family of three in matching pink gowns in a Parisian colonnade for a family portrait by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "463349ed-57be-4d19-8190-ddb6aa86353f",
+          "src": "https://media.sabshots.com/families/1781190760944-zdfphv.jpg",
+          "original": "https://media.sabshots.com/families/1781190760944-zdfphv.jpg",
+          "path": "families/1781190760944-zdfphv.jpg",
+          "alt": "Family dancing in a circle at a playground near the Eiffel Tower, Paris family photo session by SabShots",
+          "wide": false,
+          "width": 1200,
+          "height": 1500
+        },
+        {
+          "id": "families-6",
+          "src": "/assets/paris-family-photoshoot-04.jpg",
+          "alt": "Mother and daughter walking hand in hand along a chic Paris street during a family session by SabShots",
+          "wide": false,
+          "template": false
+        }
+      ],
+      "coverCrop": {
+        "x": 0,
+        "y": 40.70253661316949,
+        "width": 100,
+        "height": 44.46666666666667
+      },
+      "coverOriginal": "https://media.sabshots.com/families/1781190755705-i1ow6c.jpg",
+      "coverPath": "families/1781190755705-i1ow6c.jpg"
+    },
+    {
+      "slug": "weddings",
+      "title": "Weddings",
+      "category": "Wedding",
+      "year": "2025",
+      "cover": "https://media.sabshots.com/crops/1781191085528-3pbapr.jpg",
+      "coverAlt": "Bride and groom holding hands beside a chateau moat during their Paris wedding by SabShots",
+      "description": "This album gathers weddings and elopements I have photographed in and around Paris: chateau ceremonies, rooftop vows with an Eiffel Tower view, dove releases on church steps, and newlyweds kissing beside vintage cars.\n\nAs a Paris wedding photographer, I move between documentary moments and elegant portraits. The candid frames preserve how the day felt, while a short portrait session at golden hour gives you the timeless images that end up framed. For elopements, I can also help you pick the spots and the hour, so the city feels like it belongs to just the two of you.\n\nEvery wedding is different, so everything starts with a conversation. Tell me about your day on WhatsApp, from an intimate elopement to a full celebration, and I will build a coverage plan around it. Your edited photos are delivered within about a week.",
+      "photos": [
+        {
+          "id": "weddings-9",
+          "src": "/assets/paris-wedding-photoshoot-03.jpg",
+          "alt": "Bride and groom on a grand chateau staircase during their Paris wedding by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "d9b4c54e-f54d-4c79-870e-f9cfbba30062",
+          "src": "https://media.sabshots.com/crops/1781191014479-zwgqpe.jpg",
+          "original": "https://media.sabshots.com/weddings/1781190994654-5yrpdu.jpg",
+          "path": "weddings/1781190994654-5yrpdu.jpg",
+          "alt": "Groom leading his bride in a backless gown up colonnade steps, Paris wedding photography by SabShots",
+          "wide": true,
+          "width": 736,
+          "height": 1104,
+          "crop": {
+            "x": 0,
+            "y": 60.431133206915334,
+            "width": 87.71929824561404,
+            "height": 38.98635477582845
+          }
+        },
+        {
+          "id": "weddings-3",
+          "src": "/assets/paris-wedding-photoshoot-04.jpg",
+          "alt": "Couple kissing beside a vintage car near the Eiffel Tower at a Paris wedding by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "weddings-4",
+          "src": "/assets/paris-wedding-photoshoot-05.jpg",
+          "alt": "Elegant bride and groom embracing on a sunset terrace at a Paris wedding by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "weddings-5",
+          "src": "/assets/paris-wedding-photoshoot-06.jpg",
+          "alt": "Bride holding a colorful bouquet beside her groom at a Paris wedding by SabShots",
+          "wide": false,
+          "template": false
+        },
+        {
+          "id": "c002d14b-f3fb-4d70-a837-9b57061c817c",
+          "src": "https://media.sabshots.com/weddings/1781190993293-kharr2.jpg",
+          "original": "https://media.sabshots.com/weddings/1781190993293-kharr2.jpg",
+          "path": "weddings/1781190993293-kharr2.jpg",
+          "alt": "Newlyweds kissing on an ornate gilded staircase, bridal train flowing, at a Paris chateau wedding by SabShots",
+          "wide": false,
+          "width": 900,
+          "height": 1350
+        },
+        {
+          "id": "fa4dd04b-4392-4d2e-99e3-4474a59dc2a3",
+          "src": "https://media.sabshots.com/weddings/1781190996206-73f2nr.jpg",
+          "original": "https://media.sabshots.com/weddings/1781190996206-73f2nr.jpg",
+          "path": "weddings/1781190996206-73f2nr.jpg",
+          "alt": "Wedding couple strolling past a grand French chateau facade during their Paris wedding shoot by SabShots",
+          "wide": false,
+          "width": 1000,
+          "height": 1365
+        },
+        {
+          "id": "71ee36f0-c4d6-439e-ba19-7457f2561612",
+          "src": "https://media.sabshots.com/crops/1781191034305-ujjb5z.jpg",
+          "original": "https://media.sabshots.com/weddings/1781190997684-k981ms.jpg",
+          "path": "weddings/1781190997684-k981ms.jpg",
+          "alt": "Bride with bouquet and groom in beige suit posing before the Eiffel Tower, Paris wedding photography by SabShots",
+          "wide": false,
+          "width": 1080,
+          "height": 1350,
+          "crop": {
+            "x": 10.313313427185813,
+            "y": 0,
+            "width": 83.33333333333333,
+            "height": 100
+          }
+        },
+        {
+          "id": "weddings-2",
+          "src": "/assets/paris-wedding-photoshoot-02.jpg",
+          "alt": "Joyful newlyweds under a white dove release outside a church at a Paris wedding by SabShots",
+          "wide": true,
+          "template": false
+        },
+        {
+          "id": "weddings-1",
+          "src": "/assets/paris-wedding-photoshoot-01.jpg",
+          "alt": "Intimate rooftop wedding ceremony with an Eiffel Tower view in Paris by SabShots",
+          "wide": true,
+          "template": false
+        }
+      ],
+      "coverCrop": {
+        "x": 0,
+        "y": 35.61187472216145,
+        "width": 100,
+        "height": 48.84004884004884
+      },
+      "coverOriginal": "https://media.sabshots.com/weddings/1781190996206-73f2nr.jpg",
+      "coverPath": "weddings/1781190996206-73f2nr.jpg"
+    },
+    {
+      "slug": "nightclubs",
+      "title": "Nightlife",
+      "category": "Nightlife",
+      "year": "2025",
+      "cover": "https://media.sabshots.com/crops/1781191892072-78t05j.jpg",
+      "coverAlt": "Woman in black puff-sleeve dress dancing as guests wave red napkins, Paris nightlife photography by SabShots",
+      "description": "Paris nightlife photography is its own craft: low light, fast moments, and an energy that flat phone photos never capture. This album collects club nights and private events I have shot across Paris, from packed dance floors and DJ sets to champagne service and the small backstage moments.\n\nFor venues, promoters, and brands, these photos become next week's content: crowd shots that sell the atmosphere, sharp images of the DJ and the team, and details that show what your night feels like. For private parties and birthdays, I document the evening discreetly, so everyone stays in the moment.\n\nI work with the existing light of the room whenever possible, keeping the colors and the mood true to the night. Tell me about your event on WhatsApp, and your edited gallery is delivered fast, with the exact timing agreed when you book.",
+      "photos": [
+        {
+          "id": "62977b4b-b7fa-4b11-bd2e-a53f3b0a386b",
+          "src": "https://media.sabshots.com/crops/1781191803942-3jjo5z.jpg",
+          "original": "https://media.sabshots.com/nightclubs/1781191601678-heasuf.jpg",
+          "path": "nightclubs/1781191601678-heasuf.jpg",
+          "alt": "Party crowd dancing with raised arms under red stage lights at a Paris nightclub by SabShots",
+          "wide": true,
+          "width": 736,
+          "height": 1104,
+          "crop": {
+            "x": 0,
+            "y": 33.32172204056471,
+            "width": 100,
+            "height": 44.444444444444436
+          }
+        },
+        {
+          "id": "b6500ff9-b01c-40a3-abaa-46edc641caee",
+          "src": "https://media.sabshots.com/crops/1781191892072-78t05j.jpg",
+          "original": "https://media.sabshots.com/nightclubs/1781191608001-yj6j2n.jpg",
+          "path": "nightclubs/1781191608001-yj6j2n.jpg",
+          "alt": "Laughing party guest in black raising her arm amid red napkins at a Paris nightclub event by SabShots",
+          "wide": true,
+          "width": 736,
+          "height": 981,
+          "crop": {
+            "x": 0,
+            "y": 23.14352384580565,
+            "width": 100,
+            "height": 50.016989466530745
+          }
+        },
+        {
+          "id": "1e6f87f4-64e0-4975-979f-70de8627dc45",
+          "src": "https://media.sabshots.com/nightclubs/1781191610795-95pota.jpg",
+          "original": "https://media.sabshots.com/nightclubs/1781191610795-95pota.jpg",
+          "path": "nightclubs/1781191610795-95pota.jpg",
+          "alt": "Man in sparkling cream suit pouring champagne at a bottle-lined Paris nightclub bar by SabShots",
+          "wide": false,
+          "width": 673,
+          "height": 1200
+        },
+        {
+          "id": "4933bc63-f3ca-466b-9024-4a29df53394a",
+          "src": "https://media.sabshots.com/nightclubs/1781191600608-3c9ht2.jpg",
+          "original": "https://media.sabshots.com/nightclubs/1781191600608-3c9ht2.jpg",
+          "path": "nightclubs/1781191600608-3c9ht2.jpg",
+          "alt": "Smiling female DJ in orange sunglasses raising her hand during a DJ set in Paris by SabShots",
+          "wide": false,
+          "width": 1200,
+          "height": 1500
+        },
+        {
+          "id": "303473e5-96e8-455f-adb4-a6847657d1cf",
+          "src": "https://media.sabshots.com/nightclubs/1781191603807-6amwwj.jpg",
+          "original": "https://media.sabshots.com/nightclubs/1781191603807-6amwwj.jpg",
+          "path": "nightclubs/1781191603807-6amwwj.jpg",
+          "alt": "DJ in black smiling at the decks as the crowd dances behind her, Paris nightclub photography by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 1318
+        },
+        {
+          "id": "4415caf9-7eb3-41eb-8bb1-b022d2a8daf5",
+          "src": "https://media.sabshots.com/nightclubs/1781191605064-amkyv8.jpg",
+          "original": "https://media.sabshots.com/nightclubs/1781191605064-amkyv8.jpg",
+          "path": "nightclubs/1781191605064-amkyv8.jpg",
+          "alt": "Blonde clubber sipping a drink beside the DJ booth at a packed Paris nightclub by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 1241
+        },
+        {
+          "id": "1e9bfe38-01ee-408d-a0a9-a9a2586ac8c8",
+          "src": "https://media.sabshots.com/nightclubs/1781191606573-ui7t8t.jpg",
+          "original": "https://media.sabshots.com/nightclubs/1781191606573-ui7t8t.jpg",
+          "path": "nightclubs/1781191606573-ui7t8t.jpg",
+          "alt": "Dancers in sequins and tuxedo cheering through motion-blurred lights, Paris nightlife photography by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 964
+        },
+        {
+          "id": "0615c86d-d5e6-4b52-a485-b2966965ecd4",
+          "src": "https://media.sabshots.com/nightclubs/1781191609348-ze6fvd.jpg",
+          "original": "https://media.sabshots.com/nightclubs/1781191609348-ze6fvd.jpg",
+          "path": "nightclubs/1781191609348-ze6fvd.jpg",
+          "alt": "Guest in sheer black blouse sipping a pink cocktail under warm light at a Paris club by SabShots",
+          "wide": false,
+          "width": 736,
+          "height": 910
+        }
+      ],
+      "coverPath": "nightclubs/1781191608001-yj6j2n.jpg",
+      "coverOriginal": "https://media.sabshots.com/nightclubs/1781191608001-yj6j2n.jpg"
+    },
+    {
+      "slug": "louvre",
+      "title": "Louvre",
+      "category": "Experience",
+      "year": "",
+      "cover": "/assets/paris-instagrammable-photoshoot-02.jpg",
+      "coverAlt": "Woman beside the glowing Louvre Pyramid at golden sunset, an aesthetic instagrammable Paris photo spot by SabShots",
+      "description": "Gallery of the Louvre photoshoot experience page.",
+      "hidden": true,
+      "photos": [
+        {
+          "id": "e654a91b-3ec1-4425-87e1-3a2b83f0518e",
+          "src": "/assets/paris-instagrammable-photoshoot-02.jpg",
+          "alt": "Woman beside the glowing Louvre Pyramid at golden sunset, an aesthetic instagrammable Paris photo spot by SabShots",
+          "wide": true
+        },
+        {
+          "id": "42d08da5-7dc7-4fd8-9aa9-d14e6088b037",
+          "src": "/assets/paris-street-lifestyle-photoshoot-14.jpg",
+          "alt": "Woman in a black tailored suit leaning on the Louvre pyramid glass in Paris, editorial fashion photography by SabShots",
+          "wide": false
+        },
+        {
+          "id": "27721549-7f25-4d2d-ad76-beb508dff38f",
+          "src": "/assets/paris-street-lifestyle-photoshoot-04.jpg",
+          "alt": "Child watching a giant soap bubble float over the Louvre courtyard in Paris, candid street photography by SabShots",
+          "wide": true
+        },
+        {
+          "id": "54aa1390-919d-42f2-ada4-d574cbff3a4b",
+          "src": "/assets/paris-instagrammable-photoshoot-17.jpg",
+          "alt": "Woman on a green chair by a fountain in the Palais-Royal garden, an instagrammable Paris classic by SabShots",
+          "wide": false
+        }
+      ]
+    },
+    {
+      "slug": "montmartre",
+      "title": "Montmartre",
+      "category": "Experience",
+      "year": "",
+      "cover": "/assets/paris-couple-photoshoot-07.jpg",
+      "coverAlt": "Playful couple touching noses on a stone staircase overlooking the Seine in Paris by SabShots",
+      "description": "Gallery of the Montmartre photographer experience page.",
+      "hidden": true,
+      "photos": [
+        {
+          "id": "ec7c6d0a-f8b8-46e5-bf9c-7538a5bba933",
+          "src": "/assets/paris-couple-photoshoot-07.jpg",
+          "alt": "Playful couple touching noses on a stone staircase overlooking the Seine in Paris by SabShots",
+          "wide": false
+        },
+        {
+          "id": "c529bab0-71f2-43d3-9d3e-53ea64ab85f5",
+          "src": "/assets/paris-street-lifestyle-photoshoot-17.jpg",
+          "alt": "Man in a long overcoat leaning in a doorway in golden Paris light, editorial menswear street photography by SabShots",
+          "wide": false
+        },
+        {
+          "id": "67637aab-5067-4c60-a22c-ebf6c4569462",
+          "src": "/assets/paris-instagrammable-photoshoot-10.jpg",
+          "alt": "Woman in a polka-dot skirt in a historic Parisian courtyard, a chic instagrammable Paris look by SabShots",
+          "wide": false
+        }
+      ]
+    },
+    {
+      "slug": "le-marais",
+      "title": "Le Marais",
+      "category": "Experience",
+      "year": "",
+      "cover": "/assets/paris-instagrammable-photoshoot-18.jpg",
+      "coverAlt": "Woman walking a quiet cobbled Parisian street, an aesthetic instagrammable Marais scene by SabShots",
+      "description": "Gallery of the Le Marais photoshoot experience page.",
+      "hidden": true,
+      "photos": [
+        {
+          "id": "ae38eaf9-1f55-4a37-8f74-291b4cc76876",
+          "src": "/assets/paris-instagrammable-photoshoot-18.jpg",
+          "alt": "Woman walking a quiet cobbled Parisian street, an aesthetic instagrammable Marais scene by SabShots",
+          "wide": false
+        },
+        {
+          "id": "5b0331a0-0787-499b-8c1c-acf51823f7db",
+          "src": "/assets/paris-instagrammable-photoshoot-15.jpg",
+          "alt": "Woman beside a grand wooden Parisian door in golden light, an aesthetic instagrammable Paris portrait by SabShots",
+          "wide": false
+        },
+        {
+          "id": "79aec927-7c52-4228-8465-e97dd8b2249f",
+          "src": "/assets/paris-street-lifestyle-photoshoot-16.jpg",
+          "alt": "Man in a black hooded coat and leather gloves against an ochre Paris wall, moody editorial street style by SabShots",
+          "wide": false
+        }
+      ]
+    },
+    {
+      "slug": "sacre-coeur",
+      "title": "Sacré-Cœur",
+      "category": "Experience",
+      "year": "",
+      "cover": "/assets/paris-instagrammable-photoshoot-09.jpg",
+      "coverAlt": "Woman smiling in front of the Sacre-Coeur basilica in Montmartre, a charming instagrammable Paris scene by SabShots",
+      "description": "Gallery of the Sacré-Cœur photoshoot experience page.",
+      "hidden": true,
+      "photos": [
+        {
+          "id": "e88b9d8b-e643-44f9-9c8c-c574ac1d810c",
+          "src": "/assets/paris-instagrammable-photoshoot-09.jpg",
+          "alt": "Woman smiling in front of the Sacre-Coeur basilica in Montmartre, a charming instagrammable Paris scene by SabShots",
+          "wide": false
+        },
+        {
+          "id": "17da83b1-4a33-4db8-9c0d-c70b8b5606ce",
+          "src": "/assets/paris-instagrammable-photoshoot-10.jpg",
+          "alt": "Woman in a polka-dot skirt in a historic Parisian courtyard, a chic instagrammable Paris look by SabShots",
+          "wide": false
+        },
+        {
+          "id": "fd7c0e8d-d13c-4c13-92d5-8a686de33a75",
+          "src": "/assets/paris-street-lifestyle-photoshoot-17.jpg",
+          "alt": "Man in a long overcoat leaning in a doorway in golden Paris light, editorial menswear street photography by SabShots",
+          "wide": false
+        }
+      ]
+    },
+    {
+      "slug": "arc-de-triomphe",
+      "title": "Arc de Triomphe",
+      "category": "Experience",
+      "year": "",
+      "cover": "https://media.sabshots.com/street-photography/1781185465968-x1q8cp.jpg",
+      "coverAlt": "Man in a brown leather jacket posing at the Arc de Triomphe, Paris street style photography by SabShots",
+      "description": "Gallery of the Arc de Triomphe photoshoot experience page.",
+      "hidden": true,
+      "photos": [
+        {
+          "id": "f3db575e-4a53-426e-8356-3e492daac6c1",
+          "src": "https://media.sabshots.com/street-photography/1781185465968-x1q8cp.jpg",
+          "alt": "Man in a brown leather jacket posing at the Arc de Triomphe, Paris street style photography by SabShots",
+          "wide": false
+        },
+        {
+          "id": "2ac9c0c4-47c3-4cc4-a022-607e8b3d2ada",
+          "src": "https://media.sabshots.com/instagrammable-paris/1781186919749-vvufel.jpg",
+          "alt": "Woman in black leaning on a lamppost at the Arc de Triomphe, an instagrammable Paris moment by SabShots",
+          "wide": false
+        },
+        {
+          "id": "7b7d583a-38ff-4856-be6b-1096c82e8e72",
+          "src": "/assets/paris-couple-photoshoot-06.jpg",
+          "alt": "Elegant couple holding hands along a grand Haussmann avenue in Paris by SabShots",
+          "wide": false
+        }
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "slug": "best-photo-spots-in-paris",
+      "title": "The Best Photo Spots in Paris: A Local Guide",
+      "tag": "Guide",
+      "readTime": "4 min read",
+      "author": "Yassir",
+      "image": "https://media.sabshots.com/crops/1781213443711-x1jonx.jpg",
+      "excerpt": "A guide to the most beautiful places to shoot in Paris, from the icons to the hidden corners.",
+      "body": "<p>Every week, travelers ask me the same question: where are the best <strong>photo spots in Paris</strong>? After years of shooting across the city as a local photographer, I have tested every staircase, every bridge, and every quiet courtyard. This guide gathers the locations that consistently produce the images my clients love most.</p><h2>What Are the Best Photo Spots in Paris?</h2><p>The best photo spots in Paris are the places that combine an iconic backdrop, flattering light, and enough room to move freely. The Trocadero esplanade, the Louvre courtyard, Montmartre, the Seine bridges, and the hidden passages all meet those three conditions, which is exactly why most of my sessions happen there.</p><p>Here is my shortlist by atmosphere, before we explore each one:</p><ul><li><strong>Iconic and grand</strong>: the Trocadero esplanade at sunrise.</li><li><strong>Elegant and artistic</strong>: the Louvre pyramid and its arcades.</li><li><strong>Romantic village</strong>: the lanes and steps of Montmartre.</li><li><strong>Classic Parisian</strong>: the Seine and Pont Alexandre III.</li><li><strong>Calm and hidden</strong>: Palais-Royal and the Marais courtyards.</li></ul><img src=\"/assets/paris-eiffel-tower-photoshoot-01.jpg\" alt=\"Stylish woman in a beret on a love lock bridge over the Seine, one of the best photo spots in Paris by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>The Trocadero and the Eiffel Tower</h2><p>The Trocadero gives you the most direct view of the Eiffel Tower, which makes it the most requested location for an <a href=\"/portfolio/eiffel-tower\">Eiffel Tower photo session</a>. Arrive at sunrise and you will have the marble terrace almost to yourself, with soft golden light washing over the monument.</p><p>If you want fewer tourists in the frame, walk down toward the fountains or cross to the gardens on the river side. The angles are lower, the crowds are thinner, and the photos feel far more intimate.</p><h2>The Louvre Courtyard and the Arcades</h2><p>The Louvre works at almost any hour because the architecture does the heavy lifting. The glass pyramid adds a modern contrast, while the stone arcades of the Cour Carree create natural frames and soft, even light that flatters everyone. It is also one of the rare grand locations that stays beautiful on a rainy day.</p><h2>Montmartre and the Sacre-Coeur Steps</h2><p>Montmartre still feels like a village. Cobbled lanes, ivy covered facades, and the white domes of the Sacre-Coeur give your gallery a completely different mood from the grand monuments. Early morning is the secret here: the light is gentle, the streets are empty, and the bakeries are just opening.</p><img src=\"/assets/paris-instagrammable-photoshoot-09.jpg\" alt=\"Woman smiling in front of the Sacre-Coeur basilica in Montmartre, a favorite Paris photo spot by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>The Seine, Pont Alexandre III, and the Bridges</h2><p>The river is the spine of the city, and its bridges are open air studios. Pont Alexandre III, with its gilded statues and ornate lamps, is the most elegant of them all. Pont de Bir-Hakeim offers those famous repeating steel columns, with the Eiffel Tower rising in the background.</p><p>At golden hour, the stone quays along the water turn warm and soft. Couples especially love this setting, and you can see that mood throughout my <a href=\"/portfolio/couples\">couple sessions in Paris</a>.</p><h2>Hidden Courtyards: Palais-Royal and the Marais</h2><p>When you want calm, head to the striped columns and tidy gardens of the Palais-Royal, or get lost in the courtyards of the Marais. These places rarely appear on postcards, yet they often produce my clients' favorite images. You can see more of this mood in my <a href=\"/portfolio/instagrammable-paris\">instagrammable Paris album</a>.</p><h2>How to Plan Your Paris Shoot</h2><p>Now that you know the best photo spots in Paris, pick two or three that sit close together instead of racing across the city. Check the light for your time of day, and read my guide on <a href=\"/blog/when-to-shoot-eiffel-tower\">the best time to shoot at the Eiffel Tower</a> before you lock your schedule.</p><p>If you would rather skip the planning entirely, that is exactly <a href=\"/about\">what I do for my clients</a>. I build the route, time the light, and guide you from the first frame to the last one. The most booked version is my <a href=\"/experiences/eiffel-tower-photographer\">Eiffel Tower photoshoot</a>, built around the classic spots from this guide.</p>",
+      "bodyFormat": "html",
+      "imageOriginal": "https://media.sabshots.com/blog/1781213435740-zp5z9x.jpg",
+      "imagePath": "blog/1781213435740-zp5z9x.jpg",
+      "imageCrop": {
+        "x": 0,
+        "y": 11.547619047619047,
+        "width": 100,
+        "height": 45
+      },
+      "updatedAt": "2026-06-11T22:33:53.967Z",
+      "imageAlt": "Woman eating a strawberry at the Carette cafe terrace, one of the best photo spots in Paris by SabShots",
+      "keyword": "photo spots in paris",
+      "metaDescription": "Discover the best photo spots in Paris, from the Trocadero at sunrise to hidden courtyards, with tips from a local photographer to plan your own shoot."
+    },
+    {
+      "slug": "when-to-shoot-eiffel-tower",
+      "title": "Eiffel Tower Photos: The Best Time to Shoot",
+      "tag": "Tips",
+      "readTime": "4 min read",
+      "author": "Yassir",
+      "image": "https://media.sabshots.com/crops/1781212991938-1gygvu.jpg",
+      "excerpt": "The best times of day to photograph the Eiffel Tower, and how to avoid the crowds.",
+      "body": "<p>Light decides everything in photography, and no monument proves it like the <strong>Eiffel Tower</strong>. The same spot can feel flat at noon and absolutely magical at sunrise. As a local Paris photographer, here is exactly when I schedule my sessions, window by window, and what each moment of the day gives you.</p><h2>When Is the Best Time to Shoot the Eiffel Tower?</h2><p>The best time to photograph the Eiffel Tower is the first hour after sunrise, when the light is warm, the Trocadero is nearly empty, and the iron glows softly. Blue hour, which starts right after sunset, is the second magic window, when the city lights switch on under a deep blue sky.</p><p>In short, the day offers four great windows:</p><ul><li><strong>Sunrise</strong>: empty terraces, soft golden light, and total calm.</li><li><strong>Golden hour</strong>: warm tones and long, flattering shadows.</li><li><strong>Blue hour</strong>: a cinematic sky and glowing street lamps.</li><li><strong>After dark</strong>: the tower sparkles for five minutes every hour.</li></ul><img src=\"/assets/paris-eiffel-tower-photoshoot-02.jpg\" alt=\"Elegant woman in white on a sunny Seine riverside terrace with the Eiffel Tower behind her in Paris by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>Before Sunrise: The Golden Window</h2><p>I meet most of my clients about twenty minutes before the sun comes up. We start while the city is still waking, which means clean backgrounds, quiet streets, and that soft pink light photographers chase all year. By the time the first tour groups arrive, we already have the strongest images of the day.</p><p>This window is especially precious in summer, when the crowds grow fast. In winter, sunrise is later and kinder to your schedule, which makes the season surprisingly good for a relaxed session.</p><h2>Golden Hour: Warm Light, Long Shadows</h2><p>The last hour before sunset wraps the city in warm amber. The terraces are busier than at dawn, but the atmosphere is lively and the light is generous. It is a beautiful window for natural, candid walking shots along the Seine, like the ones in my <a href=\"/portfolio/eiffel-tower\">Eiffel Tower album</a>.</p><h2>Blue Hour: Moody and Cinematic</h2><p>Right after sunset, the sky turns a deep, saturated blue and the monument lights come on. This short window lasts around twenty five minutes, and it produces the most cinematic images of the day. Evening sessions feel intimate, elegant, and a little more dressed up.</p><p>Once full darkness settles, the famous sparkles take over. They run for five minutes at the start of every hour, and they read beautifully on camera when we keep a little distance and let the whole silhouette fill the frame. I always build the evening route so we are standing in the right spot a few minutes early.</p><img src=\"/assets/paris-eiffel-tower-photoshoot-03.jpg\" alt=\"Glamorous woman in black posing in front of the golden illuminated Eiffel Tower at night in Paris by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>Which Times Should You Avoid?</h2><p>The middle of the day is the hardest window. The overhead sun creates harsh shadows on faces, and the esplanades are at their busiest between late morning and late afternoon. If midday is your only option, we simply move to shaded streets and covered angles nearby, where the light stays soft.</p><p>Weekends and holiday periods deserve the same caution. Saturday afternoons in summer can turn the most famous viewpoints into a queue, while a Tuesday at dawn feels like a private city. If your travel dates are flexible, a weekday morning will always give you the calmest experience and the cleanest backgrounds.</p><h2>The Best Viewpoints Beyond the Trocadero</h2><p>The Trocadero is iconic, but it is far from the only angle. Pont de Bir-Hakeim gives you dramatic steel arches, Rue de l'Universite offers a quiet street view framed by Haussmann facades, and the Champ de Mars lawns work beautifully for picnics and family moments.</p><p>For a wider tour of my favorite locations, read my guide to <a href=\"/blog/best-photo-spots-in-paris\">the best photo spots in Paris</a>. And when you are ready to plan your own morning or evening shoot, my article on <a href=\"/blog/how-to-prepare-paris-session\">how to prepare your Paris session</a> walks you through every step. And if you want me behind the camera, my <a href=\"/experiences/eiffel-tower-photographer\">Eiffel Tower photoshoot</a> page shows how a session works.</p>",
+      "bodyFormat": "html",
+      "imageOriginal": "https://media.sabshots.com/blog/1781212980722-fqqv27.jpg",
+      "imagePath": "blog/1781212980722-fqqv27.jpg",
+      "imageCrop": {
+        "x": 0,
+        "y": 20.239868099138388,
+        "width": 100,
+        "height": 45.23454951600894
+      },
+      "updatedAt": "2026-06-11T22:33:53.967Z",
+      "imageAlt": "Woman in a checked blazer by the Seine with the Eiffel Tower under a blue Paris sky by SabShots",
+      "keyword": "eiffel tower",
+      "metaDescription": "Learn the best time to photograph the Eiffel Tower, from a quiet sunrise at the Trocadero to the evening sparkles, and avoid the crowds during your shoot."
+    },
+    {
+      "slug": "how-to-prepare-paris-session",
+      "title": "Your Paris Session: How to Prepare Like a Pro",
+      "tag": "Guide",
+      "readTime": "4 min read",
+      "author": "Yassir",
+      "image": "https://media.sabshots.com/crops/1781213077774-79xrc3.jpg",
+      "excerpt": "Simple steps to get the most out of your photo session in Paris.",
+      "body": "<p>A great <strong>Paris session</strong> is never an accident. The relaxed, effortless photos you see in my portfolio are the result of a few simple decisions made before anyone picks up a camera. Here is the exact preparation I walk every client through, so your shoot feels easy from the very first minute.</p><h2>How Do You Prepare for a Paris Session?</h2><p>Preparing a Paris session comes down to four choices: pick locations that sit close together, plan outfits that flatter you and match the setting, schedule the session around the best light, and share a few reference images with your photographer. Settle those four points and the day almost runs itself.</p><p>Use this checklist as your starting point:</p><ul><li><strong>Locations</strong>: two or three spots within a short walk of each other.</li><li><strong>Outfits</strong>: one main look, plus one optional change.</li><li><strong>Timing</strong>: sunrise or the hour before sunset whenever possible.</li><li><strong>References</strong>: three to five photos you love, sent in advance.</li><li><strong>Comfort</strong>: shoes you can actually walk in.</li></ul><img src=\"/assets/paris-couple-photoshoot-03.jpg\" alt=\"Couple twirling on a quiet Paris street with the Eiffel Tower behind them during a photo session by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>Choose Your Locations in Advance</h2><p>Paris is dense with beauty, and that is precisely the trap. Trying to cover the whole city in one shoot means spending your energy in taxis instead of in front of the camera. I always suggest one iconic backdrop and one quieter street nearby, a pairing you can explore in my guide to <a href=\"/blog/best-photo-spots-in-paris\">the best photo spots in Paris</a>.</p><h2>Plan Your Outfits Carefully</h2><p>Choose clothes that make you feel like the best version of yourself, then check them against the backdrop. Soft neutrals, deep tones, and long fabrics that move in the wind photograph beautifully here. My full <a href=\"/blog/what-to-wear-paris-photoshoot\">Paris photoshoot outfit guide</a> covers colors, couples, and every season in detail.</p><p>If you want a second look, keep the change simple and plan where it happens. A coat that comes on or off, or a different pair of shoes, transforms the gallery without costing you twenty minutes in a cafe bathroom. One main outfit with one easy variation is the sweet spot for a two location shoot.</p><h2>Time Your Paris Session Right</h2><p>Light shapes the entire mood of your gallery. Sunrise gives you empty streets and soft tones, while the hour before sunset adds warmth and golden backlight. Whenever your schedule allows it, build the rest of your day around that window rather than squeezing the shoot between other plans.</p><img src=\"/assets/paris-street-lifestyle-photoshoot-15.jpg\" alt=\"Woman in a cream suit waiting in an ornate Parisian doorway, an outfit prepared for a Paris photo session by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>Send References Before the Shoot</h2><p>Words are vague, images are precise. Three to five photos that match the mood you want tell me more than a long message ever could. They help me prepare angles, locations, and direction, so that on the day we simply enjoy the walk while the plan unfolds on its own.</p><p>It also helps to mention how you feel in front of a camera. Most of my clients describe themselves as not photogenic, and they are always wrong. Knowing that in advance lets me lead with movement and conversation instead of stiff poses, which is exactly how the natural images happen.</p><p>Finally, agree on a weather plan. Paris rain is usually light and short, and a covered passage or an arcade can save the session beautifully. Deciding in advance that we either embrace umbrellas or shift by an hour removes the only real stress the city can throw at us.</p><h2>What Happens After the Session?</h2><p>Once we finish, I select the strongest images and carefully edit and retouch each one. Your final photos usually arrive the same day through a private online gallery, ready to download and share, and I confirm the exact timing when you book. The full experience, from the first message to the delivery, is described on my <a href=\"/about\">about page</a>. You can also browse my <a href=\"/experiences\">Paris photoshoot experiences</a> to pick the session that fits your plans.</p><p>Prepare these few things, and your session becomes what it should be: a beautiful walk through Paris with photos to prove it.</p>",
+      "bodyFormat": "html",
+      "imageOriginal": "https://media.sabshots.com/blog/1781213068736-hlyvwr.jpg",
+      "imagePath": "blog/1781213068736-hlyvwr.jpg",
+      "imageCrop": {
+        "x": 0,
+        "y": 34.10472015982348,
+        "width": 100,
+        "height": 42.266750156543516
+      },
+      "updatedAt": "2026-06-11T22:33:53.967Z",
+      "imageAlt": "Woman in a black blazer on a green bench near the Eiffel Tower during her Paris session by SabShots",
+      "keyword": "paris session",
+      "metaDescription": "Plan your Paris session with confidence: locations, outfits, timing, and simple local tips so your photoshoot feels easy, natural, and stress free."
+    },
+    {
+      "slug": "instagrammable-paris-guide",
+      "title": "Instagrammable Paris: A Local Photo Guide",
+      "tag": "Guide",
+      "readTime": "4 min read",
+      "author": "Yassir",
+      "image": "https://media.sabshots.com/crops/1781213137231-pusy1w.jpg",
+      "excerpt": "Discover the most Instagram-worthy and aesthetic photo spots in Paris, from pastel streets to rooftop views, for a feed that turns heads.",
+      "body": "<p>Some cities photograph well. <strong>Instagrammable Paris</strong> is another level entirely: pastel streets, gilded bridges, cafe terraces, and grand stone facades, all within a few metro stops. As a local photographer, I spend my weeks hunting these backdrops for my clients. Here are the spots that perform every single time.</p><h2>What Makes a Paris Photo Truly Shareable?</h2><p>A truly shareable Paris photo combines a recognizable backdrop, clean morning light, and one strong subject, which is you. The most instagrammable Paris locations all share those ingredients: they are visually bold, easy to frame, and they read instantly as Paris even on a small phone screen.</p><p>Keep this simple recipe in mind at every stop:</p><ul><li><strong>One hero element</strong>: a bridge, a facade, a terrace, never all at once.</li><li><strong>Soft light</strong>: early morning or the hour before sunset.</li><li><strong>A pop of contrast</strong>: an outfit tone that separates you from the background.</li><li><strong>Space to breathe</strong>: step away from the crowd, not into it.</li></ul><img src=\"/assets/paris-instagrammable-photoshoot-02.jpg\" alt=\"Woman beside the glowing Louvre Pyramid at golden sunset, an aesthetic instagrammable Paris photo spot by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>The Most Instagrammable Paris Streets</h2><p>Rue Cremieux is the famous one, a row of pastel houses that looks painted for the camera. Beyond it, the cobbled lanes of Montmartre, the courtyards of the Marais, and the bookshop corners of the Latin Quarter all deliver that effortless Parisian texture without the queue.</p><p>Go early. These streets are residential and intimate, and before nine in the morning you will often have them entirely to yourself. A quiet frame is what separates an effortless shot from one that looks fought for, and in Paris the difference is simply the hour on your watch.</p><p>One local courtesy matters here: these are people's homes. We keep voices low, leave doorsteps as we found them, and move on after a few minutes. The neighborhoods stay welcoming because visitors treat them well, and the photos lose nothing for it.</p><h2>Pont Alexandre III: The Most Elegant Bridge</h2><p>Golden statues, ornate lamps, and the Grand Palais behind you. Pont Alexandre III is the most photogenic bridge in the city, and it works from every angle, in every season. At sunrise the stone turns champagne gold, and the view down the Seine becomes a postcard you happen to be standing in. Come on a weekday morning and you will share it with a handful of joggers at most.</p><h2>Cafe Terraces and Covered Passages</h2><p>The classic Parisian terrace, with its rattan chairs and marble tables, is an icon for a reason. Order a coffee, sit naturally, and let the scene do the work. When the weather turns, the covered passages like Galerie Vivienne offer warm light, mosaic floors, and a completely different aesthetic.</p><img src=\"/assets/paris-instagrammable-photoshoot-19.jpg\" alt=\"Woman on green stools outside a specialty coffee shop, a cozy instagrammable Paris cafe scene by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>Rooftops and Elevated Views</h2><p>For skyline shots, the terraces of the big department stores near Opera are free and spectacular, with rooftops stretching toward the Eiffel Tower. The steps of Montmartre give you that layered view over the city, especially beautiful in the late afternoon haze.</p><p>Elevated views reward patience. Give yourself fifteen quiet minutes up there instead of a rushed photo at the railing, and watch how the light changes the rooftops. The difference between a quick snapshot and a frame you print is almost always those few extra minutes.</p><h2>Bring the Look Together</h2><p>Backdrops are only half of the photo. The other half is how you appear in it, and a little planning goes a long way. My <a href=\"/blog/what-to-wear-paris-photoshoot\">guide on what to wear for a Paris photoshoot</a> breaks down the colors and fabrics that photograph best at each location.</p><p>You can see how all of these spots look in real sessions in my <a href=\"/portfolio/instagrammable-paris\">instagrammable Paris portfolio</a>, and explore even more locations in my guide to <a href=\"/blog/best-photo-spots-in-paris\">the best photo spots in Paris</a>. And when you want these frames with you in them, my <a href=\"/experiences/instagram-photographer-paris\">Instagram photoshoot in Paris</a> covers the whole route in one session.</p>",
+      "bodyFormat": "html",
+      "imageOriginal": "https://media.sabshots.com/blog/1781213130173-v7c8j6.jpg",
+      "imagePath": "blog/1781213130173-v7c8j6.jpg",
+      "imageCrop": {
+        "x": 0,
+        "y": 50.08955875928353,
+        "width": 100,
+        "height": 42.201834862385326
+      },
+      "updatedAt": "2026-06-11T22:33:53.967Z",
+      "imageAlt": "Woman in a beige trench coat walking between Haussmann facades toward the Eiffel Tower in instagrammable Paris by SabShots",
+      "keyword": "instagrammable paris",
+      "metaDescription": "Discover the most instagrammable Paris spots, from pastel Rue Cremieux to Pont Alexandre III, with tips from a local photographer for a feed that stands out."
+    },
+    {
+      "slug": "what-to-wear-paris-photoshoot",
+      "title": "Paris Photoshoot Outfits: What to Wear",
+      "tag": "Tips",
+      "readTime": "4 min read",
+      "author": "Yassir",
+      "image": "https://media.sabshots.com/crops/1781213289330-atznew.jpg",
+      "excerpt": "Outfit tips to look your best and feel comfortable during your Paris session.",
+      "body": "<p>Clients ask me about outfits more than anything else, and for good reason. The right clothing can elevate a <strong>Paris photoshoot</strong> from nice to unforgettable, while the wrong choice quietly fights every frame. After hundreds of sessions across the city, here is the advice I give before every single shoot.</p><h2>What Should You Wear for a Paris Photoshoot?</h2><p>For a Paris photoshoot, wear simple, well fitted clothing in soft neutrals or deep tones, avoid large logos and busy patterns, and choose fabrics that move, like long dresses, skirts, and tailored coats. The city's stone facades are beige and gray, so your outfit should contrast gently rather than blend in.</p><p>The essentials, in one list:</p><ul><li><strong>Colors</strong>: cream, black, navy, burgundy, camel, and soft pastels.</li><li><strong>Fabrics</strong>: flowing dresses, wool coats, structured blazers.</li><li><strong>Avoid</strong>: neon shades, big logos, and complicated prints.</li><li><strong>Fit</strong>: tailored beats trendy, comfort beats everything.</li></ul><img src=\"/assets/paris-street-lifestyle-photoshoot-16.jpg\" alt=\"Man in a tailored black coat, hood, and leather gloves against an ochre Paris wall, bold styling for a Paris photoshoot by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>The One Rule That Always Works</h2><p>If you hesitate between two outfits, pick the simpler one. Photos age the way clothes do, and simple silhouettes stay timeless long after trends fade. You should also feel completely at ease: if you keep adjusting a waistband or a strap, the tension shows in your shoulders and your smile.</p><p>Try the full outfit at home before the trip, with the exact shoes and accessories. Walk around in it, sit down, raise your arms. Anything that pinches or slips at home will do it twice as much on the cobblestones, and you will feel the difference in every photo.</p><h2>The Paris Color Palette</h2><p>Think of the city as your color chart. Cream and camel glow against dark ironwork, black looks sharp on the grand avenues, and burgundy or emerald add richness at the cafe terraces. A red coat in front of a gray Haussmann facade is the single most reliable statement in the city.</p><h2>How to Coordinate Couple Outfits</h2><p>Coordinate, never match. Choose one shared palette of two or three tones and let each person dress within it. If she wears a long cream dress, he looks perfect in navy or charcoal, not in the same cream. You can see how this plays out in my <a href=\"/portfolio/couples\">couple sessions in Paris</a>.</p><img src=\"/assets/paris-couple-photoshoot-05.jpg\" alt=\"Couple in coordinated olive outfits on a Parisian street with the Eiffel Tower behind, styling for a Paris photoshoot by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>Season by Season Advice</h2><p>Spring asks for light layers and soft colors, and summer for breathable fabrics that move in the breeze. Autumn is the season of trench coats and warm tones, and winter rewards long wool coats, scarves, and gloves that actually keep you warm between locations. Comfort always photographs better than bravery.</p><p>The same logic applies to families and groups: one shared palette, different pieces for each person, and layers you can adjust as the day warms up. A family dressed in cream, camel, and soft blue looks intentional without looking like a uniform.</p><h2>Shoes, Comfort, and Final Details</h2><p>We walk during a session, often on cobblestones, so bring shoes you trust. Many clients carry elegant heels in a tote and switch only for the key shots. Keep jewelry minimal, bring a small mirror for quick checks, and skip anything you would constantly readjust.</p><p>Think about your hands as well. A coffee cup, a small bouquet, or a structured handbag gives you something natural to hold and instantly relaxes a pose. A plain tote can carry water, the backup shoes, and a light layer, then disappear behind a lamppost when the camera comes up.</p><p>Once your outfit is settled, the rest of the preparation is simple. My guide on <a href=\"/blog/how-to-prepare-paris-session\">how to prepare your Paris session</a> covers locations, timing, and everything that happens after the shoot. If you are still choosing your session, my <a href=\"/experiences\">photoshoot experiences in Paris</a> show what each one includes. Dress simply, walk comfortably, and let Paris handle the rest of the styling.</p>",
+      "bodyFormat": "html",
+      "imageOriginal": "https://media.sabshots.com/blog/1781213282466-8y8j38.jpg",
+      "imagePath": "blog/1781213282466-8y8j38.jpg",
+      "imageCrop": {
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 100
+      },
+      "updatedAt": "2026-06-11T22:33:53.967Z",
+      "imageAlt": "Models in a white two-piece and a blue leaf-print trench coat, outfit inspiration for a Paris photoshoot by SabShots",
+      "keyword": "paris photoshoot",
+      "metaDescription": "Plan the perfect Paris photoshoot outfit: the colors that flatter on camera, how couples can coordinate, season by season advice, and mistakes to avoid."
+    },
+    {
+      "slug": "how-to-propose-in-paris",
+      "title": "How to Propose in Paris: A Local's Guide",
+      "tag": "Guide",
+      "readTime": "3 min read",
+      "author": "Yassir",
+      "keyword": "propose in paris",
+      "metaDescription": "Plan how to propose in Paris with this local guide: the best spots, sunrise or evening sparkles, a discreet photographer, and timing that makes it perfect.",
+      "excerpt": "A local guide to planning the perfect Paris proposal, from choosing the spot to capturing the exact moment.",
+      "image": "https://media.sabshots.com/crops/1781270340358-kido02.jpg",
+      "imageAlt": "Couple at a candlelit proposal table with roses by the Seine facing the Eiffel Tower, ready to propose in Paris by SabShots",
+      "bodyFormat": "html",
+      "draft": false,
+      "body": "<p>You have the ring, you have the person, and you have chosen the most romantic city on earth. Now you need a plan to <strong>propose in Paris</strong> without stress, crowds, or a blurry phone photo as your only memory. As a photographer who shoots surprise proposals here every season, this is the exact playbook I share with my clients.</p><h2>What Is the Best Way to Propose in Paris?</h2><p>The best way to propose in Paris is to pick one iconic spot, book it for the right hour, and hire a discreet photographer who knows where to stand. Sunrise at the Trocadero gives you privacy and soft light, while the evening sparkles of the Eiffel Tower add pure drama to the moment.</p><p>Before we go deeper, here is the short checklist I give every client:</p><ul><li><strong>The spot</strong>: Trocadero, the Seine quays, or a quiet bridge view.</li><li><strong>The hour</strong>: sunrise for privacy, blue hour for the lights.</li><li><strong>The photographer</strong>: briefed, hidden, and in position early.</li><li><strong>The signal</strong>: one simple gesture that tells me you are about to kneel.</li><li><strong>The plan B</strong>: a covered option in case of heavy rain.</li></ul><img src=\"/assets/paris-proposal-photoshoot-03.jpg\" alt=\"Boyfriend on one knee at the Trocadero with the best Eiffel Tower view, the classic way to propose in Paris by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>Choosing the Spot: Trocadero, Seine, or Hidden Gem</h2><p>The Trocadero esplanade is the classic for a reason: the Eiffel Tower fills the frame and the marble terrace feels like a stage. If you want something more intimate, the lower quays of the Seine offer the same view with fewer people, and small bridges like Pont de Bir-Hakeim add structure and depth to the photos.</p><p>For maximum privacy, I sometimes set up a candlelit scene by the river at night, with roses and the glowing tower in the background. It takes more preparation, and it is worth every minute of it.</p><p>The season matters less than people think. Spring and summer give you flowers and long evenings, autumn wraps the quays in warm colors, and winter means empty terraces and dramatic skies. I shoot proposals all year, and every season has produced some of my favorite images.</p><h2>Timing Is Half of the Magic</h2><p>At sunrise the city is yours: empty terraces, soft golden light, and room to breathe after the yes. After dark, the tower sparkles for five minutes at the start of every hour, which gives us a precise, spectacular window to aim for. Both work beautifully, and I will help you choose based on your day and your story. My guide on <a href=\"/blog/when-to-shoot-eiffel-tower\">the best time to shoot at the Eiffel Tower</a> explains each light window in detail.</p><img src=\"/assets/paris-proposal-photoshoot-02.jpg\" alt=\"Man kneeling with a ring box as his girlfriend reacts at the Trocadero, a surprise proposal in Paris by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>How the Photographer Stays Invisible</h2><p>We prepare everything on WhatsApp before you arrive: the exact spot, where I will stand, and the signal you will give. On the day, I look like one more tourist taking photos. Your partner will not notice me until the ring is out, and by then I have already captured the kneel, the reaction, and the tears.</p><p>Right after the yes, we do a short celebration shoot while the emotion is real. You can see how these moments look in my <a href=\"/portfolio/proposals\">Paris proposal photo sessions</a>.</p><h2>The Details People Forget</h2><p>Keep the ring in a pocket your partner never touches. Tell the restaurant afterwards, not before, so nobody spoils the surprise. Think about what you will both wear, because these photos last forever, and my <a href=\"/blog/what-to-wear-paris-photoshoot\">Paris photoshoot outfit guide</a> makes that part easy. Finally, eat something before, because the nerves are real.</p><p>Have a weather plan as well. Paris rain is usually light and brief, and a covered passage or a bridge arch can save the moment beautifully, but deciding the backup in advance means nothing can shake you on the day.</p><p>Plan the spot, the hour, and the photographer, and the only thing left to do is ask the question. My <a href=\"/experiences/surprise-proposal-paris\">surprise proposal photoshoot</a> page explains how I plan and capture the whole moment. Paris handles the rest.</p>",
+      "updatedAt": "2026-06-12T13:19:03.400Z",
+      "imageCrop": {
+        "x": 0,
+        "y": 47.67271205357142,
+        "width": 100,
+        "height": 37.51171875
+      },
+      "imageOriginal": "/assets/paris-proposal-photoshoot-04.jpg"
+    },
+    {
+      "slug": "birthday-photoshoot-paris",
+      "title": "Birthday Photoshoot in Paris: Ideas and Spots",
+      "tag": "Tips",
+      "readTime": "4 min read",
+      "author": "Yassir",
+      "keyword": "birthday photoshoot",
+      "metaDescription": "Plan a birthday photoshoot in Paris that feels like a celebration: champagne breakfasts, Eiffel Tower portraits, golden hour ideas, and night out coverage.",
+      "excerpt": "Ideas and locations to celebrate your birthday in Paris with photos that feel like the party.",
+      "image": "/assets/paris-instagrammable-photoshoot-01.jpg",
+      "imageAlt": "Woman enjoying a champagne breakfast on a balcony with an Eiffel Tower view, a dream birthday photoshoot in Paris idea by SabShots",
+      "bodyFormat": "html",
+      "draft": false,
+      "body": "<p>Spending your birthday in Paris already feels special, and a <strong>birthday photoshoot</strong> turns that day into images you will keep long after the cake is gone. Whether you are celebrating solo, with your partner, or with a group of friends, here is how I plan birthday sessions that feel like the party, not like an appointment.</p><h2>What Does a Birthday Photoshoot in Paris Look Like?</h2><p>A birthday photoshoot in Paris is a one to two hour session built around your celebration: portraits at the Eiffel Tower or the Louvre, champagne on a terrace, balloons if you like them, and candid moments of you simply enjoying your day. The photos usually arrive the same day, often ready to post before the celebration is over.</p><p>The ideas my clients love most:</p><ul><li><strong>Champagne breakfast</strong>: a balcony or terrace with an Eiffel Tower view.</li><li><strong>Golden hour portraits</strong>: warm light on the bridges and quays.</li><li><strong>Cafe celebration</strong>: pastries, candles, and a classic Parisian terrace.</li><li><strong>Night out coverage</strong>: dinner, drinks, and the city lights after dark.</li></ul><img src=\"https://media.sabshots.com/nightclubs/1781191610795-95pota.jpg\" alt=\"Man in a sparkling cream suit pouring champagne at a Paris bar, birthday photoshoot energy after dark by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><p>The session adapts to your celebration, not the other way around. Solo travelers often book a portrait hour before meeting friends for dinner. Couples turn it into a date with a camera. Groups bring the laughter, and I capture the toasts, the hugs, and the moments between the poses.</p><h2>Morning Celebrations: Soft Light and Empty Streets</h2><p>If your birthday plan involves brunch and monuments, book the session early. The light is gentle, the famous spots are quiet, and you get the rest of the day to celebrate. A morning shoot also means your gallery can be edited and delivered while your birthday week is still going.</p><p>Props are welcome and they photograph wonderfully when they stay simple. A bouquet, gold number balloons, a small cake with a candle, or just a glass of champagne is enough. I will tell you honestly what works on camera and what only gets in the way of the photos.</p><h2>Golden Hour and the Eiffel Tower</h2><p>For a more glamorous mood, the hour before sunset wraps Paris in warm gold, and the Eiffel Tower becomes the perfect backdrop for the photos you will frame. Check my guide to <a href=\"/blog/best-photo-spots-in-paris\">the best photo spots in Paris</a> to pick the setting that matches your style, from grand esplanades to hidden courtyards.</p><h2>Birthday Nights: Dinners, Clubs, and City Lights</h2><p>Some birthdays only really start after dark. I also cover evening celebrations, from elegant dinners to full nights out, working with the real light of the room so the photos keep the atmosphere you actually lived. You can see that energy in my <a href=\"/portfolio/nightclubs\">Paris nightlife photography album</a>.</p><p>For dinners, I work quietly around the table so the evening keeps its rhythm, and nobody ends up posing over a cold plate. For clubs and parties, I follow the energy of the room and catch the dance floor, the toasts, and the friends you came with. That side of the night is what my <a href=\"/experiences/event-photographer-paris\">event photography in Paris</a> page covers.</p><h2>Make It Effortless</h2><p>Tell me your date, your group size, and the mood you want on WhatsApp, and I will suggest a route, a time, and outfit ideas. If you are planning a surprise for someone else, even better: I love being part of the secret. For styling help, my <a href=\"/blog/what-to-wear-paris-photoshoot\">outfit guide for a Paris photoshoot</a> covers colors and fabrics that photograph beautifully.</p><p>Birthdays come once a year, and this city knows how to celebrate them. Whether you turn twenty five or sixty, alone or surrounded, bring the joy and the outfit you feel amazing in, and I will make sure you can relive every minute of it in the photos.</p>",
+      "updatedAt": "2026-06-12T12:07:16.407Z"
+    },
+    {
+      "slug": "solo-photoshoot-paris",
+      "title": "Solo Photoshoot in Paris: Why and How to Book",
+      "tag": "Guide",
+      "readTime": "3 min read",
+      "author": "Yassir",
+      "keyword": "solo photoshoot",
+      "metaDescription": "Book a solo photoshoot in Paris with confidence: the best spots, real posing help for non models, outfit tips, and why your trip deserves proper photos.",
+      "excerpt": "Traveling alone is no reason to come home without great photos of yourself in Paris.",
+      "image": "https://media.sabshots.com/crops/1781301686300-xih9am.jpg",
+      "imageAlt": "Woman in a striped sweater posing with the Eiffel Tower behind her during a solo photoshoot in Paris by SabShots",
+      "bodyFormat": "html",
+      "draft": false,
+      "body": "<p>You planned the trip, you crossed the world, and the only photos of you in Paris are mirror selfies and a stranger's blurry attempt. A <strong>solo photoshoot</strong> fixes that in one relaxed hour. Solo travelers are some of my favorite clients to shoot, and this guide answers everything they ask me before booking.</p><h2>Why Book a Solo Photoshoot in Paris?</h2><p>A solo photoshoot gives you professional photos of yourself in the world's most photogenic city, without depending on anyone else's camera skills. It works for travelers marking a milestone, creators feeding their content, professionals updating their image, and anyone who simply wants proof that they were here, looking exactly like themselves.</p><p>Many of my solo clients book the session as a gift to themselves: a new decade, a new job, a divorce survived, a dream trip finally taken. Walking through Paris with someone whose only job is to make you look and feel great is a surprisingly powerful way to celebrate it.</p><p>Here is what a typical session includes:</p><ul><li><strong>Two or three spots</strong> close together, chosen for your style.</li><li><strong>Full posing direction</strong>, so you never feel lost in front of the lens.</li><li><strong>A mix of portraits and candids</strong>, walking, sitting, laughing.</li><li><strong>Edited photos usually delivered the same day</strong>, ready to share.</li></ul><img src=\"/assets/paris-instagrammable-photoshoot-13.jpg\" alt=\"Woman seated on stone steps at the Palais de Tokyo during a solo photoshoot in Paris by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>\"I Am Not Photogenic\": Read This First</h2><p>Almost every solo client says this, and almost every one of them is wrong. Stiff photos come from standing still and guessing, not from your face. I direct with movement and conversation: walk toward me, fix your jacket, look at the rooftops, laugh at my terrible joke. The in-between frames are where you look most like yourself, and that is the point.</p><p>And if posing alone in public feels intimidating, know that it fades within the first ten minutes. We start in a quiet spot, away from the crowds, and by the time we reach the famous backdrops you will have stopped noticing the camera entirely. Nobody in Paris looks twice at a photoshoot, the city sees hundreds of them every day.</p><h2>The Best Spots When You Are Solo</h2><p>Grand backdrops like the Eiffel Tower and the Louvre work beautifully, and so do the quieter settings: stone steps, cafe terraces, cobbled lanes, and striking doorways. Solo frames love a strong background, so I often mix one icon with one textured street. My guide to <a href=\"/blog/best-photo-spots-in-paris\">the best photo spots in Paris</a> shows the full range, and my <a href=\"/portfolio/street-photography\">street style photoshoot album</a> shows how editorial a solo session can look.</p><p>If sunrise feels too early for your holiday rhythm, golden hour is the elegant alternative. The streets are livelier, but the warm light flatters every skin tone, and the cafe terraces give us natural places for seated portraits with a drink in hand.</p><img src=\"/assets/paris-street-lifestyle-photoshoot-12.jpg\" alt=\"Woman in leopard trousers and red heels by Paris street signs, a bold solo photoshoot look by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>How to Prepare Without Overthinking It</h2><p>Choose one outfit that feels like the best version of you, bring one optional change, and wear shoes that survive cobblestones. Sunrise gives you empty streets and soft light, which most solo travelers prefer. The rest of the preparation takes five minutes with my article on <a href=\"/blog/how-to-prepare-paris-session\">how to prepare your Paris session</a>.</p><p>Logistics stay simple when you are alone: we agree on one easy meeting point, usually a metro exit or a cafe, and the route is built so you finish near your next plan of the day. No waiting on anyone, no compromises on the spots, the whole session moves at your pace.</p><p>My <a href=\"/experiences/eiffel-tower-photographer\">Eiffel Tower photoshoot</a> is a favorite with solo travelers, and the route adapts easily to one person. Send me your dates and the mood you want on WhatsApp, and I will plan the route and the timing. You came to Paris on your own terms, and your photos should show it.</p>",
+      "updatedAt": "2026-06-12T22:01:27.331Z",
+      "imageCrop": {
+        "x": 0,
+        "y": 29.88095238095238,
+        "width": 100,
+        "height": 45
+      },
+      "imageOriginal": "/assets/paris-instagrammable-photoshoot-14.jpg"
+    },
+    {
+      "slug": "montmartre-photoshoot",
+      "title": "Montmartre Photoshoot: A Local's Guide",
+      "tag": "Guide",
+      "readTime": "3 min read",
+      "author": "Yassir",
+      "keyword": "montmartre photoshoot",
+      "metaDescription": "Discover the best Montmartre photoshoot spots, from the Sacre-Coeur steps to vine covered lanes, with local timing tips to skip the crowds and get the light.",
+      "excerpt": "The village on the hill is the most romantic backdrop in Paris, if you know when and where to shoot.",
+      "image": "https://media.sabshots.com/crops/1781301702063-ixu921.jpg",
+      "imageAlt": "Woman smiling in front of the Sacre-Coeur basilica during a Montmartre photoshoot in Paris by SabShots",
+      "bodyFormat": "html",
+      "draft": false,
+      "body": "<p>Montmartre does not look like the rest of Paris, and that is exactly why clients ask for it. A <strong>Montmartre photoshoot</strong> trades grand boulevards for cobbled lanes, ivy covered facades, staircases, and the white domes of the Sacre-Coeur floating above it all. Here is how I shoot the hill, as someone who knows it street by street.</p><h2>What Makes a Montmartre Photoshoot Special?</h2><p>A Montmartre photoshoot gives you the village side of Paris: intimate streets, painted shopfronts, vintage lampposts, and elevated views over the rooftops. It feels softer and more romantic than the monuments, which makes it perfect for couples, solo portraits, and anyone who wants images with character rather than postcards.</p><p>The hill also carries a story the camera loves. This is where the painters lived and worked, and the artist square still fills with easels every day. That bohemian texture shows up in the photos: hand painted signs, weathered shutters, and corners that have not changed in a century.</p><p>My favorite frames on the hill:</p><ul><li><strong>The Sacre-Coeur steps</strong>, with the basilica rising behind you.</li><li><strong>Rue de l'Abreuvoir</strong>, the prettiest curve in Paris.</li><li><strong>The vine covered corners</strong> around the old vineyard.</li><li><strong>The rooftop views</strong>, layered all the way to the skyline.</li><li><strong>Cafe terraces</strong> on the quieter side streets.</li></ul><h2>When to Shoot: The Hill Has Its Own Rules</h2><p>Montmartre wakes up late and fills up fast. Before nine in the morning, the lanes are nearly empty, the bakeries are opening, and the light slides softly between the buildings. By noon, the main spots are crowded. Early morning is non negotiable for clean frames, and the climb is also far more pleasant before the heat.</p><p>Weekdays beat weekends by a wide margin, and the seasons each bring something different. Spring softens the lanes with blossoms, summer gives long golden evenings on the steps, autumn turns the vineyard corners amber, and winter offers moody skies with the streets almost to yourself.</p><img src=\"/assets/paris-instagrammable-photoshoot-18.jpg\" alt=\"Woman walking a quiet cobbled street in Paris, the calm village mood you find on a Montmartre photoshoot by SabShots\" style=\"display:block;width:100%;height:auto;border-radius:16px;margin-left:auto;margin-right:auto;\"><h2>How I Build the Route</h2><p>We usually start high, at the basilica and the viewpoints, while the morning light is at its best, then wander down through the lanes as the village wakes up. The slope does the creative work: staircases add depth, curves lead the eye, and every corner changes the backdrop completely. One hour on the hill gives your gallery more variety than three flat locations elsewhere.</p><p>Dress for the terrain as much as for the camera. The cobbles and stairs ask for shoes you trust, and a coat or dress that moves looks wonderful on the slopes. Heels can come in a tote bag for the key frames, a trick my clients use on every hilly session.</p><h2>Pair It with the Icons</h2><p>Montmartre photographs like its own little world, so many clients combine it with a second session at the classics. If you want both moods, read my guide to <a href=\"/blog/best-photo-spots-in-paris\">the best photo spots in Paris</a> and the article on <a href=\"/blog/when-to-shoot-eiffel-tower\">the best time to shoot at the Eiffel Tower</a>, then we will build a plan that fits your days.</p><p>The practical combo works well in a single morning: we start on the hill at sunrise, shoot for an hour while it is quiet, then ride down to the Trocadero before the crowds arrive. Two completely different galleries, one relaxed morning, and the rest of your day stays free.</p><p>You can see the hill's mood inside my <a href=\"/portfolio/instagrammable-paris\">instagrammable Paris album</a>. The full session is described on my <a href=\"/experiences/montmartre-photographer\">Montmartre photoshoot</a> page. Send me your dates on WhatsApp, and I will meet you at the top with the route ready. Bring comfortable shoes, the stairs are part of the charm, and the view at the end earns every step.</p>",
+      "updatedAt": "2026-06-12T22:01:53.738Z",
+      "imageCrop": {
+        "x": 0,
+        "y": 30.833333333333336,
+        "width": 100,
+        "height": 45
+      },
+      "imageOriginal": "/assets/paris-instagrammable-photoshoot-09.jpg"
+    },
+    {
+      "slug": "louvre-photo-spots",
+      "title": "Louvre Photo Spots: A Local Photographer's Guide",
+      "tag": "Guide",
+      "readTime": "3 min read",
+      "author": "Yassir",
+      "image": "/assets/paris-instagrammable-photoshoot-02.jpg",
+      "imageAlt": "Woman beside the glowing Louvre Pyramid at golden sunset, an aesthetic instagrammable Paris photo spot by SabShots",
+      "excerpt": "The best frames at the Louvre are outdoors, around the palace, and five minutes apart. A local photographer shares the spots that always deliver.",
+      "body": "<p>The Louvre is the most photogenic museum on earth, and its best angles are outdoors, all around the palace. The best <strong>Louvre photo spots</strong> sit outside, around the pyramid and the courtyards. As a Paris photographer I work around the palace almost every week, and this guide gathers the corners that always deliver.</p>\n<p>Louvre photo spots are the locations around the museum where portraits work best: the glass pyramid and its reflections, the Cour Carree and its stone arches, the Arc du Carrousel, and the gardens that frame the palace. All of them are outdoors and within a five minute walk of each other.</p>\n<h2>Where Are the Best Louvre Photo Spots?</h2>\n<p>Every corner of the palace has a different personality, so the trick is knowing what each one gives you before you arrive. These are the six corners I recommend to every visitor.</p>\n<ul>\n<li><strong>The glass pyramid.</strong> The signature frame of modern Paris. Reflections, perfect symmetry, and a backdrop everyone recognises in a second.</li>\n<li><strong>The Cour Carree.</strong> A quiet stone courtyard with carved arches and surprisingly few people, ideal for elegant, editorial portraits.</li>\n<li><strong>The Arc du Carrousel.</strong> The small triumphal arch that lines up with the pyramid, perfect for layered, cinematic compositions.</li>\n<li><strong>The riverside colonnades.</strong> Long rows of columns along the Seine facade that add depth and rhythm behind you.</li>\n<li><strong>The Tuileries edge.</strong> Green chairs, fountains and classic garden frames one minute from the palace walls.</li>\n<li><strong>The Palais-Royal garden.</strong> Technically next door, and one of the most aesthetic detours in the whole city.</li>\n</ul>\n<img src=\"/assets/paris-street-lifestyle-photoshoot-14.jpg\" alt=\"Woman in a black tailored suit leaning on the Louvre pyramid glass in Paris, editorial fashion photography by SabShots\" />\n<h2>How Do You Avoid the Crowds at the Louvre?</h2>\n<p>The crowd concentrates in one place: the center of the pyramid courtyard. Walk fifty meters in any direction and the density drops fast. The Cour Carree is often nearly empty even when the pyramid esplanade is packed, and the colonnades along the river rarely see tourists at all.</p>\n<p>Angles matter more than luck. Shoot low to hide people behind the fountains, let the pyramid glass isolate you against the sky, and time each frame between the waves of visitors. That is how you get clean, empty-looking backgrounds without waiting around.</p>\n<h2>What Should You Wear for a Louvre Photoshoot?</h2>\n<p>The palace is beige stone and glass, so almost every color works against it. Solid tones photograph better than busy patterns, and one dressier outfit pays off here more than anywhere else in Paris, because the architecture itself is formal. Comfortable shoes matter too, since the best spots are spread across the courtyards and gardens.</p>\n<p>If you want inspiration before choosing, my guide on <a href=\"/blog/what-to-wear-paris-photoshoot\">what to wear for a Paris photoshoot</a> covers colors, layers and combinations that work at every landmark.</p>\n<h2>Do You Need a Permit to Shoot at the Louvre?</h2>\n<p>It depends on what you are doing. Visitors take photos freely all around the palace every day. An organised professional shoot on the Louvre estate itself is a different matter, since the museum asks for an authorization. That is why I plan my sessions around the palace, in the streets, gardens and arcades that frame it, and I always explain the exact spots on WhatsApp before we meet.</p>\n<p>Inside the museum the rules are stricter still, and honestly the light outside is better anyway. The stone, the river and the open sky give you more variety in twenty minutes of walking than any interior gallery could.</p>\n<h2>Turn These Spots Into a Real Photoshoot</h2>\n<p>If you want these frames with you in them, and not just on your camera roll, I run a dedicated <a href=\"/experiences/louvre-photoshoot\">Louvre photoshoot experience</a> built around the locations in this guide, in one relaxed route. You can see how these spots look in real sessions in my <a href=\"/portfolio/instagrammable-paris\">instagrammable Paris album</a>, and if you want to go beyond the museum, start with the <a href=\"/blog/best-photo-spots-in-paris\">best photo spots in Paris</a>.</p>\n<p>Send me a message on WhatsApp with your dates and your ideas, and I will build your Louvre route around them.</p>",
+      "bodyFormat": "html",
+      "metaDescription": "Discover the best Louvre photo spots for your Paris photoshoot, from the glass pyramid to the Cour Carree and the Palais-Royal garden a minute away.",
+      "keyword": "louvre photo spots",
+      "updatedAt": "2026-07-26"
+    },
+    {
+      "slug": "le-marais-photo-spots",
+      "title": "Le Marais Photo Spots for a Paris Photoshoot",
+      "tag": "Guide",
+      "readTime": "3 min read",
+      "author": "Yassir",
+      "image": "/assets/paris-instagrammable-photoshoot-18.jpg",
+      "imageAlt": "Woman walking a quiet cobbled Parisian street, an aesthetic instagrammable Marais scene by SabShots",
+      "excerpt": "Le Marais hides the most atmospheric backdrops in central Paris. A local photographer maps the courtyards, doors and squares worth shooting.",
+      "body": "<p>Le Marais is where Paris stops being a postcard and becomes a film set. The best <strong>Le Marais photo spots</strong> are not monuments, they are textures: ancient doors, hidden courtyards, cobbled lanes and one perfect royal square. As a Paris photographer, it is the district I recommend to anyone who wants photos that feel personal rather than touristy.</p>\n<p>Le Marais photo spots are the most photogenic corners of the 3rd and 4th arrondissements: Place des Vosges and its arcades, the medieval streets around Rue des Barres, the grand doorways of the old mansions, and the boutique-lined lanes that make every frame feel styled. Everything sits within one walkable loop.</p>\n<h2>Which Le Marais Photo Spots Should You Start With?</h2>\n<p>You could point a camera anywhere in the district and get something pretty. These six locations are the ones that consistently produce the strongest portraits.</p>\n<ul>\n<li><strong>Place des Vosges.</strong> The oldest square in Paris. Symmetrical arcades, pink brick facades and soft garden light in the middle.</li>\n<li><strong>The grand doors.</strong> The Marais is full of monumental carved doorways that instantly frame a portrait.</li>\n<li><strong>Rue des Barres.</strong> A cobbled, pedestrian lane with timber houses and the church of Saint-Gervais rising behind.</li>\n<li><strong>The hidden courtyards.</strong> Quiet stone squares tucked behind the old mansions, calm even on busy days.</li>\n<li><strong>Village Saint-Paul.</strong> A maze of linked courtyards with galleries and antique shops, full of charm and texture.</li>\n<li><strong>The boutique streets.</strong> Cafes, flowers and storefronts that give your photos color and Parisian life.</li>\n</ul>\n<img src=\"/assets/paris-instagrammable-photoshoot-15.jpg\" alt=\"Woman beside a grand wooden Parisian door in golden light, an aesthetic instagrammable Paris portrait by SabShots\" />\n<h2>Why Does Le Marais Work So Well for Portraits?</h2>\n<p>The district was never redesigned by Haussmann, so the streets are narrower, the buildings older and the light softer. Narrow lanes bounce light between the walls, which is flattering for faces, and the backgrounds are close and full of character instead of wide and repetitive.</p>\n<p>It is also the most flexible district in the city. Elegant outfits work against the mansions, casual looks work in the lanes, and everything in between finds its wall. If you are unsure what to bring, my guide on <a href=\"/blog/what-to-wear-paris-photoshoot\">what to wear for a Paris photoshoot</a> will help you decide.</p>\n<p>And it suits every kind of session. Couples get intimacy the grand boulevards cannot offer, solo travelers get backdrops that feel personal, and groups of friends get cafes and storefronts that photograph like a lifestyle editorial. Few places in Paris adapt this well to whoever steps in front of the lens.</p>\n<h2>A Simple Le Marais Photo Route</h2>\n<p>Here is the loop I use most. Start at Place des Vosges for the arcades and the garden, then slip through the Hotel de Sully passage, one of the prettiest shortcuts in Paris. Continue along Rue Saint-Antoine to pick up the grand doors, then dive into Village Saint-Paul for the linked courtyards.</p>\n<p>From there, Rue des Barres brings you down toward the river with the church rising behind you, and the boutique streets around Rue des Rosiers close the loop with color and life. The whole walk covers barely more than a kilometer, which is exactly why the district suits a relaxed session: you spend your energy on the photos, not on the metro.</p>\n<h2>How to Shoot Le Marais Like a Local</h2>\n<p>The secret is pacing. Tourists rush between the famous points, but the best frames appear in the fifty meters nobody photographs. I build my routes as one continuous walk, so we cover Place des Vosges, the doors, the courtyards and the lanes without ever backtracking or losing energy.</p>\n<p>I photograph these streets year round for my <a href=\"/portfolio/street-photography\">street photography album</a>, and I run a dedicated <a href=\"/experiences/le-marais-photoshoot\">Le Marais photoshoot experience</a> built exactly around this loop. For the wider city, my list of the <a href=\"/blog/best-photo-spots-in-paris\">best photo spots in Paris</a> is the natural next read.</p>\n<p>Tell me on WhatsApp what you have in mind, and I will shape the Marais walk around your story.</p>",
+      "bodyFormat": "html",
+      "metaDescription": "Explore Le Marais photo spots with a Paris photographer: hidden courtyards, Place des Vosges, ancient doors and the prettiest streets of the district.",
+      "keyword": "le marais photo spots",
+      "updatedAt": "2026-07-26"
+    },
+    {
+      "slug": "sacre-coeur-photo-spots",
+      "title": "Sacre-Coeur Photo Spots Above Paris Rooftops",
+      "tag": "Guide",
+      "readTime": "3 min read",
+      "author": "Yassir",
+      "image": "/assets/paris-instagrammable-photoshoot-09.jpg",
+      "imageAlt": "Woman smiling in front of the Sacre-Coeur basilica in Montmartre, a charming instagrammable Paris scene by SabShots",
+      "excerpt": "The white basilica above Paris offers steps, domes, gardens and the best view in the city. Here is where to stand for photos that do it justice.",
+      "body": "<p>The Sacre-Coeur is the only place in Paris where the backdrop works in both directions: the white basilica rising behind you, or the entire city rolling away below. The best <strong>Sacre-Coeur photo spots</strong> use both, and as a Paris photographer I have a precise route through them. This guide shares it.</p>\n<p>Sacre-Coeur photo spots are the locations on and around the Montmartre hill where portraits work best: the grand staircase and its lawns, the basilica facades up close, the carousel at the base, the panoramic terrace, and the quiet cobbled streets that curl behind the dome. All of them are free and within a short walk.</p>\n<h2>Where Are the Best Sacre-Coeur Photo Spots?</h2>\n<p>The hill rewards people who explore past the main viewpoint. These are the six frames I return to in every session.</p>\n<ul>\n<li><strong>The grand steps.</strong> The classic frame, with the basilica stacked above you and the lawns on either side.</li>\n<li><strong>The panoramic terrace.</strong> All of Paris below your shoulders, the widest view in the city.</li>\n<li><strong>The facades up close.</strong> White travertine, carved arches and domes that fill the frame beautifully.</li>\n<li><strong>The carousel at the base.</strong> A vintage merry-go-round with the basilica floating above it.</li>\n<li><strong>Rue du Chevalier de la Barre.</strong> The quiet street behind the dome, with the basilica appearing between the buildings.</li>\n<li><strong>The Montmartre lanes.</strong> Steps, lampposts and vines a minute from the crowds.</li>\n</ul>\n<img src=\"/assets/paris-instagrammable-photoshoot-10.jpg\" alt=\"Woman in a polka-dot skirt in a historic Parisian courtyard, a chic instagrammable Paris look by SabShots\" />\n<h2>How Do You Deal With the Crowds at the Sacre-Coeur?</h2>\n<p>The crowd sits in two bands: the central staircase and the main terrace rail. Shift a few meters left or right and whole sections of the steps open up. The streets behind the basilica are calm at almost any hour, and the side lawns give clean angles even on busy days.</p>\n<p>Framing does the rest. Shooting slightly upward removes the people behind you and puts the domes against the sky, and the long staircases let me place you above or below the flow of visitors instead of inside it.</p>\n<p>The view deserves its own strategy too. Facing the basilica gives you the monument portrait, but turning around gives you all of Paris as a backdrop, rooftops fading into the distance behind your shoulders. The strongest galleries from this hill always alternate between the two directions.</p>\n<h2>Is the Climb Up to the Basilica Hard?</h2>\n<p>Less than it looks. The main staircase breaks into short flights with landings, and each landing is itself a photo spot, so a session naturally climbs the hill frame by frame. If you prefer to skip the steps entirely, the funicular runs alongside them and drops you a minute from the terrace.</p>\n<p>Heels survive the climb better than people expect, because the best frames happen on the landings and terraces rather than mid-staircase. Bring flats for the walk between spots if you want total comfort, and switch for the photos. The cobbles behind the basilica are gentler than the ones lower in Montmartre.</p>\n<p>One practical note: the terrace and the steps are outdoor public space, so there is nothing to book and nothing to pay. You simply show up, and the view does the rest.</p>\n<h2>Make a Full Montmartre Session Out of It</h2>\n<p>The basilica is the summit of a district that deserves its own roll of film. Most of my sessions pair these spots with the painters' square and the hidden lanes, a route I describe in my <a href=\"/blog/montmartre-photoshoot\">Montmartre photoshoot guide</a>. You can see the atmosphere in my <a href=\"/portfolio/instagrammable-paris\">instagrammable Paris album</a>, and book the full route as a <a href=\"/experiences/sacre-coeur-photoshoot\">Sacre-Coeur photoshoot experience</a>.</p>\n<p>Send me your dates on WhatsApp and I will plan the climb, the frames and the coffee stop at the top.</p>",
+      "bodyFormat": "html",
+      "metaDescription": "Discover the best Sacre-Coeur photo spots in Montmartre, from the grand steps and the basilica facades to the quiet streets just behind the white dome.",
+      "keyword": "sacre-coeur photo spots",
+      "updatedAt": "2026-07-26"
+    },
+    {
+      "slug": "paris-wedding-photo-ideas",
+      "title": "Paris Wedding Photo Ideas You Will Want to Keep",
+      "tag": "Guide",
+      "readTime": "3 min read",
+      "author": "Yassir",
+      "image": "https://media.sabshots.com/crops/1781191085528-3pbapr.jpg",
+      "imageAlt": "Bride and groom holding hands beside a chateau moat during their Paris wedding by SabShots",
+      "excerpt": "From icon backdrops to quiet Haussmann corners and real candid moments, these are the wedding frames couples ask me for again and again in Paris.",
+      "body": "<p>Paris does half of the work for your wedding photos before anyone lifts a camera. The best <strong>Paris wedding photo ideas</strong> combine three ingredients: one iconic backdrop, one quiet street that feels like it belongs only to you, and the candid moments in between. As a Paris photographer, that mix is what I build every wedding gallery around.</p>\n<p>Paris wedding photo ideas are the shots couples plan around the city itself: portraits at the icons like the Eiffel Tower and the Louvre, elegant frames in Haussmann streets and gardens, and documentary moments of the day, from the preparations to the first dance. The strongest galleries balance all three instead of chasing only the postcard.</p>\n<h2>Which Paris Wedding Photo Ideas Work Best?</h2>\n<p>After photographing weddings and elopements across the city, these are the frames that couples print, hang and send to their families.</p>\n<ul>\n<li><strong>The icon portrait.</strong> One clean, timeless frame at the Eiffel Tower or the Louvre that anchors the whole album.</li>\n<li><strong>The empty street.</strong> A quiet Haussmann corner, just the two of you between the stone facades.</li>\n<li><strong>The walking shots.</strong> Hand in hand along the Seine or across a bridge, natural and in motion.</li>\n<li><strong>The details.</strong> Rings, flowers, the dress on its hanger, the letters. Small frames that carry the story.</li>\n<li><strong>The candid layer.</strong> Laughter between poses, family reactions, the moments nobody staged.</li>\n<li><strong>The night frame.</strong> The city lit up behind you to close the gallery.</li>\n</ul>\n<h2>How Do You Plan Wedding Photos in Paris?</h2>\n<p>Route beats luck. Paris is dense, so a smart plan links an icon, a garden and a quiet street within a few minutes of each other, keeping you relaxed instead of commuting. I scout every route before the day and adjust it to your ceremony schedule so the photos never feel rushed.</p>\n<p>Weather is part of the plan too. Rain in Paris photographs beautifully under an umbrella, and I always keep covered options like arcades and palace passages in the route, so nothing about the day depends on the sky.</p>\n<h2>How Much Time Should You Set Aside for Photos?</h2>\n<p>Enough to breathe. The couples who love their galleries are the ones who protected a real window for portraits instead of squeezing them between two obligations. A generous window lets us walk between an icon and a quiet street, sit down for a moment, and let the natural photos happen between the planned ones.</p>\n<p>The rest of the day needs no window at all, because documentary coverage works around your schedule, not against it. I stay close, I stay quiet, and the ceremony, the speeches and the dancefloor get photographed as they actually happened.</p>\n<p>Family photos deserve one honest tip: make the list short and make someone the caller. Five well-chosen group combinations photographed calmly beat twenty rushed ones, and a cousin who knows every face gathers people ten times faster than the photographer can.</p>\n<h2>What About Elopements and City Hall Weddings?</h2>\n<p>Some of my favorite Paris weddings had six guests or none. An elopement turns the whole city into your venue, and a mairie ceremony gives you the most Parisian backdrop possible for the exit shot. The same ideas apply, just lighter: one icon, one quiet street, and the two of you actually enjoying the day.</p>\n<h2>Real Weddings Instead of Inspiration Boards</h2>\n<p>Everything above comes from sessions you can actually look at. My <a href=\"/portfolio/weddings\">Paris wedding album</a> shows how these ideas hold up outside of Pinterest, and my <a href=\"/experiences/wedding-photoshoot-paris\">wedding photoshoot experience</a> explains how a full day with me unfolds. If a proposal comes first, start with my guide on <a href=\"/blog/how-to-propose-in-paris\">how to propose in Paris</a>.</p>\n<p>Tell me about your day on WhatsApp, the venue, the schedule, the people, and I will send back a photo plan built around it.</p>",
+      "bodyFormat": "html",
+      "metaDescription": "Plan your Paris wedding photo ideas with a local photographer: the classic icons, quiet Haussmann corners and candid moments between the ceremonies.",
+      "keyword": "paris wedding photo ideas",
+      "updatedAt": "2026-07-26"
+    },
+    {
+      "slug": "event-photography-tips",
+      "title": "Event Photography Tips for Parties in Paris",
+      "tag": "Guide",
+      "readTime": "3 min read",
+      "author": "Yassir",
+      "image": "https://media.sabshots.com/crops/1781191892072-78t05j.jpg",
+      "imageAlt": "Woman in black puff-sleeve dress dancing as guests wave red napkins, Paris nightlife photography by SabShots",
+      "excerpt": "Real light, real energy, no stiff group lineups. A Paris event photographer shares what actually makes party and event photos worth keeping.",
+      "body": "<p>Great event photos have nothing to do with luck and everything to do with anticipation. These <strong>event photography tips</strong> come from shooting club nights, birthdays and brand events across Paris, where the light is hard, the moments are fast and nobody wants to pose. The good news: that is exactly what makes the photos worth keeping.</p>\n<p>Event photography tips are the practical rules that make party photos work: use the venue's real light instead of flattening it with flash, anticipate moments instead of chasing them, shoot people mid-reaction rather than mid-pose, and cover the room in layers, from wide atmosphere frames to close details. Together they turn coverage into a story.</p>\n<h2>What Are the Event Photography Tips That Matter Most?</h2>\n<p>If you only keep a handful of rules from this article, keep these. They apply to a birthday dinner as much as to a packed dancefloor.</p>\n<ul>\n<li><strong>Respect the real light.</strong> Neon, stage lights and candles are the atmosphere. Kill them with flash and you kill the night.</li>\n<li><strong>Anticipate, do not chase.</strong> The toast, the drop, the cake, the hug. Know what happens next and be there first.</li>\n<li><strong>Shoot reactions.</strong> Faces responding to the moment beat faces looking at the camera, every time.</li>\n<li><strong>Layer your coverage.</strong> Wide frames for the room, medium for the groups, close for hands, glasses and details.</li>\n<li><strong>Stay invisible.</strong> The best event photographer is the one guests forget within ten minutes.</li>\n<li><strong>Deliver the energy.</strong> Edit for the feeling of the night, not for perfect exposure charts.</li>\n</ul>\n<h2>How Do You Photograph a Dark Venue Without Flash?</h2>\n<p>Fast lenses and discipline. I shoot wide open, expose for the highlights so the colored lights keep their character, and let the shadows stay deep and dramatic. Movement is welcome too: a little motion blur on a crowded dancefloor reads as pure energy, never as a technical mistake.</p>\n<p>Position matters as much as settings. Standing between the light source and the crowd gives rim-lit silhouettes, while shooting from the DJ's side of the room turns every raised arm into a shape against the beams. The room tells you where to stand once you learn to read it.</p>\n<h2>What Should the Host Prepare Before the Event?</h2>\n<p>Three things, and none of them are technical. First, a short list of the people who matter most, so the photographer guarantees frames of them even in a crowd of two hundred. Second, the timeline of key moments, the toast, the cake, the surprise, so nothing important happens off camera.</p>\n<p>Third, a word about the mood you want. A brand event wants sharp, polished coverage. A birthday wants warmth and laughter. A club night wants energy and atmosphere. The photos are the same craft, but the editing and the eye behind them shift with the intention, and saying it out loud takes one sentence.</p>\n<p>Think about where the photos will live as well. Images destined for Instagram stories are framed vertically, a recap for a brand wants wide establishing shots, and prints for the birthday person want faces above everything. Knowing the destination shapes the coverage from the very first frame of the night.</p>\n<h2>Hiring Someone Instead of Doing It Yourself?</h2>\n<p>If this is your own party, you should be in the photos, not taking them. My <a href=\"/portfolio/nightclubs\">nightlife album</a> shows how Paris venues look through my lens, and my <a href=\"/experiences/event-photographer-paris\">event photographer experience</a> covers private parties, brand events and club nights. For a birthday specifically, my <a href=\"/blog/birthday-photoshoot-paris\">birthday photoshoot guide</a> walks through the formats that work.</p>\n<p>Message me on WhatsApp with the date, the venue and the vibe you are going for, and I will tell you exactly how I would cover your night.</p>",
+      "bodyFormat": "html",
+      "metaDescription": "Learn event photography tips from a Paris event photographer: lighting, angles and how to get natural photos of your party, brand event or club night.",
+      "keyword": "event photography tips",
+      "updatedAt": "2026-07-26"
+    },
+    {
+      "slug": "arc-de-triomphe-photo-spots",
+      "title": "Arc de Triomphe Photo Spots and Best Angles",
+      "tag": "Guide",
+      "readTime": "3 min read",
+      "author": "Yassir",
+      "image": "https://media.sabshots.com/street-photography/1781185465968-x1q8cp.jpg",
+      "imageAlt": "Man in a brown leather jacket posing at the Arc de Triomphe, Paris street style photography by SabShots",
+      "excerpt": "The Etoile is chaos and grandeur at once. A local photographer maps the islands, crossings and avenues where the Arc photographs best.",
+      "body": "<p>The Arc de Triomphe is the most monumental backdrop in Paris, and also the most misunderstood: most visitors shoot it from the wrong side of the traffic and go home disappointed. The best <strong>Arc de Triomphe photo spots</strong> sit on precise islands, crossings and avenue corners, and as a Paris photographer I use a handful of them again and again.</p>\n<p>Arc de Triomphe photo spots are the locations around the Place de l'Etoile and the top of the Champs-Elysees where the monument photographs best: the pedestrian islands facing the carved facades, the avenue perspective looking up the Champs-Elysees, and the twelve Haussmann avenues that radiate from the arch. None of them require a ticket.</p>\n<h2>Where Are the Best Arc de Triomphe Photo Spots?</h2>\n<p>Twelve avenues meet at the Etoile, which means the monument has twelve different backgrounds. These are the six angles that consistently work.</p>\n<ul>\n<li><strong>The Champs-Elysees axis.</strong> The classic: the world's most famous avenue stretching behind you, the Arc rising at its top.</li>\n<li><strong>The pedestrian islands.</strong> Traffic islands with clean, frontal views of the carved facades and the flame.</li>\n<li><strong>The crossings.</strong> Wide zebra crossings where the Arc fills the whole background of the frame.</li>\n<li><strong>Avenue de Friedland.</strong> A calmer Haussmann perspective with the monument closing the street.</li>\n<li><strong>The cafe terraces.</strong> Awnings and marble tables of the 8th, with the arch a block away.</li>\n<li><strong>The base up close.</strong> Reached through the pedestrian underpass, for the scale of the stone above you.</li>\n</ul>\n<h2>How Do You Handle the Traffic Around the Etoile?</h2>\n<p>You use it. The roundabout is famously chaotic, but from the islands the cars become streaks of motion at the base of the frame, and from the crossings they disappear entirely between the light cycles. The energy of the place is part of what makes these photos feel alive rather than staged.</p>\n<p>Patience beats risk. Every frame in this guide is shot from pavements, islands and crossings, never from the road itself. The pedestrian underpass takes you safely to the base of the monument whenever you want the carved stone towering directly above you.</p>\n<p>Dress for the setting while you are at it. The Etoile is the most formal square in Paris, all carved stone and luxury facades, so structured coats, tailoring and monochrome looks photograph beautifully here. Anything too casual tends to fight the grandeur of the background instead of borrowing it.</p>\n<h2>Do You Need to Go Up the Arc de Triomphe?</h2>\n<p>For your own portraits, no. Everything in this guide is shot from the ground, where the monument towers behind you instead of disappearing beneath your feet. The rooftop is a wonderful viewpoint for looking at Paris, but it photographs the city, not you.</p>\n<p>The one exception is the view down the twelve avenues, a striking frame if you visit as a tourist. For a portrait session, your budget of time is better spent on the islands, the crossings and the avenue itself, where every angle includes both you and the arch.</p>\n<h2>Pair the Arc With the Rest of the Golden Triangle</h2>\n<p>The arch sits at the top of the most elegant district in Paris, so a session there naturally extends down the avenue: storefronts, terraces and Haussmann corners all the way to the gardens. That full route is exactly what my <a href=\"/experiences/arc-de-triomphe-photoshoot\">Arc de Triomphe photoshoot experience</a> covers, and you can see the style of these sessions in my <a href=\"/portfolio/street-photography\">street photography album</a>. For the wider city, my guide to the <a href=\"/blog/best-photo-spots-in-paris\">best photo spots in Paris</a> completes the picture.</p>\n<p>Send me a WhatsApp message with your dates, and I will plan your route around the Etoile down to the crossing.</p>",
+      "bodyFormat": "html",
+      "metaDescription": "Discover the best Arc de Triomphe photo spots, from the Champs-Elysees perspective to the Etoile avenues, with a Paris photographer who shoots there.",
+      "keyword": "arc de triomphe photo spots",
+      "updatedAt": "2026-07-26"
+    }
+  ],
+  "version": 1
+}
