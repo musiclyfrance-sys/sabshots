@@ -677,6 +677,172 @@ export const EXPERIENCES: Experience[] = [
     ]
   },
   {
+    "slug": "couple-photoshoot-paris",
+    "name": "Couples",
+    "cardTagline": "Honeymoons, anniversaries, and love stories across Paris.",
+    "badge": "Couple Sessions",
+    "h1": "Paris Photographer for Couples",
+    "titleTag": "Couple Photoshoot in Paris, Natural and Relaxed",
+    "keyword": "couple photoshoot in Paris",
+    "secondaryCta": {
+      "href": "/portfolio/couples",
+      "label": "See real couples"
+    },
+    "galleryAlbumSlug": "couples",
+    "introButtons": [
+      {
+        "href": "/portfolio/couples",
+        "label": "Paris couples album"
+      },
+      {
+        "href": "/blog/what-to-wear-paris-photoshoot",
+        "label": "What to wear guide"
+      }
+    ],
+    "ogImage": "/assets/paris-couple-photoshoot-01.jpg",
+    "metaDescription": "Book a couple photoshoot in Paris with a local photographer: natural moments, gentle guidance, calm hours, and edited photos usually delivered the same day.",
+    "heroSubtitle": "I photograph couples across Paris at the calm hours, guiding you gently from the first minute, so the photos feel like the two of you.",
+    "introH2": "A Couple Photoshoot in Paris Without the Stiff Poses",
+    "introParagraphs": [
+      "Most couples who plan a couple photoshoot in Paris tell me the same thing: they have no idea how to pose, and they are a little nervous about it. That is exactly where I come in. I am Yassir, and for more than ten years I have photographed couples traveling through Paris, from honeymoons and vacations to anniversary trips, with light guidance that keeps every frame natural.",
+      "A couple photoshoot in Paris is a private photo session for two with a local photographer, built around the city's most romantic backdrops. You walk, talk, and laugh together while I guide the posing lightly and frame each spot. Sessions are planned on WhatsApp, timed for calm hours, with edited photos usually delivered the same day."
+    ],
+    "spotsH2": "Where Are the Best Couple Photo Spots in Paris?",
+    "spots": [
+      {
+        "title": "Trocadero Esplanade",
+        "text": "The classic Eiffel Tower frame for two, wide open and almost empty in the early morning."
+      },
+      {
+        "title": "Pont de Bir-Hakeim",
+        "text": "Steel arches and soft river light, a bridge made for walking hand in hand."
+      },
+      {
+        "title": "The Seine Quays",
+        "text": "Stone quays down at the water, calm frames with the river and the bridges behind you."
+      },
+      {
+        "title": "The Carousel by the Eiffel Tower",
+        "text": "The old carousel right under the tower, a playful note between the classic frames."
+      },
+      {
+        "title": "Montmartre and Its Staircases",
+        "text": "Cobbled lanes and winding steps above the rooftops, a romantic village setting for two."
+      },
+      {
+        "title": "Palais-Royal Gardens",
+        "text": "Striped columns and quiet arcades, graphic and elegant frames in a calmer corner of Paris."
+      }
+    ],
+    "galleryH2": "Recent Couple Photoshoots in Paris",
+    "gallerySubtitle": "A few of the honeymoons, anniversaries, and everyday love stories I have photographed across the city.",
+    "faq": [
+      {
+        "question": "What if we feel awkward in front of the camera?",
+        "answer": "Almost every couple tells me this before we start, and it fades within the first few minutes. Instead of stiff poses, I give you simple things to do together: walking, talking, making each other laugh. You never have to invent anything, and the in-between moments usually become your favorite photos."
+      },
+      {
+        "question": "How do we choose the location and the time of day?",
+        "answer": "We plan everything together on WhatsApp before your trip. Tell me the mood you want, and I will suggest the spots that fit it, along with the calm hours when they photograph best, like early morning at the Trocadero. You arrive with a clear plan and simply enjoy the session."
+      },
+      {
+        "question": "What should we wear for a couple photoshoot in Paris?",
+        "answer": "Plain, timeless colors photograph well against the stone of Paris, and tones that complement each other, rather than identical outfits, keep the two of you cohesive in every frame. A long dress catches the breeze nicely at the Trocadero, and flat comfortable shoes make the cobbles easy. If you want two different moods, bring one simple change."
+      },
+      {
+        "question": "How long until we receive our photos?",
+        "answer": "Most galleries are edited and delivered the same day, so the photos usually reach you while you are still in Paris. Some sessions need a little more time, and if a few frames are urgent for an announcement, tell me on WhatsApp when you book and I will prioritize them."
+      },
+      {
+        "question": "What happens if it rains during our couple photoshoot?",
+        "answer": "Light showers in Paris rarely last long, and covered backdrops such as the arches of Bir-Hakeim or the arcades of the Palais-Royal carry the session beautifully. We settle a plan B together on WhatsApp before the day, so a gray forecast changes nothing. Soft cloudy light is actually very flattering for couple portraits."
+      }
+    ]
+  },
+  {
+    "slug": "family-photoshoot-paris",
+    "name": "Families",
+    "cardTagline": "Short walks, playful kids, and portraits for every generation.",
+    "badge": "Family Sessions",
+    "h1": "Paris Photographer for Families",
+    "titleTag": "Family Photoshoot in Paris with Your Kids",
+    "keyword": "family photoshoot in Paris",
+    "secondaryCta": {
+      "href": "/portfolio/families",
+      "label": "See real families"
+    },
+    "galleryAlbumSlug": "families",
+    "introButtons": [
+      {
+        "href": "/portfolio/families",
+        "label": "Family photo album"
+      },
+      {
+        "href": "/blog/what-to-wear-paris-photoshoot",
+        "label": "What to wear guide"
+      }
+    ],
+    "ogImage": "/assets/paris-family-photoshoot-cover.jpg",
+    "metaDescription": "Book a family photoshoot in Paris at a child-friendly pace: calm morning spots, real moments with your kids, and edited photos usually delivered the same day.",
+    "heroSubtitle": "I photograph families visiting Paris at a pace built for children, with short walks, playful guided moments, and the calm light of early morning.",
+    "introH2": "A Family Photoshoot in Paris at Your Children's Pace",
+    "introParagraphs": [
+      "A family photoshoot in Paris should feel like a happy morning out, not a chore your kids have to sit through. I am Yassir, a Paris photographer, and for more than ten years I have photographed traveling families here, with short walks, plenty of play, and the patience that comes from knowing children set the rhythm.",
+      "A family photoshoot in Paris is a private outdoor photo session for parents, children, and grandparents visiting the city. Everything moves at the children's pace: short walks between nearby spots, breaks whenever someone needs one, and a mix of light guided posing and natural play, so the photos show your family genuinely enjoying Paris."
+    ],
+    "spotsH2": "Where Are the Best Family Photo Spots in Paris?",
+    "spots": [
+      {
+        "title": "Trocadero Esplanade",
+        "text": "The classic Eiffel Tower view in the calm early morning, wide and open so the kids can move freely."
+      },
+      {
+        "title": "The Carousel by the Eiffel Tower",
+        "text": "The vintage carousel near the tower, a ride for the children and real laughter in every frame."
+      },
+      {
+        "title": "The Seine Quays",
+        "text": "Water, stone, and soft light for a relaxed family walk along the river."
+      },
+      {
+        "title": "Pont de Bir-Hakeim",
+        "text": "Steel arches framing the Eiffel Tower, flat and simple to manage with a stroller."
+      },
+      {
+        "title": "Palais-Royal",
+        "text": "Graphic striped columns where children love to hop and play while I catch the smiles."
+      },
+      {
+        "title": "Le Marais",
+        "text": "Flat cobbled lanes and warm old stone, an easy stroll for grandparents and kids alike."
+      }
+    ],
+    "galleryH2": "Recent Family Photoshoots in Paris",
+    "gallerySubtitle": "A look at real families I have photographed around Paris, from playful toddlers to grandparents joining the frame.",
+    "faq": [
+      {
+        "question": "What if my child does not want to pose or has a tantrum?",
+        "answer": "That is completely normal, and the session is built for it. I never force poses with children: we play, we walk, and we pause whenever someone needs a break, because the best frames come from those natural moments. If a tantrum happens, we simply wait it out together, and the relaxed pace of the session absorbs it easily."
+      },
+      {
+        "question": "What is the best time of day for a family photoshoot with kids?",
+        "answer": "Early morning works best for most families. The famous spots like the Trocadero are at their calmest, the light is soft, and children usually have their best energy before the day gets long. We settle the exact time together on WhatsApp, around your family's own rhythm."
+      },
+      {
+        "question": "What do we do with the stroller and our bags during the shoot?",
+        "answer": "They simply stay with us. I plan the session around spots where the stroller and your bags can sit a few steps away, just outside the frame, and we move everything together when we change location. Nothing gets left behind or out of sight."
+      },
+      {
+        "question": "When do we get our photos after the session?",
+        "answer": "The edited gallery usually arrives the same day. That means you can often look through the photos together the same evening, before the trip is even over, instead of waiting weeks to relive the day."
+      },
+      {
+        "question": "What if it rains during our family photoshoot?",
+        "answer": "Rain in Paris tends to pass quickly, and bridges and arcades give us covered spots to keep shooting while it does. We choose a plan B on WhatsApp in advance, so a gray forecast never has to ruin the morning."
+      }
+    ]
+  },
+  {
     "slug": "surprise-proposal-paris",
     "name": "Surprise Proposals",
     "cardTagline": "The kneel, the yes, and the tears, captured in secret.",

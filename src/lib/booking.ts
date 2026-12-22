@@ -45,6 +45,8 @@ const EXPERIENCE_LABELS: Record<string, string> = {
   'sacre-coeur-photoshoot': 'Sacré-Cœur photoshoot',
   'le-marais-photoshoot': 'Le Marais photoshoot',
   'instagram-photographer-paris': 'Instagram photoshoot',
+  'couple-photoshoot-paris': 'couple photoshoot',
+  'family-photoshoot-paris': 'family photoshoot',
   'surprise-proposal-paris': 'surprise proposal',
   'wedding-photoshoot-paris': 'wedding photoshoot',
   'event-photographer-paris': 'event photography',
