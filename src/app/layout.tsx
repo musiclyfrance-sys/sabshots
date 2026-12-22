@@ -59,6 +59,7 @@ const siteJsonLd = {
       image: "https://www.sabshots.com/assets/sabshots-hero.png",
       logo: "https://www.sabshots.com/assets/logo-dark.svg",
       email: "sabounjiyassir@gmail.com",
+      telephone: "+33652656404",
       areaServed: { "@type": "City", name: "Paris" },
       address: {
         "@type": "PostalAddress",
@@ -70,6 +71,7 @@ const siteJsonLd = {
       sameAs: [
         "https://www.getyourguide.com/sabshots-s514149/",
         "https://www.instagram.com/sab.shots/",
+        "https://g.page/r/CSMsvieaSWx8EAE",
       ],
     },
     {

@@ -180,7 +180,7 @@ export default function AboutPage() {
               It all started with a phone and a lot of curiosity. As a teenager, I was the one who could never stop capturing the moment, first on my phone, then on the small cameras I saved up for one by one. I taught myself frame after frame, and what began as a hobby slowly became an obsession, and then a craft I chose to study seriously.
             </p>
             <p style={{ margin: 0 }}>
-              Over the last eight years, I turned that passion into a full career as a professional photographer in Paris. I worked freelance and solo, and I built a strong reputation on platforms like GetYourGuide, climbing every step from my very first paid shoot to becoming a name travelers trust for their private photo session in Paris.
+              Over more than ten years, I turned that passion into a full career as a professional photographer in Paris. I worked freelance and solo, and I built a strong reputation on platforms like GetYourGuide, climbing every step from my very first paid shoot to becoming a name travelers trust for their private photo session in Paris.
             </p>
             <p style={{ margin: 0 }}>
               Since then, I have photographed more than 1,000 clients from over 80 nationalities, from couples and families to solo travelers and surprise proposals at the Eiffel Tower. Every session taught me the same lesson: the magic is never only in the camera, it is in making you feel relaxed so your real story comes through. When you book a session with me, you do not just leave with photos, you leave with memories of Paris you will want to relive for years.

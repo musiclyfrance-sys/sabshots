@@ -43,6 +43,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   // Split body into paragraphs/sections
   const sections = post.body.split('\n\n').filter(Boolean)
   const articleWords = wordCount(stripHtml(post.body))
+  const updatedDate = post.updatedAt ? new Date(post.updatedAt) : null
+  const updatedOn = updatedDate && !Number.isNaN(updatedDate.getTime())
+    ? updatedDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    : null
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -105,13 +109,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           {post.title}
         </h1>
 
-        {/* Read time with clock icon */}
-        <p style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 300, color: 'rgb(124,124,124)', margin: '0 0 40px' }}>
+        {/* Read time, author and last update */}
+        <p style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 300, color: 'rgb(124,124,124)', margin: '0 0 40px' }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/>
             <path d="M12 7v5l3 2"/>
           </svg>
           {post.readTime}
+          {post.author && <span aria-hidden="true">·</span>}
+          {post.author && `By ${post.author}`}
+          {updatedOn && <span aria-hidden="true">·</span>}
+          {updatedOn && `Updated ${updatedOn}`}
         </p>
 
         {/* Hero image */}

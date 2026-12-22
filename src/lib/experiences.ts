@@ -77,7 +77,7 @@ export const EXPERIENCES: Experience[] = [
     "heroSubtitle": "The Trocadero esplanade, the arches of Bir-Hakeim, and a relaxed session with a Paris photographer who plans every angle for you.",
     "introH2": "Your Eiffel Tower Photographer in Paris",
     "introParagraphs": [
-      "As an Eiffel Tower photographer, I have spent eight years learning exactly where the light falls on this monument and which corners the crowds never find. If you want Paris photography that feels calm instead of rushed, this is the session I recommend starting with.",
+      "As an Eiffel Tower photographer, I have spent more than ten years learning exactly where the light falls on this monument and which corners the crowds never find. If you want Paris photography that feels calm instead of rushed, this is the session I recommend starting with.",
       "An Eiffel Tower photographer is a local professional who plans your shoot around the monument’s best viewpoints, from the Trocadero esplanade to Pont de Bir-Hakeim and the Champ de Mars. Sessions are built around soft, flattering light, with guided posing throughout and edited photos usually delivered the same day."
     ],
     "spotsH2": "Where Are the Best Photo Spots at the Eiffel Tower?",
@@ -174,7 +174,7 @@ export const EXPERIENCES: Experience[] = [
     "heroSubtitle": "I offer private Paris photography sessions around the Louvre, with the palace and its glass pyramid as your backdrop, and I explain the possible spots before we meet.",
     "introH2": "A Louvre photoshoot planned around the light",
     "introParagraphs": [
-      "A Louvre photoshoot gives you the most iconic backdrop in the city without the stress of figuring it out alone. I am Yassir, a private Paris photographer, and for eight years I have guided travelers around the pyramid, the courtyards, and the quiet corners most visitors walk right past. You show up, and I handle everything else.",
+      "A Louvre photoshoot gives you the most iconic backdrop in the city without the stress of figuring it out alone. I am Yassir, a private Paris photographer, and for more than ten years I have guided travelers around the pyramid, the courtyards, and the quiet corners most visitors walk right past. You show up, and I handle everything else.",
       "A Louvre photoshoot is a private outdoor photo session around the Louvre in Paris, with the palace, its glass pyramid, and the neighboring arcades as backdrops. Professional shoots at the Louvre itself require an authorization from the museum, so my sessions take place around it, and I explain the possible spots on WhatsApp before we meet."
     ],
     "spotsH2": "Where are the best photo spots at the Louvre?",
@@ -221,7 +221,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How soon will I get my edited photos?",
-        "answer": "Most galleries are delivered the same day, and it can take a little longer depending on the session. After eight years of Paris photography, I have a streamlined editing process, so you can post your favorites while you are still traveling instead of waiting weeks for your gallery."
+        "answer": "Most galleries are delivered the same day, and it can take a little longer depending on the session. After more than ten years of Paris photography, I have a streamlined editing process, so you can post your favorites while you are still traveling instead of waiting weeks for your gallery."
       }
     ]
   },
@@ -360,7 +360,7 @@ export const EXPERIENCES: Experience[] = [
     "heroSubtitle": "I am a Paris photographer who knows Montmartre lane by lane, photographing travelers in its quiet cobbled streets and hidden corners.",
     "introH2": "A Montmartre Photographer Who Knows Every Cobbled Lane",
     "introParagraphs": [
-      "Montmartre rewards the photographer who knows it street by street. I have spent eight years as a Montmartre photographer, learning which cobbled lane stays calm and which staircase gives the cleanest frame. That knowledge becomes your gallery, a quiet village most visitors only see crowded.",
+      "Montmartre rewards the photographer who knows it street by street. I have spent more than ten years as a Montmartre photographer, learning which cobbled lane stays calm and which staircase gives the cleanest frame. That knowledge becomes your gallery, a quiet village most visitors only see crowded.",
       "A Montmartre photographer specializes in the hilltop village of northern Paris, photographing travelers among its cobbled lanes, ivy covered facades, staircases, and rooftop views. The village concentrates more distinct backdrops per street than anywhere else in Paris, which makes every session varied without long walks."
     ],
     "spotsH2": "Where Are the Best Photo Spots in Montmartre?",
@@ -453,7 +453,7 @@ export const EXPERIENCES: Experience[] = [
     "heroSubtitle": "I photograph you on the grand steps, with the white domes behind you and the whole of Paris at your feet.",
     "introH2": "Your Sacre-Coeur Photoshoot Above the Rooftops of Paris",
     "introParagraphs": [
-      "Few backdrops in Paris photography compete with the Sacre-Coeur: white domes above you, the entire city below, and grand steps built like a stage. A Sacre-Coeur photoshoot turns that drama into portraits, and after eight years on this hill I know exactly where to stand for every frame.",
+      "Few backdrops in Paris photography compete with the Sacre-Coeur: white domes above you, the entire city below, and grand steps built like a stage. A Sacre-Coeur photoshoot turns that drama into portraits, and after more than ten years on this hill I know exactly where to stand for every frame.",
       "A Sacre-Coeur photoshoot is a private photo session around the basilica at the top of Montmartre, using the grand steps, the lawns below, and the parvis with its panoramic view over Paris. The setting combines monumental architecture with the widest cityscape in Paris, all within a few steps."
     ],
     "spotsH2": "Where Are the Best Photo Spots at the Sacre-Coeur?",
@@ -783,7 +783,7 @@ export const EXPERIENCES: Experience[] = [
     "heroSubtitle": "I photograph weddings and elopements across Paris, from chateau ceremonies to rooftop vows, moving between candid moments and timeless portraits.",
     "introH2": "A Wedding Photoshoot in Paris, from Vows to Portraits",
     "introParagraphs": [
-      "A wedding photoshoot in Paris deserves more than stiff poses. After eight years photographing weddings and elopements here, I move between documentary moments and guided portraits, so your day is fully covered and your gallery still feels like you. Paris does the rest of the work.",
+      "A wedding photoshoot in Paris deserves more than stiff poses. After more than ten years photographing weddings and elopements here, I move between documentary moments and guided portraits, so your day is fully covered and your gallery still feels like you. Paris does the rest of the work.",
       "A wedding photoshoot in Paris is professional photography coverage of your ceremony, elopement, or day-after session, combining candid documentary moments with a dedicated couple portrait session. Coverage adapts to the shape of your day, from a chateau ceremony to rooftop vows, with edited photos delivered in about a week."
     ],
     "spotsH2": "Where Should You Take Wedding Photos in Paris?",

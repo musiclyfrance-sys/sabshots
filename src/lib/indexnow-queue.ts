@@ -13,7 +13,10 @@ export const INDEXNOW_HOST = 'www.sabshots.com'
 export const INDEXNOW_KEY = 'd11bb203093a37cba5a3b82f099c91c2'
 export const INDEXNOW_PENDING_KEY = 'indexnow/pending.json'
 
-const ENDPOINT = 'https://api.indexnow.org/indexnow'
+// Several doors to the same protocol: a submission to any of them reaches all the
+// engines. The shared exit addresses of Cloudflare Workers are sometimes rate
+// limited (429) by one door, so the next one is tried in that case.
+const ENDPOINTS = ['https://api.indexnow.org/indexnow', 'https://www.bing.com/indexnow']
 // A page is announced once it has not changed for this long.
 const SETTLE_MS = 10 * 60 * 1000
 // A page that could not be announced for this long is dropped from the list (the
@@ -86,25 +89,30 @@ export async function flushIndexNow(
     if (due.length === 0) return 0
 
     let status = 0
-    try {
-      const response = await send(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({
-          host: INDEXNOW_HOST,
-          key: INDEXNOW_KEY,
-          keyLocation: `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`,
-          urlList: due,
-        }),
-        signal: AbortSignal.timeout(10_000),
-      })
-      status = response.status
-    } catch (e) {
-      console.warn('indexnow: not sent,', (e as Error).message)
+    const body = JSON.stringify({
+      host: INDEXNOW_HOST,
+      key: INDEXNOW_KEY,
+      keyLocation: `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`,
+      urlList: due,
+    })
+    for (const endpoint of ENDPOINTS) {
+      try {
+        const response = await send(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body,
+          signal: AbortSignal.timeout(10_000),
+        })
+        status = response.status
+      } catch (e) {
+        status = 0
+        console.warn('indexnow: not sent via', new URL(endpoint).host + ',', (e as Error).message)
+      }
+      console.log(`indexnow: status ${status} at ${new URL(endpoint).host} for ${due.length} page(s)`)
+      // 200: received. 202: received, the key is being checked (first use).
+      if (status === 200 || status === 202) break
     }
-    // 200: received. 202: received, the key is being checked (first use).
     const accepted = status === 200 || status === 202
-    console.log(`indexnow: status ${status} for ${due.length} page(s)`)
 
     // Accepted pages leave the list. Refused ones stay for the next hour, unless
     // they have been waiting for too long.
