@@ -682,7 +682,7 @@ export const EXPERIENCES: Experience[] = [
     "cardTagline": "The kneel, the yes, and the tears, captured in secret.",
     "badge": "Proposal Sessions",
     "h1": "Paris Photographer for Surprise Proposals",
-    "titleTag": "Surprise Proposal in Paris, Planned and Captured",
+    "titleTag": "Surprise Proposal Photographer in Paris",
     "keyword": "surprise proposal in Paris",
     "secondaryCta": {
       "href": "/portfolio/proposals",
@@ -700,11 +700,11 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-proposal-photoshoot-03.jpg",
-    "metaDescription": "Plan a surprise proposal in Paris with a discreet photographer who blends in like a tourist, captures the kneel and the yes, and delivers edited photos fast.",
+    "metaDescription": "Plan a surprise proposal in Paris with a hidden photographer who blends in like a tourist, captures the yes, and delivers edited photos usually the same day.",
     "heroSubtitle": "I hide in plain sight, plan every detail with you on WhatsApp, and capture the moment your partner never saw coming.",
     "introH2": "How I Photograph a Surprise Proposal in Paris",
     "introParagraphs": [
-      "Pulling off a surprise proposal in Paris comes down to one thing: your partner cannot suspect a photographer is there. That is my specialty. As a Paris photographer, I pose as just another tourist with a camera, standing exactly where we agreed, ready for the second you reach for the ring.",
+      "Pulling off a surprise proposal in Paris comes down to one thing: your partner cannot suspect a photographer is there. That is exactly what a surprise proposal photographer in Paris is for, and it has been my specialty for more than ten years. I pose as just another tourist with a camera, standing exactly where we agreed, ready for the second you reach for the ring.",
       "A surprise proposal in Paris is a planned engagement where a hidden photographer documents the moment without the partner knowing. Everything is arranged in advance: the exact spot, the time, where the photographer stands, and a discreet signal. The result is candid photos of the kneel, the reaction, and the ring."
     ],
     "spotsH2": "Where Should You Propose in Paris?",
@@ -738,7 +738,7 @@ export const EXPERIENCES: Experience[] = [
     "gallerySubtitle": "A few of the kneels, gasps, and happy tears I have photographed while pretending to admire the view.",
     "faq": [
       {
-        "question": "How do you stay invisible before the proposal?",
+        "question": "Where does the photographer hide during a proposal in Paris?",
         "answer": "I arrive early, scout my position, and shoot like a tourist taking street photos. Your partner never notices me until you are down on one knee, and by then the real frames are already taken."
       },
       {
@@ -752,6 +752,14 @@ export const EXPERIENCES: Experience[] = [
       {
         "question": "What if the weather turns bad?",
         "answer": "Paris rain is usually light and short, and covered spots like bridges and arcades can save the moment beautifully. We agree on a plan B in advance, so nothing can shake the plan."
+      },
+      {
+        "question": "Can my family and friends secretly watch the proposal?",
+        "answer": "Yes, and it works beautifully. We place them out of sight before you two arrive, I know the angles where they can watch without being spotted, and they stay hidden until the yes. Once the ring is on, they join you, and their reactions become part of the gallery."
+      },
+      {
+        "question": "What is the best time of day for a surprise proposal in Paris?",
+        "answer": "Early morning is the calmest option at famous spots like the Trocadero, with soft light and almost nobody around. Sunset is the most romantic and also the busiest, so I plan the exact position more carefully. For a special date like Valentine's Day, write to me on WhatsApp as early as you can so we can lock the spot and the time."
       }
     ]
   },
