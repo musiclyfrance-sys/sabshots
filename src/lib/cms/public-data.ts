@@ -3,8 +3,7 @@
 import { cache } from 'react'
 import { getContent } from './store'
 import type { CmsAlbum, CmsBlogPost, CmsExperienceOverride } from './types'
-import { EXPERIENCES, type Experience } from '@/lib/experiences'
-import { mergeExperience } from '@/lib/experience-merge'
+import { fallbackCover, listExperiences, type EffectiveExperience } from '@/lib/experience-merge'
 
 export interface PublicPhoto {
   src: string
@@ -73,31 +72,26 @@ export const getExperienceOverride = cache(
   }
 )
 
-// Effective experiences: the 12 seed ones (merged with their overrides), then
-// the admin-created ones in insertion order.
-export const getEffectiveExperiences = cache(async (): Promise<Experience[]> => {
+// Public experiences in display order: the seed pages merged with their overrides
+// and the published admin-created ones. Drafts are excluded everywhere (list, pages,
+// sitemap, cross-links), so an unfinished page cannot be read at its address.
+export const getEffectiveExperiences = cache(async (): Promise<EffectiveExperience[]> => {
   const content = await getContent()
-  const overrides = content.experiences ?? {}
-  const seedSlugs = new Set(EXPERIENCES.map((e) => e.slug))
-  const experiences: Experience[] = []
-  for (const seed of EXPERIENCES) {
-    const merged = mergeExperience(seed, overrides[seed.slug], seed.slug)
-    if (merged) experiences.push(merged)
-  }
-  for (const [slug, override] of Object.entries(overrides)) {
-    if (seedSlugs.has(slug)) continue
-    const merged = mergeExperience(undefined, override, slug)
-    if (merged) experiences.push(merged)
-  }
-  return experiences
+  return listExperiences(content).filter((e) => !e.isDraft).map((e) => e.exp)
 })
 
 export const getEffectiveExperience = cache(
-  async (slug: string): Promise<Experience | null> => {
+  async (slug: string): Promise<EffectiveExperience | null> => {
     const experiences = await getEffectiveExperiences()
     return experiences.find((e) => e.slug === slug) ?? null
   }
 )
+
+// Admin preview only: also reaches drafts. The caller must check the session.
+export async function getExperienceForPreview(slug: string): Promise<EffectiveExperience | null> {
+  const content = await getContent()
+  return listExperiences(content).find((e) => e.slug === slug)?.exp ?? null
+}
 
 export interface ExperienceCardMedia {
   image: string
@@ -105,22 +99,23 @@ export interface ExperienceCardMedia {
   ogImage: string
 }
 
-// Resolves the card visual of an experience, byte-for-byte compatible with the
-// pre-override behavior when no override exists:
-//   image = override.cardImage ?? effective album cover ?? galleryPhotos[0].src ?? ogImage
-//   alt   = override.cardImageAlt ?? coverAlt ?? hardcoded alt
-//   og    = override.ogImage ?? override.cardImage ?? hardcoded ogImage
-// `album` must already be the EFFECTIVE album (override.galleryAlbumSlug ?? exp.galleryAlbumSlug).
+// Resolves the card visual of an experience: the cover set for the page, otherwise
+// the one it falls back to (linked album, first gallery photo, then ogImage).
+// `album` must be the COVER album (exp.coverAlbumSlug), which does not depend on
+// whether the page has its own gallery photos. The OG image only follows a cover
+// set for the page.
 export function resolveExperienceCard(
-  exp: Experience,
+  exp: EffectiveExperience,
   override: CmsExperienceOverride | null,
   album: PublicAlbum | null
 ): ExperienceCardMedia {
-  const fallbackImage = album?.image || (exp.galleryPhotos?.[0]?.src ?? exp.ogImage)
-  const fallbackAlt = album?.image ? album.imageAlt : (exp.galleryPhotos?.[0]?.alt ?? exp.h1)
+  const fallback = fallbackCover(
+    exp,
+    album && { cover: album.image, coverAlt: album.imageAlt, photos: album.images }
+  ) ?? { src: exp.ogImage, alt: exp.h1 }
   return {
-    image: override?.cardImage || fallbackImage,
-    imageAlt: override?.cardImageAlt || fallbackAlt,
+    image: override?.cardImage || fallback.src,
+    imageAlt: override?.cardImageAlt || (override?.cardImage ? exp.h1 : fallback.alt),
     ogImage: override?.ogImage || override?.cardImage || exp.ogImage,
   }
 }

@@ -3,6 +3,8 @@
 // All image processing happens in the admin's browser (Cloudflare Workers cannot
 // run native image libraries): resize to ~1600px on the long side, apply the EXIF
 // orientation, encode as high-quality JPEG, then the Worker stores the file in R2.
+import { adminFetch } from '@/components/admin/admin-fetch'
+
 const MAX_SIDE = 1600
 const JPEG_QUALITY = 0.88
 
@@ -27,10 +29,17 @@ function makeCanvas(width: number, height: number): { canvas: HTMLCanvasElement;
   return { canvas, ctx }
 }
 
+// A file the browser cannot open, such as an iPhone HEIC photo in Chrome.
+export class UnreadableImageError extends Error {
+  constructor() {
+    super('Cette photo est illisible. Exporte-la en JPEG, puis réessaie.')
+  }
+}
+
 export async function resizeImage(file: File, maxSide = MAX_SIDE): Promise<Blob> {
   const bitmap = await createImageBitmap(file, {
     imageOrientation: 'from-image',
-  } as ImageBitmapOptions)
+  } as ImageBitmapOptions).catch(() => { throw new UnreadableImageError() })
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
   const width = Math.round(bitmap.width * scale)
   const height = Math.round(bitmap.height * scale)
@@ -76,7 +85,7 @@ async function postImage(endpoint: string, blob: Blob, folder?: string): Promise
   const fd = new FormData()
   fd.append('file', blob, 'photo.jpg')
   if (folder) fd.append('folder', folder)
-  const r = await fetch(endpoint, { method: 'POST', body: fd })
+  const r = await adminFetch(endpoint, { method: 'POST', body: fd })
   if (!r.ok) {
     const d = await r.json().catch(() => ({}))
     throw new Error(d.error || 'Upload impossible')

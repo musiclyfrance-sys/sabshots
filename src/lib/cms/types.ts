@@ -1,5 +1,6 @@
 // CMS data model. The admin edits these; public pages read them (from the
 // Supabase-backed store, falling back to the seed built from site-data.ts).
+import type { ExperienceFaqItem, ExperienceSpot } from '@/lib/experiences'
 
 export interface CmsPhoto {
   id: string // stable unique id within an album
@@ -79,16 +80,33 @@ export interface CmsExperienceOverride {
   introParagraphs?: string[]
   galleryH2?: string
   gallerySubtitle?: string
+  spotsH2?: string
+  // Lists replace the hardcoded ones entirely; an empty list hides the section.
+  spots?: ExperienceSpot[]
+  faq?: ExperienceFaqItem[]
+  faqH2?: string
   // Page-specific gallery: when present and non-empty, it feeds the public
   // gallery INSTEAD of the linked album, so crops here never touch the portfolio.
   galleryPhotos?: CmsPhoto[]
   // True for experiences created from the admin (slug absent from the seed).
   custom?: boolean
+  // Admin-created experiences start as drafts: while true, the page is not public
+  // anywhere (no page, no card, not in the sitemap). Ignored on the seed pages.
+  draft?: boolean
 }
+
+// Sent by the admin with every save. Raise it when content.json starts to hold something
+// that an admin page left open since before the update would erase: its saves are then
+// refused until it is reloaded.
+export const ADMIN_FORMAT_HEADER = 'x-admin-format'
+export const ADMIN_FORMAT = '2'
 
 export interface CmsContent {
   albums: CmsAlbum[]
   posts: CmsBlogPost[]
   experiences?: Record<string, CmsExperienceOverride>
+  // Display order of the experiences (slugs), set by dragging the cards in the
+  // admin. Absent: the order of src/lib/experiences.ts, then the created ones.
+  experienceOrder?: string[]
   version: number
 }

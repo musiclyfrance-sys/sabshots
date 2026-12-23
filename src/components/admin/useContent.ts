@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { CmsContent } from '@/lib/cms/types'
+import { adminFetch } from '@/components/admin/admin-fetch'
+import { ADMIN_FORMAT, ADMIN_FORMAT_HEADER, type CmsContent } from '@/lib/cms/types'
 
 // The server tags each content document with a version. Sending it back with a
 // save lets the server refuse the save when the content changed somewhere else in
@@ -47,10 +48,11 @@ export function useContent() {
 
   const doSave = useCallback(async (next: CmsContent): Promise<boolean> => {
     try {
-      const r = await fetch('/api/admin/content', {
+      const r = await adminFetch('/api/admin/content', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+          [ADMIN_FORMAT_HEADER]: ADMIN_FORMAT,
           ...(version.current ? { [VERSION_HEADER]: version.current } : {}),
         },
         body: JSON.stringify(next),

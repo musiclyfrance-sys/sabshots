@@ -3,7 +3,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { getContentWithVersion, saveContent, type VersionedContent } from '@/lib/cms/store'
 import { isAdmin } from '@/lib/cms/require-admin'
 import { changedPublicUrls, queueForIndexNow } from '@/lib/indexnow'
-import type { CmsContent } from '@/lib/cms/types'
+import { ADMIN_FORMAT, ADMIN_FORMAT_HEADER, type CmsContent } from '@/lib/cms/types'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,6 +26,42 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
   return Response.json(body, { status, headers: { ...PRIVATE, ...headers } })
 }
 
+// The experience pages read their settings as they are stored, and a page that
+// crashes stays broken until the next save. A malformed save is therefore refused:
+// an address must be a plain slug, a text a valid string, a list must only hold
+// complete items, and a page created in the admin must carry the name it is built
+// from. Every setting is optional.
+const EXPERIENCE_TEXTS = [
+  'name', 'badge', 'h1', 'heroSubtitle', 'cardTagline', 'titleTag', 'metaDescription', 'introH2',
+  'galleryH2', 'gallerySubtitle', 'spotsH2', 'faqH2', 'galleryAlbumSlug', 'cardImage', 'cardImageAlt', 'ogImage',
+]
+const EXPERIENCE_LISTS = {
+  galleryPhotos: ['id', 'src', 'alt'],
+  spots: ['title', 'text'],
+  faq: ['question', 'answer'],
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+const isText = (value: unknown) => typeof value === 'string' && value.isWellFormed()
+const validTexts = (list: unknown) => list === undefined || (Array.isArray(list) && list.every(isText))
+
+function validExperiences(experiences: unknown): boolean {
+  if (experiences === undefined) return true
+  if (!isRecord(experiences)) return false
+  return Object.entries(experiences).every(([slug, o]) =>
+    /^[a-z0-9-]+$/.test(slug) && isRecord(o) &&
+    EXPERIENCE_TEXTS.every((key) => o[key] === undefined || isText(o[key])) &&
+    Object.entries(EXPERIENCE_LISTS).every(([key, fields]) => {
+      const list = o[key]
+      return list === undefined || (Array.isArray(list) && list.every((item) => isRecord(item) && fields.every((f) => isText(item[f]))))
+    }) &&
+    validTexts(o.introParagraphs) &&
+    (o.draft === undefined || typeof o.draft === 'boolean') &&
+    (o.custom !== true || (typeof o.name === 'string' && o.name.trim() !== ''))
+  )
+}
+
 export async function GET() {
   if (!(await isAdmin())) return json({ error: 'unauthorized' }, 401)
   try {
@@ -40,7 +76,7 @@ export async function PUT(request: Request) {
   if (!(await isAdmin())) return json({ error: 'unauthorized' }, 401)
 
   const sentVersion = request.headers.get(VERSION_HEADER)
-  if (!sentVersion) return json({ error: STALE_PAGE }, 428)
+  if (!sentVersion || request.headers.get(ADMIN_FORMAT_HEADER) !== ADMIN_FORMAT) return json({ error: STALE_PAGE }, 428)
 
   let content: CmsContent
   try {
@@ -48,33 +84,11 @@ export async function PUT(request: Request) {
   } catch {
     return json({ error: 'JSON invalide' }, 400)
   }
-  if (!content || !Array.isArray(content.albums) || !Array.isArray(content.posts)) {
+  if (
+    !content || !Array.isArray(content.albums) || !Array.isArray(content.posts) ||
+    !validExperiences(content.experiences) || !validTexts(content.experienceOrder)
+  ) {
     return json({ error: 'Contenu invalide' }, 400)
-  }
-  // Optional experience overrides: absent is fine, but a present record must be
-  // a plain object of plain objects, so a malformed save cannot land. Arrays
-  // must be arrays, and an admin-created experience must carry its name (the
-  // public page is built from it).
-  const experiences: unknown = content.experiences
-  if (experiences !== undefined) {
-    if (experiences === null || typeof experiences !== 'object' || Array.isArray(experiences)) {
-      return json({ error: 'Contenu invalide' }, 400)
-    }
-    for (const value of Object.values(experiences)) {
-      if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-        return json({ error: 'Contenu invalide' }, 400)
-      }
-      const override = value as Record<string, unknown>
-      if (override.galleryPhotos !== undefined && !Array.isArray(override.galleryPhotos)) {
-        return json({ error: 'Contenu invalide' }, 400)
-      }
-      if (override.introParagraphs !== undefined && !Array.isArray(override.introParagraphs)) {
-        return json({ error: 'Contenu invalide' }, 400)
-      }
-      if (override.custom === true && (typeof override.name !== 'string' || !override.name.trim())) {
-        return json({ error: 'Contenu invalide' }, 400)
-      }
-    }
   }
 
   let before: VersionedContent

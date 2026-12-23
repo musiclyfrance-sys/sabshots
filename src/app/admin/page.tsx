@@ -3,7 +3,7 @@ import AdminHeader from '@/components/admin/AdminHeader'
 import ChangePasswordCard from '@/components/admin/ChangePasswordCard'
 import { getContent } from '@/lib/cms/store'
 import { isStorageConfigured } from '@/lib/cms/storage'
-import { EXPERIENCES } from '@/lib/experiences'
+import { listExperiences } from '@/lib/experience-merge'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,11 +12,8 @@ export default async function AdminDashboard() {
   const albumCount = content.albums.length
   const photoCount = content.albums.reduce((n, a) => n + a.photos.length, 0)
   const postCount = content.posts.length
-  // The seed pages plus the experiences created from the admin.
-  const customExperienceCount = Object.entries(content.experiences ?? {}).filter(
-    ([slug, override]) => override.custom && !EXPERIENCES.some((e) => e.slug === slug)
-  ).length
-  const experienceCount = EXPERIENCES.length + customExperienceCount
+  const experiences = listExperiences(content)
+  const draftCount = experiences.filter((e) => e.isDraft).length
   const configured = await isStorageConfigured()
 
   const cardStyle: React.CSSProperties = {
@@ -36,7 +33,7 @@ export default async function AdminDashboard() {
           Bonjour Yassir 👋
         </h1>
         <p style={{ color: 'rgb(107,114,128)', margin: '0 0 32px' }}>
-          Gère ton portfolio et tes articles. Chaque enregistrement met le site à jour automatiquement.
+          Gère ton portfolio, tes expériences et tes articles. Chaque enregistrement met le site à jour automatiquement.
         </p>
 
         {!configured && (
@@ -78,9 +75,11 @@ export default async function AdminDashboard() {
               Expériences
             </div>
             <div style={{ fontSize: '40px', fontWeight: 700, margin: '10px 0 4px', letterSpacing: '-0.03em' }}>
-              {experienceCount} <span style={{ fontSize: '18px', fontWeight: 500, color: 'rgb(107,114,128)' }}>pages</span>
+              {experiences.length} <span style={{ fontSize: '18px', fontWeight: 500, color: 'rgb(107,114,128)' }}>pages</span>
             </div>
-            <div style={{ color: 'rgb(107,114,128)', fontSize: '14px' }}>Textes, image de carte et galerie de chaque page</div>
+            <div style={{ color: 'rgb(107,114,128)', fontSize: '14px' }}>
+              {draftCount > 0 ? `Dont ${draftCount} en brouillon` : 'Cover, textes et photos de chaque page'}
+            </div>
             <div style={{ marginTop: '18px', fontWeight: 600, fontSize: '14px' }}>Gérer les expériences →</div>
           </Link>
 

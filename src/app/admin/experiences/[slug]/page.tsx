@@ -1,222 +1,273 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import type { Area } from 'react-easy-crop'
 import AdminHeader from '@/components/admin/AdminHeader'
 import CropModal from '@/components/admin/CropModal'
+import { heldChanges } from '@/components/admin/held-changes'
 import { ExperiencePhotosGrid } from '@/components/admin/ExperiencePhotosGrid'
+import PairListEditor from '@/components/admin/PairListEditor'
 import { useContent } from '@/components/admin/useContent'
+import { useLeaveGuard } from '@/components/admin/useLeaveGuard'
 import { uploadImage, bakeCrop } from '@/components/admin/upload-image'
 import { getExperience, type Experience } from '@/lib/experiences'
-import { mergeExperience, hasCustomGallery } from '@/lib/experience-merge'
-import type { CmsContent, CmsExperienceOverride, CmsPhoto } from '@/lib/cms/types'
+import { fallbackCover, mergeExperience, photoshootSubject } from '@/lib/experience-merge'
+import type { CmsAlbum, CmsContent, CmsExperienceOverride, CmsPhoto } from '@/lib/cms/types'
 
-function uid(): string {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
-  return 'p-' + Math.random().toString(36).slice(2) + Date.now().toString(36)
+const TEXT_KEYS = [
+  'name', 'cardTagline', 'h1', 'heroSubtitle', 'badge', 'galleryH2', 'gallerySubtitle',
+  'introH2', 'spotsH2', 'faqH2', 'titleTag', 'metaDescription',
+] as const
+type TextKey = (typeof TEXT_KEYS)[number]
+
+// Longer, these two push the top of the public page off a phone screen.
+const MAX_LENGTH: Partial<Record<TextKey, number>> = { name: 40, badge: 45 }
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+// What content.json stores: only what differs from the original page, so an emptied
+// field goes back to its original text. An emptied list is kept when the original
+// page has one, because it hides that section. Returns null when nothing is left to
+// store; a created page always remains, since its entry IS the page.
+function cleanOverride(o: CmsExperienceOverride, seed: Experience | undefined): CmsExperienceOverride | null {
+  const next: CmsExperienceOverride = { ...o }
+  for (const key of TEXT_KEYS) {
+    const text = o[key]?.trim()
+    next[key] = text && text !== seed?.[key] ? text : undefined
+  }
+  next.cardImageAlt = o.cardImageAlt?.trim() || undefined
+  const paragraphs = (o.introParagraphs ?? []).join('\n\n').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+  next.introParagraphs = paragraphs.length > 0 && !same(paragraphs, seed?.introParagraphs) ? paragraphs : undefined
+  const spots = o.spots
+    ?.map((s) => ({ title: s.title.trim(), text: s.text.trim() }))
+    .filter((s) => s.title || s.text)
+  next.spots = same(spots, seed?.spots ?? []) ? undefined : spots
+  const faq = o.faq
+    ?.map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
+    .filter((f) => f.question || f.answer)
+  next.faq = same(faq, seed?.faq ?? []) ? undefined : faq
+  if (!o.galleryPhotos?.length) next.galleryPhotos = undefined
+  const stored = JSON.parse(JSON.stringify(next)) as CmsExperienceOverride // drops the undefined keys
+  return seed && Object.keys(stored).length === 0 ? null : stored
+}
+
+// Why the page cannot be saved as it is, or an empty string.
+function saveProblem(o: CmsExperienceOverride, isCustom: boolean, hasCover: boolean): string {
+  if (isCustom && !o.name?.trim()) return 'Donne un nom à cette expérience avant d’enregistrer.'
+  if (isCustom && !o.draft && !hasCover) return 'Une page en ligne a besoin d’une image. Ajoute une cover ou au moins une photo, ou passe-la en brouillon.'
+  if (o.spots?.some((s) => !s.title.trim() !== !s.text.trim())) return 'Un lieu conseillé est à moitié rempli. Complète-le ou supprime-le.'
+  if (o.faq?.some((f) => !f.question.trim() !== !f.answer.trim())) return 'Une question est à moitié remplie. Complète-la ou supprime-la.'
+  return ''
+}
+
+// The photos a page shows while it has none of its own, as an editable copy: the
+// first six of its album, all in landscape because that is how the page displays
+// them, or the ones written with the page when the album is missing.
+function inheritedPhotos(album: CmsAlbum | undefined, seed: Experience | undefined): CmsPhoto[] {
+  if (album?.photos.length) {
+    return album.photos.slice(0, 6).map((p) => ({ ...p, wide: true, crop: p.wide ? p.crop : undefined }))
+  }
+  return (seed?.galleryPhotos ?? []).map((p, i) => ({ id: `origine-${i}`, src: p.src, alt: p.alt, wide: true }))
 }
 
 const fieldStyle: React.CSSProperties = {
   width: '100%', padding: '11px 13px', borderRadius: '11px',
   border: '1px solid rgb(224,226,232)', fontSize: '14px', fontFamily: 'inherit', background: 'white',
 }
+// Safari keeps a select 22px high unless its native look is removed, arrow included.
+const selectStyle: React.CSSProperties = {
+  ...fieldStyle, maxWidth: '380px', cursor: 'pointer', appearance: 'none', padding: '11px 36px 11px 13px',
+  background: `white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center`,
+}
 const labelStyle: React.CSSProperties = { fontSize: '13px', fontWeight: 600, color: 'rgb(80,84,92)', marginBottom: '6px', display: 'block' }
-const helpStyle: React.CSSProperties = { margin: '6px 0 0', fontSize: '12px', color: 'rgb(107,114,128)' }
-const blockStyle: React.CSSProperties = { background: 'white', border: '1px solid rgb(236,238,242)', borderRadius: '16px', padding: '16px', marginBottom: '16px' }
+const helpStyle: React.CSSProperties = { margin: '8px 0 0', fontSize: '12px', lineHeight: '17px', color: 'rgb(107,114,128)' }
+const blockStyle: React.CSSProperties = { background: 'white', border: '1px solid rgb(236,238,242)', borderRadius: '16px', padding: '18px', marginBottom: '16px' }
+const gridStyle: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: '14px' }
+const titleStyle: React.CSSProperties = { fontSize: '18px', fontWeight: 700, letterSpacing: '-0.01em', margin: '28px 0 12px' }
 const smallBtn: React.CSSProperties = { padding: '9px 15px', borderRadius: '10px', border: '1px solid rgb(224,226,232)', background: 'white', fontSize: '13px', fontWeight: 600, cursor: 'pointer', color: 'rgb(40,44,52)' }
-const blackBtn: React.CSSProperties = { padding: '12px 20px', borderRadius: '12px', border: 'none', background: 'rgb(17,17,19)', color: 'white', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-
-// The intro textarea separates paragraphs with a blank line.
-function parseParagraphs(text: string): string[] {
-  return text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
-}
-
-type TextKey = 'name' | 'badge' | 'h1' | 'heroSubtitle' | 'cardTagline' | 'titleTag' | 'metaDescription' | 'introH2' | 'galleryH2' | 'gallerySubtitle'
-
-// Keeps content.json minimal: text fields are trimmed and dropped when empty or
-// identical to the hardcoded seed value, the page-specific gallery is dropped
-// when empty, and a fully empty override becomes null so the entry disappears
-// from content.experiences. An admin-created experience (no seed) keeps every
-// non-empty field and is NEVER dropped, because the record entry IS its page:
-// at least { custom: true, name } always remains.
-function cleanOverride(o: CmsExperienceOverride, seed: Experience | undefined): CmsExperienceOverride | null {
-  const next: CmsExperienceOverride = {}
-  const isCustom = !seed
-  if (isCustom) next.custom = true
-  const text = (key: TextKey, seedValue: string | undefined) => {
-    const v = o[key]?.trim()
-    if (v && v !== seedValue) next[key] = v
-  }
-  text('name', seed?.name)
-  text('badge', seed?.badge)
-  text('h1', seed?.h1)
-  text('heroSubtitle', seed?.heroSubtitle)
-  text('cardTagline', seed?.cardTagline)
-  text('titleTag', seed?.titleTag)
-  text('metaDescription', seed?.metaDescription)
-  text('introH2', seed?.introH2)
-  text('galleryH2', seed?.galleryH2)
-  text('gallerySubtitle', seed?.gallerySubtitle)
-  if (o.introParagraphs?.length && !same(o.introParagraphs, seed?.introParagraphs)) {
-    next.introParagraphs = o.introParagraphs
-  }
-  if (o.galleryAlbumSlug) next.galleryAlbumSlug = o.galleryAlbumSlug
-  if (o.galleryPhotos && o.galleryPhotos.length > 0) next.galleryPhotos = o.galleryPhotos
-  if (o.cardImage) next.cardImage = o.cardImage
-  if (o.cardImagePath) next.cardImagePath = o.cardImagePath
-  if (o.cardImageOriginal) next.cardImageOriginal = o.cardImageOriginal
-  if (o.cardImageCrop) next.cardImageCrop = o.cardImageCrop
-  if (o.cardImageAlt && o.cardImageAlt.trim()) next.cardImageAlt = o.cardImageAlt.trim()
-  if (o.ogImage) next.ogImage = o.ogImage
-  if (isCustom) return next
-  return Object.keys(next).length > 0 ? next : null
-}
-
-function FieldBox({ label, help, fullWidth, children }: {
-  label: string
-  help?: string
-  fullWidth?: boolean
-  children: React.ReactNode
-}) {
+function Field({ label, help, children }: { label: React.ReactNode; help?: string; children: React.ReactNode }) {
   return (
-    <div style={fullWidth ? { gridColumn: '1 / -1' } : undefined}>
-      <label style={labelStyle}>{label}</label>
-      {children}
-      {help ? <p style={helpStyle}>{help}</p> : null}
+    <div>
+      <label style={{ display: 'block' }}><span style={labelStyle}>{label}</span>{children}</label>
+      {help && <p style={helpStyle}>{help}</p>}
     </div>
   )
 }
 
+// Section folded by default, so the page stays as short as an album.
+function Fold({ title, summary, children }: { title: string; summary: string; children: React.ReactNode }) {
+  return (
+    <details style={{ ...blockStyle, padding: 0, marginBottom: '12px' }}>
+      <summary style={{ padding: '16px 18px', cursor: 'pointer', fontSize: '15px', fontWeight: 600 }}>
+        {title}
+        <span style={{ marginLeft: '10px', fontSize: '13px', fontWeight: 400, color: 'rgb(107,114,128)' }}>{summary}</span>
+      </summary>
+      <div style={{ padding: '2px 18px 18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>{children}</div>
+    </details>
+  )
+}
+
+const count = (n: number, one: string, many: string) => (n === 0 ? 'vide, cette partie est masquée sur la page' : `${n} ${n > 1 ? many : one}`)
+
 export default function ExperienceEditor() {
-  const params = useParams<{ slug: string }>()
-  const slug = params?.slug
-  const seed = useMemo(() => (slug ? getExperience(slug) : undefined), [slug])
+  const slug = useParams<{ slug: string }>()?.slug
+  const seed = slug ? getExperience(slug) : undefined
   const { content, loading, saving, error, notice, save } = useContent()
   const [override, setOverride] = useState<CmsExperienceOverride>({})
-  const [introText, setIntroText] = useState('')
   const [dirty, setDirty] = useState(false)
   const [msg, setMsg] = useState('')
-  const [cardBusy, setCardBusy] = useState(false)
-  const [cardCropOpen, setCardCropOpen] = useState(false)
+  const [problem, setProblem] = useState('')
+  const [coverBusy, setCoverBusy] = useState(false)
+  const [coverCropOpen, setCoverCropOpen] = useState(false)
   const [galleryBusy, setGalleryBusy] = useState(false)
-  const cardRef = useRef<HTMLInputElement>(null)
+  const coverRef = useRef<HTMLInputElement>(null)
+  const msgTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const stored = slug ? content?.experiences?.[slug] : undefined
+  const uploading = coverBusy || galleryBusy
+  useLeaveGuard(dirty || uploading, () => { if (dirty && slug) heldChanges.set(slug, { base: stored, override }) })
 
-  // Editable copy of the loaded override, resynchronized during render when the
+  // Editable copy of the stored settings, resynchronized during render when the
   // document changes (initial load, then after each save).
-  const [synced, setSynced] = useState<{ content: CmsContent; slug: string } | null>(null)
-  if (content && slug && (synced?.content !== content || synced?.slug !== slug)) {
-    setSynced({ content, slug })
-    const stored = structuredClone(content.experiences?.[slug] ?? {})
-    setOverride(stored)
-    setIntroText((stored.introParagraphs ?? seed?.introParagraphs ?? []).join('\n\n'))
+  const [synced, setSynced] = useState<CmsContent | null>(null)
+  if (content && slug && synced !== content) {
+    const held = synced ? undefined : heldChanges.get(slug)
+    const found = held && same(held.base, stored) ? held.override : undefined
+    setSynced(content)
+    setOverride(found ?? structuredClone(stored ?? {}))
+    if (found) setDirty(true)
   }
+  useEffect(() => { if (synced && slug) heldChanges.delete(slug) }, [synced, slug])
 
   const isCustom = !seed
-  const known = !!seed || !!(slug && content?.experiences?.[slug]?.custom)
+  const known = !!seed || !!stored?.custom
 
-  // Effective experience shown in every field (seed merged with the local
-  // override); null only while a custom experience has its name cleared.
-  const eff = useMemo(() => (slug ? mergeExperience(seed, override, slug) : null), [seed, override, slug])
-  const effName = eff?.name || override.name?.trim() || seed?.name || ''
+  // The page as it will be once saved. A created page whose name is being retyped
+  // gets a stand-in, so its cover and suggested texts stay on screen.
+  const name = override.name?.trim() || seed?.name || 'Sans titre'
+  const exp = slug ? mergeExperience(seed, cleanOverride({ ...override, name }, seed), slug) : null
+  const album = content?.albums.find((a) => a.slug === exp?.coverAlbumSlug)
+  const albumPhotos = inheritedPhotos(album, seed)
+  const photos = override.galleryPhotos ?? albumPhotos
+  const defaultAlt = `${photoshootSubject(name)} photoshoot in Paris by SabShots`
 
-  const albums = content?.albums ?? []
-  // The linked album (independent of the gallery mode): select value, source of
-  // the "customize" copy, and card-cover fallback while no custom gallery exists.
-  const linkedAlbumSlug = override.galleryAlbumSlug ?? seed?.galleryAlbumSlug
-  const linkedAlbum = linkedAlbumSlug ? albums.find((a) => a.slug === linkedAlbumSlug) ?? null : null
-  // UI mode: the override carries a page-specific gallery (possibly still empty).
-  const customMode = override.galleryPhotos !== undefined
-  const customCount = override.galleryPhotos?.length ?? 0
+  // Cover shown on the card, and the full picture its crop starts from.
+  const inheritedCover = exp ? fallbackCover(exp, album) : null
+  const coverSrc = override.cardImage || inheritedCover?.src
+  const cropFrom = override.cardImage
+    ? { src: override.cardImageOriginal || override.cardImage, crop: override.cardImageCrop }
+    : album?.cover
+      ? { src: album.coverOriginal || album.cover, crop: album.coverCrop }
+      : photos[0]
+        ? { src: photos[0].original || photos[0].src, crop: photos[0].wide ? photos[0].crop : undefined }
+        : null
 
-  function updateOverride(mut: (o: CmsExperienceOverride) => void) {
-    setOverride((prev) => { const n = structuredClone(prev); mut(n); return n })
+  // The page cannot be touched during a save, and a change landing then is ignored.
+  function update(mut: (o: CmsExperienceOverride) => void) {
+    if (saving) return
+    setOverride((prev) => { const next = structuredClone(prev); mut(next); return next })
     setDirty(true)
+    setProblem('')
   }
 
-  function setText(key: TextKey, value: string) {
-    updateOverride((o) => { o[key] = value })
+  function flash(text: string) {
+    clearTimeout(msgTimer.current)
+    setMsg(text)
+    msgTimer.current = setTimeout(() => setMsg(''), 2500)
   }
 
-  // Shown value of a text field: the override once touched, the seed otherwise.
-  const fieldValue = (ov: string | undefined, seedValue: string | undefined) => ov ?? seedValue ?? ''
-
-  async function onCard(files: FileList | null) {
-    if (!files || !files[0]) return
-    setCardBusy(true)
-    try {
-      const res = await uploadImage(files[0], 'experiences')
-      updateOverride((o) => { o.cardImage = res.url; o.cardImageOriginal = res.url; o.cardImagePath = res.path; o.cardImageCrop = undefined })
-    } catch (e) {
-      alert((e as Error).message)
-    } finally {
-      setCardBusy(false)
-      if (cardRef.current) cardRef.current.value = ''
-    }
-  }
-
-  function resetCardImage() {
-    updateOverride((o) => {
-      o.cardImage = undefined
-      o.cardImagePath = undefined
-      o.cardImageOriginal = undefined
-      o.cardImageCrop = undefined
-      o.cardImageAlt = undefined
+  function setCover(src: string, original: string, alt: string | undefined, path?: string, crop?: Area) {
+    update((o) => {
+      o.cardImage = src
+      o.cardImageOriginal = original
+      o.cardImageAlt = alt
+      o.cardImagePath = path
+      o.cardImageCrop = crop
     })
   }
 
-  // Copies the first six photos of the linked album into a page-specific
-  // gallery (fresh ids, same sources), so crops here never touch the portfolio.
-  function personalizeGallery() {
-    const source = linkedAlbum ? linkedAlbum.photos.slice(0, 6) : []
-    const photos: CmsPhoto[] = source.map((p) => ({
-      id: uid(), src: p.src, path: p.path, alt: p.alt, wide: p.wide,
-      original: p.original, crop: p.crop, width: p.width, height: p.height,
-    }))
-    updateOverride((o) => { o.galleryPhotos = photos })
+  async function onCoverFile(files: FileList | null) {
+    if (!files?.[0] || !slug) return
+    setCoverBusy(true)
+    try {
+      const res = await uploadImage(files[0], slug)
+      setCover(res.url, res.url, defaultAlt, res.path)
+    } catch (e) {
+      setProblem((e as Error).message)
+    } finally {
+      setCoverBusy(false)
+      if (coverRef.current) coverRef.current.value = ''
+    }
   }
 
-  function revertToAlbum() {
-    const confirmed = window.confirm(
-      'Tu vas abandonner la galerie personnalisée de cette page et revenir aux photos de l’album lié. Les photos déjà envoyées restent dans la médiathèque. Continuer ?'
-    )
-    if (!confirmed) return
-    updateOverride((o) => { delete o.galleryPhotos })
+  async function onCoverCrop(percent: Area, pixels: Area) {
+    if (!cropFrom) return
+    const { url, path } = await bakeCrop(cropFrom.src, pixels)
+    setCover(url, cropFrom.src, override.cardImageAlt || (override.cardImage ? undefined : inheritedCover?.alt), path, percent)
+    setCoverCropOpen(false)
+  }
+
+  function backToAlbum() {
+    const question = albumPhotos.length > 0
+      ? 'Reprendre les photos de l’album ? Les photos ajoutées à cette page en seront retirées, et les réglages faits sur les autres seront perdus.'
+      : 'Choisir un album à la place ? Les photos ajoutées à cette page en seront retirées.'
+    if (confirm(question)) update((o) => { delete o.galleryPhotos })
   }
 
   async function persist() {
     if (!content || !slug) return
-    if (isCustom && !override.name?.trim()) {
-      setMsg('Le nom est obligatoire. Renseigne-le avant d’enregistrer.')
-      setTimeout(() => setMsg(''), 4000)
-      return
-    }
-    const cleaned = cleanOverride({ ...override, introParagraphs: parseParagraphs(introText) }, seed)
-    const experiences: Record<string, CmsExperienceOverride> = { ...(content.experiences ?? {}) }
+    const reason = saveProblem(override, isCustom, !!coverSrc)
+    setProblem(reason)
+    if (reason) return
+    const experiences = { ...(content.experiences ?? {}) }
+    const cleaned = cleanOverride(override, seed)
     if (cleaned) experiences[slug] = cleaned
     else delete experiences[slug]
-    const next: CmsContent = {
-      ...content,
-      experiences: Object.keys(experiences).length > 0 ? experiences : undefined,
-    }
-    const ok = await save(next)
-    if (ok) { setDirty(false); setMsg('Enregistré ✓'); setTimeout(() => setMsg(''), 2500) }
+    const ok = await save({ ...content, experiences: Object.keys(experiences).length > 0 ? experiences : undefined })
+    if (ok) { setDirty(false); flash('Enregistré ✓') }
   }
 
-  // Card preview: the custom visual, otherwise the same fallback the public
-  // pages use (effective album cover, first gallery photo, OG image).
-  const cardAlbum = hasCustomGallery(override) ? null : linkedAlbum
-  const previewImage = override.cardImage || cardAlbum?.cover || eff?.galleryPhotos?.[0]?.src || eff?.ogImage || ''
+  // Text field: shows the current text, or in grey the one used while it is empty.
+  function text(key: TextKey, rows = 1) {
+    const props = {
+      value: override[key] ?? seed?.[key] ?? '',
+      placeholder: exp?.[key],
+      maxLength: MAX_LENGTH[key],
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { value } = e.target
+        update((o) => { o[key] = value })
+      },
+    }
+    return rows > 1
+      ? <textarea {...props} rows={rows} style={{ ...fieldStyle, resize: 'vertical' }} />
+      : <input {...props} style={fieldStyle} />
+  }
 
-  const nameMissing = isCustom && !override.name?.trim()
+  const canSave = dirty && !saving && !uploading
+
+  // Whether the page is on the site right now, and what saving is about to change.
+  const draftNotice = !override.draft
+    ? stored?.draft ? 'Cette page n’est pas encore en ligne. Enregistre pour la publier.' : ''
+    : stored?.draft
+      ? 'Cette page est un brouillon, elle n’apparaît nulle part sur le site. Quand elle te plaît, clique sur «\u00a0Brouillon\u00a0» pour passer à «\u00a0Publié\u00a0», puis enregistre.'
+      : 'Cette page est encore en ligne. Enregistre pour la retirer du site.'
 
   return (
     <>
-      <AdminHeader />
+      {/* The site hides horizontal overflow in a way that stops any bar from sticking:
+          lifted on this page only, with the header free to scroll away. What the keyboard
+          reaches stops below that bar, text areas grow with their text, and on a phone every
+          button is large enough for a finger. */}
+      <style>{`
+        html { scroll-padding-top: 76px }
+        body { overflow-x: clip }
+        main textarea { field-sizing: content; min-height: 66px }
+        @media (max-width: 767px) { main button { min-width: 44px; min-height: 44px } }
+      `}</style>
+      <div><AdminHeader /></div>
       <main style={{ maxWidth: '1120px', margin: '0 auto', padding: '28px 24px 100px' }}>
         <Link href="/admin/experiences" style={{ color: 'rgb(107,114,128)', fontSize: '14px', textDecoration: 'none' }}>← Toutes les expériences</Link>
 
@@ -224,215 +275,203 @@ export default function ExperienceEditor() {
           <p style={{ color: 'rgb(107,114,128)', marginTop: '24px' }}>Chargement…</p>
         ) : !content ? (
           <p style={{ color: 'rgb(190,40,40)', marginTop: '24px' }}>Contenu indisponible. Recharge la page.</p>
-        ) : !slug || !known ? (
+        ) : !slug || !known || !exp ? (
           <p style={{ color: 'rgb(190,40,40)', marginTop: '24px' }}>Expérience introuvable.</p>
         ) : (
           <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', margin: '12px 0 22px', flexWrap: 'wrap' }}>
-              <h1 style={{ fontSize: '26px', fontWeight: 700, letterSpacing: '-0.02em', margin: 0 }}>{effName || 'Sans titre'}</h1>
-              {isCustom && (
-                <span style={{ fontSize: '11px', fontWeight: 700, color: 'white', background: 'rgb(17,17,19)', borderRadius: '99px', padding: '4px 10px' }}>
-                  Personnalisée
-                </span>
-              )}
-              <Link href={`/experiences/${slug}`} target="_blank" style={{ fontSize: '13px', color: 'rgb(107,114,128)' }}>
-                Voir la page ↗
+            {/* Title and save bar, kept in sight. On a phone only its last line stays. */}
+            <div className="sticky -top-[54px] z-40 md:top-0" style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '12px 0', marginBottom: '10px', flexWrap: 'wrap', background: 'rgb(244,245,248)' }}>
+              <h1 className="max-md:max-w-[calc(100%-98px)] max-md:truncate" style={{ fontSize: '26px', fontWeight: 700, letterSpacing: '-0.02em', margin: 0 }}>{name}</h1>
+              <Link href={stored?.draft ? `/admin/experiences/${slug}/apercu` : `/experiences/${slug}`} target="_blank" style={{ fontSize: '13px', color: 'rgb(107,114,128)' }}>
+                {stored?.draft ? 'Aperçu ↗' : 'Voir la page ↗'}
               </Link>
-              <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', alignItems: 'center' }}>
-                {msg && <span style={{ color: msg.includes('✓') ? 'rgb(22,163,74)' : 'rgb(220,38,38)', fontSize: '14px', fontWeight: 600 }}>{msg}</span>}
+              <div className="w-full md:w-auto" style={{ marginLeft: 'auto', display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                {msg && <span role="status" style={{ color: 'rgb(22,163,74)', fontSize: '14px', fontWeight: 600 }}>{msg}</span>}
                 {notice && <span style={{ color: 'rgb(180,120,20)', fontSize: '14px' }}>{notice}</span>}
-                {error && <span style={{ color: 'rgb(220,38,38)', fontSize: '13px' }}>{error}</span>}
-                <button onClick={persist} disabled={!dirty || saving || galleryBusy} style={{ padding: '10px 18px', borderRadius: '11px', border: 'none', fontSize: '14px', fontWeight: 600, background: dirty && !saving && !galleryBusy ? 'rgb(37,211,102)' : 'rgb(220,222,228)', color: dirty && !saving && !galleryBusy ? 'white' : 'rgb(140,144,152)', cursor: dirty && !saving && !galleryBusy ? 'pointer' : 'default' }}>
-                  {saving ? 'Enregistrement…' : galleryBusy ? 'Upload en cours…' : 'Enregistrer'}
-                </button>
-              </div>
-            </div>
-
-            {/* Card image (3:2) */}
-            <div style={{ ...blockStyle, display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ position: 'relative', width: '220px', aspectRatio: '3 / 2', borderRadius: '12px', overflow: 'hidden', background: 'rgb(232,234,239)', flexShrink: 0 }}>
-                {previewImage ? (
-                  <Image src={previewImage} alt={override.cardImageAlt || effName || 'Expérience'} fill style={{ objectFit: 'cover' }} sizes="220px" />
-                ) : (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'rgb(150,154,162)', fontSize: '13px' }}>Aucun visuel</div>
-                )}
-                <span style={{ position: 'absolute', bottom: '6px', left: '6px', background: override.cardImage ? 'rgb(37,211,102)' : 'rgba(17,17,19,0.72)', color: 'white', fontSize: '10px', fontWeight: 700, padding: '3px 7px', borderRadius: '7px' }}>
-                  {override.cardImage ? 'Visuel personnalisé' : 'Cover de l’album'}
-                </span>
-              </div>
-              <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-                <label style={labelStyle}>Image de la carte (3:2)</label>
-                <input ref={cardRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => onCard(e.target.files)} />
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  <button onClick={() => cardRef.current?.click()} disabled={cardBusy} style={smallBtn}>
-                    {cardBusy ? 'Upload…' : 'Changer l’image de la carte'}
-                  </button>
-                  <button onClick={() => setCardCropOpen(true)} disabled={!override.cardImage} style={{ ...smallBtn, cursor: override.cardImage ? 'pointer' : 'default', color: override.cardImage ? 'rgb(40,44,52)' : 'rgb(170,174,182)' }}>
-                    Recadrer (3:2)
-                  </button>
-                  <button onClick={resetCardImage} disabled={!override.cardImage} style={{ ...smallBtn, cursor: override.cardImage ? 'pointer' : 'default', color: override.cardImage ? 'rgb(190,40,40)' : 'rgb(170,174,182)' }}>
-                    Revenir à la cover de l’album
-                  </button>
-                </div>
-                <input value={override.cardImageAlt || ''} onChange={(e) => updateOverride((o) => { o.cardImageAlt = e.target.value })} placeholder="Alt de la carte (SEO)" style={{ ...fieldStyle, marginTop: '8px', fontSize: '12px', padding: '8px 10px' }} />
-                <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgb(107,114,128)', maxWidth: '420px' }}>
-                  Cette image s’affiche sur la carte de la page Expériences, dans le bloc More Experiences et en image de partage. Sans visuel personnalisé, c’est la cover de l’album lié qui s’affiche.
-                </p>
-              </div>
-            </div>
-
-            {/* Page texts */}
-            <div style={{ ...blockStyle, padding: '18px' }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap', marginBottom: '14px' }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, letterSpacing: '-0.01em', margin: 0 }}>Textes de la page</h2>
-                <span style={{ fontSize: '12px', color: 'rgb(107,114,128)' }}>
-                  {isCustom
-                    ? 'Le nom est obligatoire. Les champs laissés vides reçoivent un texte construit automatiquement depuis le nom.'
-                    : 'Vide un champ pour revenir au texte d’origine.'}
-                </span>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: '14px' }}>
-                <FieldBox label="Nom" help="Le nom court, affiché sur les cartes et dans More Experiences.">
-                  <input
-                    value={fieldValue(override.name, seed?.name)}
-                    onChange={(e) => setText('name', e.target.value)}
-                    style={{ ...fieldStyle, ...(nameMissing ? { border: '1px solid rgb(220,38,38)' } : {}) }}
-                  />
-                </FieldBox>
-                <FieldBox label="Titre de la page (H1)">
-                  <input value={fieldValue(override.h1, seed?.h1)} onChange={(e) => setText('h1', e.target.value)} style={fieldStyle} />
-                </FieldBox>
-                <FieldBox label="Badge">
-                  <input value={fieldValue(override.badge, seed?.badge)} onChange={(e) => setText('badge', e.target.value)} style={fieldStyle} />
-                </FieldBox>
-                <FieldBox label="Sous-titre du héros">
-                  <textarea value={fieldValue(override.heroSubtitle, seed?.heroSubtitle)} onChange={(e) => setText('heroSubtitle', e.target.value)} rows={2} style={{ ...fieldStyle, resize: 'vertical' }} />
-                </FieldBox>
-                <FieldBox label="Description de la carte" help="Le texte sous le nom sur la page Expériences.">
-                  <textarea value={fieldValue(override.cardTagline, seed?.cardTagline)} onChange={(e) => setText('cardTagline', e.target.value)} rows={2} style={{ ...fieldStyle, resize: 'vertical' }} />
-                </FieldBox>
-                <FieldBox label="Titre de l’intro">
-                  <input value={fieldValue(override.introH2, seed?.introH2)} onChange={(e) => setText('introH2', e.target.value)} style={fieldStyle} />
-                </FieldBox>
-                <FieldBox label="Texte de l’intro" help="Sépare les paragraphes par une ligne vide." fullWidth>
-                  <textarea value={introText} onChange={(e) => { setIntroText(e.target.value); setDirty(true) }} rows={5} style={{ ...fieldStyle, resize: 'vertical' }} />
-                </FieldBox>
-                <FieldBox label="Titre de la galerie">
-                  <input value={fieldValue(override.galleryH2, seed?.galleryH2)} onChange={(e) => setText('galleryH2', e.target.value)} style={fieldStyle} />
-                </FieldBox>
-                <FieldBox label="Sous-titre de la galerie">
-                  <textarea value={fieldValue(override.gallerySubtitle, seed?.gallerySubtitle)} onChange={(e) => setText('gallerySubtitle', e.target.value)} rows={2} style={{ ...fieldStyle, resize: 'vertical' }} />
-                </FieldBox>
-                <FieldBox label="Titre SEO" help="Affiché dans Google comme SabShots | ton titre.">
-                  <input value={fieldValue(override.titleTag, seed?.titleTag)} onChange={(e) => setText('titleTag', e.target.value)} style={fieldStyle} />
-                </FieldBox>
-                <FieldBox label="Meta description">
-                  <textarea value={fieldValue(override.metaDescription, seed?.metaDescription)} onChange={(e) => setText('metaDescription', e.target.value)} rows={2} style={{ ...fieldStyle, resize: 'vertical' }} />
-                </FieldBox>
-              </div>
-            </div>
-
-            {/* Gallery */}
-            <h2 style={{ fontSize: '18px', fontWeight: 700, letterSpacing: '-0.01em', margin: '24px 0 14px' }}>Galerie</h2>
-            {customMode ? (
-              <>
-                <div style={{ ...blockStyle, display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '13px', color: 'rgb(40,44,52)' }}>
-                    Galerie personnalisée de cette page ({customCount} photo{customCount > 1 ? 's' : ''}). Les recadrages ici ne touchent pas le portfolio.
-                  </span>
-                  <button onClick={revertToAlbum} disabled={galleryBusy || saving} style={{ ...smallBtn, marginLeft: 'auto', cursor: galleryBusy || saving ? 'default' : 'pointer', opacity: galleryBusy || saving ? 0.6 : 1 }}>
-                    Revenir à l’album lié
-                  </button>
-                </div>
-                <ExperiencePhotosGrid
-                  photos={override.galleryPhotos ?? []}
-                  onChange={(photos) => updateOverride((o) => { o.galleryPhotos = photos })}
-                  folder={`experiences/${slug}`}
-                  defaultAlt={effName ? `${effName} photoshoot in Paris by SabShots` : 'Photoshoot in Paris by SabShots'}
-                  locked={saving}
-                  onBusyChange={setGalleryBusy}
-                />
-              </>
-            ) : (
-              <div style={blockStyle}>
-                <label style={labelStyle}>Album de la galerie</label>
-                <select
-                  value={linkedAlbumSlug ?? ''}
-                  onChange={(e) => updateOverride((o) => {
-                    const v = e.target.value
-                    o.galleryAlbumSlug = v && v !== seed?.galleryAlbumSlug ? v : undefined
-                  })}
-                  style={{ ...fieldStyle, maxWidth: '380px', cursor: 'pointer' }}
-                >
-                  {!linkedAlbum && linkedAlbumSlug && (
-                    <option value={linkedAlbumSlug}>{linkedAlbumSlug} (introuvable)</option>
+                {(problem || error) && <span role="alert" style={{ color: 'rgb(220,38,38)', fontSize: '13px' }}>{problem || error}</span>}
+                {/* Kept together: a message must not put another button where Enregistrer was. */}
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  {isCustom && (
+                    <button onClick={() => update((o) => { o.draft = !o.draft })} disabled={saving} style={{ padding: '10px 14px', borderRadius: '11px', border: '1px solid rgb(224,226,232)', background: override.draft ? 'white' : 'rgb(236,253,243)', color: override.draft ? 'rgb(120,124,132)' : 'rgb(22,163,74)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
+                      {override.draft ? 'Brouillon' : 'Publié'}
+                    </button>
                   )}
-                  {!linkedAlbumSlug && <option value="">Choisis un album</option>}
-                  {albums.map((a) => (
-                    <option key={a.slug} value={a.slug}>
-                      {a.title}{a.hidden ? ' (masqué)' : ''}
-                    </option>
-                  ))}
-                </select>
-                <p style={helpStyle}>
-                  Les 6 premières photos de cet album défilent dans la galerie de la page. Sa cover sert aussi de visuel de carte par défaut.
-                </p>
-                {linkedAlbumSlug && !linkedAlbum && (
-                  <p style={{ margin: '10px 0 0', fontSize: '13px', color: 'rgb(190,40,40)' }}>
-                    Aucun album ne correspond à « {linkedAlbumSlug} ». Choisis un album dans la liste, ou personnalise les photos de cette page.
-                  </p>
-                )}
-
-                {linkedAlbum && linkedAlbum.photos.length > 0 ? (
-                  <>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 130px), 1fr))', gap: '10px', marginTop: '14px' }}>
-                      {linkedAlbum.photos.slice(0, 6).map((p) => (
-                        <div key={p.id} style={{ position: 'relative', aspectRatio: '3 / 2', borderRadius: '10px', overflow: 'hidden', background: 'rgb(232,234,239)' }}>
-                          <Image src={p.src} alt={p.alt} fill style={{ objectFit: 'cover' }} sizes="150px" />
-                        </div>
-                      ))}
-                    </div>
-                    <p style={helpStyle}>
-                      Ces photos viennent de l’album {linkedAlbum.title}. La page affiche ses 6 premières photos.
-                    </p>
-                  </>
-                ) : (
-                  <p style={{ margin: '14px 0 0', fontSize: '13px', color: 'rgb(107,114,128)' }}>
-                    {linkedAlbum
-                      ? 'L’album lié ne contient encore aucune photo.'
-                      : 'Aucun album n’est lié à cette page pour le moment.'} Tu peux personnaliser les photos de cette page ci-dessous.
-                  </p>
-                )}
-
-                <div style={{ marginTop: '16px' }}>
-                  <button onClick={personalizeGallery} disabled={saving} style={{ ...blackBtn, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}>
-                    Personnaliser les photos de cette page
+                  <button onClick={persist} disabled={!canSave} style={{ padding: '10px 18px', borderRadius: '11px', border: 'none', fontSize: '14px', fontWeight: 600, background: canSave ? 'rgb(37,211,102)' : 'rgb(220,222,228)', color: canSave ? 'white' : 'rgb(140,144,152)', cursor: canSave ? 'pointer' : 'default' }}>
+                    {saving ? 'Enregistrement…' : uploading ? 'Envoi en cours…' : 'Enregistrer'}
                   </button>
-                  <p style={helpStyle}>
-                    Crée une galerie propre à cette page à partir des photos de l’album. Tu pourras ensuite les recadrer au format 3:2, les réordonner ou en ajouter, sans toucher au portfolio.
-                  </p>
                 </div>
               </div>
-            )}
+            </div>
+
+            {/* Nothing can be touched during a save: its result replaces the local copy. */}
+            <div inert={saving}>
+              {draftNotice && (
+                <p style={{ background: 'rgb(254,243,199)', color: 'rgb(92,55,3)', borderRadius: '14px', padding: '12px 16px', fontSize: '14px', margin: '0 0 16px' }}>{draftNotice}</p>
+              )}
+
+              {/* Cover */}
+              <div style={{ ...blockStyle, display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ position: 'relative', width: '220px', aspectRatio: '3 / 2', borderRadius: '12px', overflow: 'hidden', background: 'rgb(232,234,239)', flexShrink: 0 }}>
+                  {coverSrc ? (
+                    <Image src={coverSrc} alt={override.cardImageAlt || inheritedCover?.alt || name} fill style={{ objectFit: 'cover' }} sizes="220px" />
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'rgb(150,154,162)', fontSize: '13px' }}>Aucune cover</div>
+                  )}
+                </div>
+                <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+                  <span style={labelStyle}>Photo de couverture (3:2)</span>
+                  <input ref={coverRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => onCoverFile(e.target.files)} />
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button onClick={() => coverRef.current?.click()} disabled={coverBusy} style={smallBtn}>{coverBusy ? 'Envoi…' : 'Changer la cover'}</button>
+                    <button onClick={() => setCoverCropOpen(true)} disabled={!cropFrom || coverBusy} style={{ ...smallBtn, cursor: cropFrom ? 'pointer' : 'default', color: cropFrom ? 'rgb(40,44,52)' : 'rgb(170,174,182)' }}>Recadrer la cover</button>
+                    {override.cardImage && inheritedCover && (
+                      <button onClick={() => update((o) => { o.cardImage = o.cardImageOriginal = o.cardImageAlt = o.cardImagePath = o.cardImageCrop = undefined })} style={smallBtn}>
+                        {album?.cover ? 'Reprendre la cover de l’album' : 'Reprendre la première photo'}
+                      </button>
+                    )}
+                  </div>
+                  <div style={{ marginTop: '12px' }}>
+                    <Field label="Texte alt de la cover (SEO)">
+                      <input value={override.cardImageAlt ?? ''} onChange={(e) => { const { value } = e.target; update((o) => { o.cardImageAlt = value }) }} placeholder={override.cardImage ? exp.h1 : inheritedCover?.alt} style={{ ...fieldStyle, fontSize: '12px', padding: '8px 10px' }} />
+                    </Field>
+                  </div>
+                  <p style={helpStyle}>C’est l’image de la carte sur la page Experiences. Tu peux aussi prendre une photo de la page avec son bouton «&nbsp;Cover&nbsp;» ci-dessous.</p>
+                </div>
+              </div>
+
+              {/* Titles and descriptions */}
+              <div style={blockStyle}>
+                <div style={gridStyle}>
+                  <Field label="Nom" help="Le titre de la carte et des liens vers cette page.">{text('name')}</Field>
+                  <Field label="Description de la carte" help="La phrase sous le nom, sur la page Experiences.">{text('cardTagline', 2)}</Field>
+                  <Field label="Titre de la page">{text('h1')}</Field>
+                  <Field label="Petit texte au-dessus du titre">{text('badge')}</Field>
+                  <div style={{ gridColumn: '1 / -1' }}><Field label="Description sous le titre" help="Un champ laissé vide prend le texte affiché en gris.">{text('heroSubtitle', 4)}</Field></div>
+                </div>
+              </div>
+
+              {/* Photos */}
+              <h2 style={titleStyle}>Photos</h2>
+              <div style={blockStyle}>
+                <div style={gridStyle}>
+                  <Field label="Titre des photos">{text('galleryH2')}</Field>
+                  <Field label="Description des photos">{text('gallerySubtitle', 3)}</Field>
+                </div>
+                {override.galleryPhotos ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '14px' }}>
+                    <p style={{ ...helpStyle, margin: 0, flex: '1 1 320px', fontSize: '13px' }}>
+                      {photos.length === 0 && albumPhotos.length > 0
+                        ? 'Il n’y a plus de photo ici. Si tu enregistres sans en ajouter, la page reprendra celles de l’album.'
+                        : 'Cette page a ses propres photos. Les modifier ici ne change rien au portfolio.'}
+                    </p>
+                    <button onClick={backToAlbum} disabled={galleryBusy} style={smallBtn}>
+                      {albumPhotos.length > 0 ? 'Reprendre les photos de l’album' : 'Choisir un album à la place'}
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ marginTop: '14px' }}>
+                    <Field label="Album affiché" help="La page montre les 6 premières photos de cet album, et sa cover tant que tu n’en as pas choisi une. Dès que tu modifies une photo ci-dessous, la page garde ses propres photos et le portfolio ne bouge pas.">
+                      <select
+                        value={exp.coverAlbumSlug ?? ''}
+                        onChange={(e) => {
+                          const { value } = e.target
+                          update((o) => { o.galleryAlbumSlug = value && value !== seed?.galleryAlbumSlug ? value : undefined })
+                        }}
+                        style={selectStyle}
+                      >
+                        {isCustom && <option value="">Aucun, j’ajoute mes photos</option>}
+                        {exp.coverAlbumSlug && !album && <option value={exp.coverAlbumSlug}>Album introuvable</option>}
+                        {content.albums.map((a) => (
+                          <option key={a.slug} value={a.slug}>{a.title}{a.hidden ? ' (masqué du portfolio)' : ''}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    {exp.coverAlbumSlug && !album && (
+                      <p style={{ margin: '8px 0 0', fontSize: '13px', color: 'rgb(190,40,40)' }}>L’album de cette page n’existe plus. Choisis-en un autre ou ajoute des photos ci-dessous.</p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <ExperiencePhotosGrid
+                photos={photos}
+                onChange={(next) => update((o) => {
+                  // Without an album to fall back on, no photo left means none of its own.
+                  o.galleryPhotos = next.length > 0 || albumPhotos.length > 0 ? next : undefined
+                })}
+                folder={slug}
+                defaultAlt={defaultAlt}
+                coverSrc={coverSrc}
+                onSetCover={(p) => { setCover(p.src, p.original || p.src, p.alt, p.path, p.wide ? p.crop : undefined); flash('Cover définie ✓') }}
+                onBusyChange={setGalleryBusy}
+              />
+
+              {/* Other texts of the page, in its order */}
+              <h2 style={titleStyle}>Autres textes de la page</h2>
+              <Fold title="Introduction" summary={count(exp.introParagraphs.length, 'paragraphe', 'paragraphes')}>
+                <Field label="Titre">{text('introH2')}</Field>
+                <Field label="Texte" help="Sépare les paragraphes par une ligne vide.">
+                  <textarea
+                    value={(override.introParagraphs ?? seed?.introParagraphs ?? []).join('\n\n')}
+                    onChange={(e) => { const { value } = e.target; update((o) => { o.introParagraphs = value.split('\n\n') }) }}
+                    placeholder={seed?.introParagraphs.join('\n\n')}
+                    rows={7}
+                    style={{ ...fieldStyle, resize: 'vertical' }}
+                  />
+                </Field>
+              </Fold>
+
+              <Fold title="Lieux conseillés" summary={count(exp.spots.length, 'lieu', 'lieux')}>
+                <Field label="Titre">{text('spotsH2')}</Field>
+                <PairListEditor
+                  rows={override.spots ?? seed?.spots ?? []}
+                  first="title"
+                  second="text"
+                  firstLabel="Lieu"
+                  secondLabel="Description"
+                  addLabel="+ Ajouter un lieu"
+                  onChange={(rows) => update((o) => { o.spots = rows })}
+                />
+                {seed && !same(exp.spots, seed.spots) && (
+                  <div><button onClick={() => update((o) => { delete o.spots })} style={smallBtn}>Reprendre les lieux d’origine</button></div>
+                )}
+              </Fold>
+
+              <Fold title="Questions fréquentes" summary={count(exp.faq.length, 'question', 'questions')}>
+                <Field label="Titre">{text('faqH2')}</Field>
+                <PairListEditor
+                  rows={override.faq ?? seed?.faq ?? []}
+                  first="question"
+                  second="answer"
+                  firstLabel="Question"
+                  secondLabel="Réponse"
+                  addLabel="+ Ajouter une question"
+                  onChange={(rows) => update((o) => { o.faq = rows })}
+                />
+                {seed && !same(exp.faq, seed.faq) && (
+                  <div><button onClick={() => update((o) => { delete o.faq })} style={smallBtn}>Reprendre les questions d’origine</button></div>
+                )}
+              </Fold>
+
+              <Fold title="Google" summary="titre et description dans les résultats">
+                <Field label="Titre" help={`Affiché sous la forme : SabShots | ${exp.titleTag}`}>{text('titleTag')}</Field>
+                <Field label={<>Description <span style={{ fontWeight: 500, color: exp.metaDescription.length >= 120 && exp.metaDescription.length <= 165 ? 'rgb(22,163,74)' : 'rgb(180,120,20)' }}>({exp.metaDescription.length}/160)</span></>}>
+                  {text('metaDescription', 3)}
+                </Field>
+              </Fold>
+
+              {coverCropOpen && cropFrom && (
+                <CropModal
+                  src={cropFrom.src}
+                  aspect={3 / 2}
+                  initial={cropFrom.crop}
+                  onCancel={() => setCoverCropOpen(false)}
+                  onSave={onCoverCrop}
+                />
+              )}
+            </div>
           </>
         )}
       </main>
-
-      {cardCropOpen && override.cardImage && (
-        <CropModal
-          src={override.cardImageOriginal || override.cardImage}
-          aspect={3 / 2}
-          initial={override.cardImageCrop as Area | undefined}
-          onCancel={() => setCardCropOpen(false)}
-          onSave={async (percent, pixels) => {
-            const source = override.cardImageOriginal || override.cardImage
-            if (!source) return
-            const { url } = await bakeCrop(source, pixels)
-            updateOverride((o) => { o.cardImage = url; o.cardImageCrop = percent; if (!o.cardImageOriginal) o.cardImageOriginal = source })
-            setCardCropOpen(false)
-          }}
-        />
-      )}
     </>
   )
 }

@@ -5,7 +5,7 @@
 // Only public pages are ever listed here: nothing under /transfer or /admin.
 import type { CmsContent } from '@/lib/cms/types'
 import { readDataJsonVersioned, writeDataJsonIfUnchanged } from '@/lib/cms/storage'
-import { EXPERIENCES } from '@/lib/experiences'
+import { fallbackCover, listExperiences } from '@/lib/experience-merge'
 import { INDEXNOW_HOST, INDEXNOW_PENDING_KEY, isPublicUrl, type PendingUrls } from './indexnow-queue'
 
 const SITE = `https://${INDEXNOW_HOST}`
@@ -44,40 +44,28 @@ export function changedPublicUrls(before: CmsContent, after: CmsContent): string
   const home = (c: CmsContent) => [albumCards(c).slice(0, 6), postCards(c).slice(0, 3)]
   if (!same(home(before), home(after))) paths.add('/')
 
-  // Experience pages show the first six photos of their album (hidden albums
-  // included), and the experiences list shows each album cover. The album is
-  // the EFFECTIVE one per version (the override can point it elsewhere, and a
-  // page-specific gallery replaces it entirely), and a changed override repaints
-  // the page and its card on its own. The slugs are the union of the seed and of
-  // both versions' overrides, so creating or deleting an admin experience is
-  // covered by the override comparison (undefined versus an object).
-  const gallery = (c: CmsContent, slug: string | undefined) =>
-    slug ? c.albums.find((a) => a.slug === slug)?.photos.slice(0, 6).map((p) => [p.src, p.alt]) : undefined
-  const cover = (c: CmsContent, slug: string | undefined) => {
-    if (!slug) return undefined
-    const album = c.albums.find((a) => a.slug === slug)
-    return album ? [album.cover, album.coverAlt] : undefined
+  // Experiences: a page changes with its own settings or with the first six photos
+  // of its linked album (hidden albums included, unless the page has its own
+  // photos). The list changes with any card, including the order of the cards.
+  const publicExperiences = (c: CmsContent) => listExperiences(c).filter((e) => !e.isDraft)
+  const album = (c: CmsContent, slug: string | undefined) =>
+    slug ? c.albums.find((a) => a.slug === slug) : undefined
+  const experiencePages = (c: CmsContent) =>
+    new Map(publicExperiences(c).map((e) => [
+      e.slug,
+      [e.exp, e.override, album(c, e.exp.galleryAlbumSlug)?.photos.slice(0, 6).map((p) => [p.src, p.alt])],
+    ]))
+  const oldExperiences = experiencePages(before)
+  const newExperiences = experiencePages(after)
+  for (const slug of new Set([...oldExperiences.keys(), ...newExperiences.keys()])) {
+    if (!same(oldExperiences.get(slug), newExperiences.get(slug))) paths.add(`/experiences/${slug}`)
   }
-  const expSlugs = new Set([
-    ...EXPERIENCES.map((e) => e.slug),
-    ...Object.keys(before.experiences ?? {}),
-    ...Object.keys(after.experiences ?? {}),
-  ])
-  for (const slug of expSlugs) {
-    const seed = EXPERIENCES.find((e) => e.slug === slug)
-    const effSlug = (c: CmsContent) =>
-      c.experiences?.[slug]?.galleryPhotos?.length
-        ? undefined
-        : c.experiences?.[slug]?.galleryAlbumSlug ?? seed?.galleryAlbumSlug
-    const slugBefore = effSlug(before)
-    const slugAfter = effSlug(after)
-    if (!same(gallery(before, slugBefore), gallery(after, slugAfter))) paths.add(`/experiences/${slug}`)
-    if (!same(cover(before, slugBefore), cover(after, slugAfter))) paths.add('/experiences')
-    if (!same(before.experiences?.[slug], after.experiences?.[slug])) {
-      paths.add(`/experiences/${slug}`)
-      paths.add('/experiences')
-    }
-  }
+  const experienceCards = (c: CmsContent) =>
+    publicExperiences(c).map((e) => [
+      e.slug, e.exp.name, e.exp.cardTagline, e.exp.h1, e.override?.cardImage, e.override?.cardImageAlt,
+      fallbackCover(e.exp, album(c, e.exp.coverAlbumSlug)),
+    ])
+  if (!same(experienceCards(before), experienceCards(after))) paths.add('/experiences')
 
   return [...paths].map((path) => `${SITE}${path}`)
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Cropper, { type Area } from 'react-easy-crop'
 
 // Manual crop: drag to position, zoom in/out, aspect locked. The crop is baked
@@ -20,6 +20,10 @@ export default function CropModal({
   const [px, setPx] = useState<Area | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  // A click beside the window closes it, but not the end of a wide drag of the photo,
+  // the second half of a double click on the button that opened it, nor a click made
+  // while the crop is being saved.
+  const pressedOutside = useRef(false)
 
   async function valider() {
     if (!px || !pct) return
@@ -35,7 +39,11 @@ export default function CropModal({
   }
 
   return (
-    <div onClick={onCancel} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+    <div
+      onPointerDown={(e) => { pressedOutside.current = e.target === e.currentTarget }}
+      onClick={(e) => { if (pressedOutside.current && e.detail < 2 && !busy) onCancel() }}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
+    >
       <div onClick={(e) => e.stopPropagation()} style={{ background: 'white', borderRadius: '20px', padding: '22px', maxWidth: '600px', width: '100%' }}>
         <h3 style={{ margin: '0 0 12px', fontSize: '18px', fontWeight: 700 }}>Recadrer</h3>
         <div style={{ position: 'relative', width: '100%', height: 'min(60vh, 420px)', background: 'rgb(22,22,24)', borderRadius: '14px', overflow: 'hidden' }}>

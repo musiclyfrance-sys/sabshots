@@ -92,9 +92,9 @@ export default function ExperienceSpots({
               maxWidth: '984px',
             }}
           >
-            {spots.map((spot) => (
+            {spots.map((spot, i) => (
               <div
-                key={spot.title}
+                key={i}
                 className="flex flex-col items-start justify-start overflow-visible"
                 style={{
                   gap: '18px',

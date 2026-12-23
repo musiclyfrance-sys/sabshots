@@ -57,7 +57,7 @@ export default async function ExperiencesPage() {
   const cards = await Promise.all(
     experiences.map(async (e) => {
       const override = await getExperienceOverride(e.slug)
-      const albumCover = e.galleryAlbumSlug ? await getGalleryAlbum(e.galleryAlbumSlug) : null
+      const albumCover = e.coverAlbumSlug ? await getGalleryAlbum(e.coverAlbumSlug) : null
       const media = resolveExperienceCard(e, override, albumCover)
       return {
         slug: e.slug,
@@ -79,7 +79,7 @@ export default async function ExperiencesPage() {
       }}
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd).replace(/</g, '\\u003c') }} />
       <NavBar />
 
       <PageHero

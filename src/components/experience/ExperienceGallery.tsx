@@ -2,11 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
-
-export interface GalleryPhoto {
-  src: string
-  alt: string
-}
+import type { GalleryPhoto } from '@/lib/experience-merge'
 
 // Continuous marquee gallery, identical in construction to the homepage
 // "Trusted by Clients from Around the World" slider, but fed with photos of
@@ -37,8 +33,16 @@ export default function ExperienceGallery({
   }, [])
 
   if (photos.length === 0) return null
+  // Length of the strip, in frame widths: a landscape photo fills the frame, a
+  // portrait one of the same height takes 4/9 of it (2:3 against 3:2).
+  const length = photos.reduce((sum, photo) => sum + (photo.portrait ? 4 / 9 : 1), 0)
+  // The strip must cover the frame, so one or two portraits alone are repeated.
+  const strip = Array.from({ length: Math.ceil(1 / length) }, () => photos).flat()
   // Doubled for the seamless CSS loop (same trick as the homepage slider).
-  const doubled = [...photos, ...photos]
+  const doubled = [...strip, ...strip]
+  // Up to six photos the loop lasts 26 seconds. Beyond that it grows with the
+  // strip, so a longer gallery never scrolls faster.
+  const duration = Math.max(26, Math.round((length * 26) / 6))
 
   return (
     <section
@@ -130,7 +134,7 @@ export default function ExperienceGallery({
                 display: 'flex',
                 flexDirection: 'row',
                 height: '100%',
-                animation: 'imageScrollH 26s linear infinite',
+                animation: `imageScrollH ${duration}s linear infinite`,
                 width: 'max-content',
               }}
             >
@@ -139,7 +143,7 @@ export default function ExperienceGallery({
                   key={i}
                   style={{
                     height: '100%',
-                    aspectRatio: '3 / 2',
+                    aspectRatio: photo.portrait ? '2 / 3' : '3 / 2',
                     flexShrink: 0,
                     position: 'relative',
                     overflow: 'hidden',
@@ -150,7 +154,7 @@ export default function ExperienceGallery({
                     alt={photo.alt}
                     fill
                     style={{ objectFit: 'cover' }}
-                    sizes="700px"
+                    sizes={photo.portrait ? '320px' : '700px'}
                     priority={i === 0}
                   />
                 </div>

@@ -45,6 +45,7 @@ export interface Experience {
   galleryAlbumSlug?: string
   galleryPhotos?: ExperiencePhoto[]
   faq: ExperienceFaqItem[]
+  faqH2?: string // built from the name when absent
   ogImage: string
 }
 
