@@ -41,6 +41,16 @@ function capEdgeLifetime(response, pathname) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }
 
+// /_next/image responses carry no cache-control unless the source is a static
+// import, so every visitor repays the same transformation. Give them a week,
+// only when the header is absent, keeping Vary: Accept set by OpenNext.
+function cacheImageResponse(response) {
+  if (response.status !== 200 || response.headers.has('cache-control')) return response
+  const headers = new Headers(response.headers)
+  headers.set('cache-control', 'public, max-age=604800')
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+}
+
 // Client galleries are private: never indexed, cached or leaked through the referrer.
 function privatePage(response) {
   const headers = new Headers(response.headers)
@@ -61,7 +71,9 @@ const worker = {
     if (visit) return visit
     const response = await handler.fetch(upgradeLegacyImageRequest(request), env, ctx)
     const pathname = new URL(request.url).pathname
-    return pathname.startsWith('/transfer/') ? privatePage(response) : capEdgeLifetime(response, pathname)
+    if (pathname.startsWith('/transfer/')) return privatePage(response)
+    if (pathname === '/_next/image') return cacheImageResponse(response)
+    return capEdgeLifetime(response, pathname)
   },
 
   // Hourly cron (wrangler.jsonc): erases galleries whose grace period is over.

@@ -45,18 +45,26 @@ export function changedPublicUrls(before: CmsContent, after: CmsContent): string
   if (!same(home(before), home(after))) paths.add('/')
 
   // Experience pages show the first six photos of their album (hidden albums
-  // included), and the experiences list shows each album cover.
-  const gallery = (c: CmsContent, slug: string) =>
-    c.albums.find((a) => a.slug === slug)?.photos.slice(0, 6).map((p) => [p.src, p.alt])
-  const cover = (c: CmsContent, slug: string) => {
+  // included), and the experiences list shows each album cover. The album is
+  // the EFFECTIVE one per version (the override can point it elsewhere), and a
+  // changed override repaints the page and its card on its own.
+  const gallery = (c: CmsContent, slug: string | undefined) =>
+    slug ? c.albums.find((a) => a.slug === slug)?.photos.slice(0, 6).map((p) => [p.src, p.alt]) : undefined
+  const cover = (c: CmsContent, slug: string | undefined) => {
+    if (!slug) return undefined
     const album = c.albums.find((a) => a.slug === slug)
     return album ? [album.cover, album.coverAlt] : undefined
   }
   for (const exp of EXPERIENCES) {
-    const slug = exp.galleryAlbumSlug
-    if (!slug) continue
-    if (!same(gallery(before, slug), gallery(after, slug))) paths.add(`/experiences/${exp.slug}`)
-    if (!same(cover(before, slug), cover(after, slug))) paths.add('/experiences')
+    const effSlug = (c: CmsContent) => c.experiences?.[exp.slug]?.galleryAlbumSlug ?? exp.galleryAlbumSlug
+    const slugBefore = effSlug(before)
+    const slugAfter = effSlug(after)
+    if (!same(gallery(before, slugBefore), gallery(after, slugAfter))) paths.add(`/experiences/${exp.slug}`)
+    if (!same(cover(before, slugBefore), cover(after, slugAfter))) paths.add('/experiences')
+    if (!same(before.experiences?.[exp.slug], after.experiences?.[exp.slug])) {
+      paths.add(`/experiences/${exp.slug}`)
+      paths.add('/experiences')
+    }
   }
 
   return [...paths].map((path) => `${SITE}${path}`)

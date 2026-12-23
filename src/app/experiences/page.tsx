@@ -6,7 +6,7 @@ import CtaSection from '@/components/CtaSection'
 import FaqSection from '@/components/FaqSection'
 import PageHero from '@/components/PageHero'
 import { EXPERIENCES } from '@/lib/experiences'
-import { getGalleryAlbum } from '@/lib/cms/public-data'
+import { getExperienceOverride, getGalleryAlbum, resolveExperienceCard } from '@/lib/cms/public-data'
 
 export const metadata = {
   title: 'SabShots | Paris Photoshoot Experiences, Spots and Themes',
@@ -48,17 +48,21 @@ const itemListJsonLd = {
 }
 
 export default async function ExperiencesPage() {
-  // Card images follow the CMS album covers (hidden albums included), so the
-  // main photo of each experience stays editable from the admin.
+  // Card images follow the admin override first, then the CMS album covers
+  // (hidden albums included), so the main photo of each experience stays
+  // editable from the admin.
   const cards = await Promise.all(
     EXPERIENCES.map(async (e) => {
-      const albumCover = e.galleryAlbumSlug ? await getGalleryAlbum(e.galleryAlbumSlug) : null
+      const override = await getExperienceOverride(e.slug)
+      const albumSlug = override?.galleryAlbumSlug ?? e.galleryAlbumSlug
+      const albumCover = albumSlug ? await getGalleryAlbum(albumSlug) : null
+      const media = resolveExperienceCard(e, override, albumCover)
       return {
         slug: e.slug,
         name: e.name,
         tagline: e.cardTagline,
-        image: albumCover?.image || (e.galleryPhotos?.[0]?.src ?? e.ogImage),
-        imageAlt: albumCover?.image ? albumCover.imageAlt : (e.galleryPhotos?.[0]?.alt ?? e.h1),
+        image: media.image,
+        imageAlt: media.imageAlt,
       }
     })
   )
@@ -134,7 +138,7 @@ export default async function ExperiencesPage() {
                     alt={card.imageAlt}
                     fill
                     style={{ objectFit: 'cover' }}
-                    sizes="(max-width: 768px) 100vw, 33vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
                   />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '16px 20px 18px' }}>

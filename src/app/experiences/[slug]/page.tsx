@@ -10,7 +10,7 @@ import ExperienceSpots from '@/components/experience/ExperienceSpots'
 import ExperienceFaq from '@/components/experience/ExperienceFaq'
 import MoreExperiences from '@/components/experience/MoreExperiences'
 import { EXPERIENCES, getExperience } from '@/lib/experiences'
-import { getGalleryAlbum } from '@/lib/cms/public-data'
+import { getExperienceOverride, getGalleryAlbum, resolveExperienceCard } from '@/lib/cms/public-data'
 
 export const dynamicParams = false
 
@@ -22,6 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const exp = getExperience(slug)
   if (!exp) return { title: 'Not Found' }
+  // The OG image follows the admin override (override.ogImage, then the
+  // override card image), falling back to the hardcoded one.
+  const override = await getExperienceOverride(slug)
+  const { ogImage } = resolveExperienceCard(exp, override, null)
   return {
     title: `SabShots | ${exp.titleTag}`,
     description: exp.metaDescription,
@@ -33,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: `https://www.sabshots.com/experiences/${slug}`,
       title: `SabShots | ${exp.titleTag}`,
       description: exp.metaDescription,
-      images: [exp.ogImage],
+      images: [ogImage],
     },
   }
 }
@@ -44,30 +48,40 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
   if (!exp) notFound()
 
   // Gallery photos: from the linked CMS album (editable in the admin, hidden
-  // albums included) when available, otherwise the curated list.
+  // albums included) when available, otherwise the curated list. The admin can
+  // point the gallery to another album through the experience override.
+  const override = await getExperienceOverride(slug)
   let galleryPhotos = exp.galleryPhotos ?? []
-  if (exp.galleryAlbumSlug) {
-    const album = await getGalleryAlbum(exp.galleryAlbumSlug)
+  const galleryAlbumSlug = override?.galleryAlbumSlug ?? exp.galleryAlbumSlug
+  if (galleryAlbumSlug) {
+    const album = await getGalleryAlbum(galleryAlbumSlug)
     if (album && album.images.length > 0) {
       galleryPhotos = album.images.slice(0, 6).map((img) => ({ src: img.src, alt: img.alt }))
     }
   }
 
   // Sibling experiences for the cross-link grid (next three, cyclic). Card
-  // images follow the CMS album covers so admin edits show up here too.
+  // images follow each sibling's own override, then its CMS album cover, so
+  // admin edits show up here too.
   const index = EXPERIENCES.findIndex((e) => e.slug === slug)
   const siblings = [1, 2, 3].map((offset) => EXPERIENCES[(index + offset) % EXPERIENCES.length])
   const siblingCards = await Promise.all(
     siblings.map(async (s) => {
-      const albumCover = s.galleryAlbumSlug ? await getGalleryAlbum(s.galleryAlbumSlug) : null
+      const sOverride = await getExperienceOverride(s.slug)
+      const sAlbumSlug = sOverride?.galleryAlbumSlug ?? s.galleryAlbumSlug
+      const albumCover = sAlbumSlug ? await getGalleryAlbum(sAlbumSlug) : null
+      const media = resolveExperienceCard(s, sOverride, albumCover)
       return {
         href: `/experiences/${s.slug}`,
         name: s.name,
-        image: albumCover?.image || (s.galleryPhotos?.[0]?.src ?? s.ogImage),
-        imageAlt: albumCover?.image ? albumCover.imageAlt : (s.galleryPhotos?.[0]?.alt ?? s.h1),
+        image: media.image,
+        imageAlt: media.imageAlt,
       }
     })
   )
+
+  // Same effective OG image as generateMetadata, reused by the JSON-LD below.
+  const { ogImage } = resolveExperienceCard(exp, override, null)
 
   const base = 'https://www.sabshots.com'
   const abs = (src: string) => (src.startsWith('http') ? src : `${base}${src}`)
@@ -79,7 +93,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
     serviceType: exp.keyword,
     description: exp.metaDescription,
     url: `${base}/experiences/${slug}`,
-    image: abs(exp.ogImage),
+    image: abs(ogImage),
     areaServed: { '@type': 'City', name: 'Paris' },
     provider: {
       '@type': 'LocalBusiness',

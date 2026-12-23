@@ -85,25 +85,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       <article style={{ maxWidth: '800px', margin: '0 auto', padding: '120px 16px 80px' }}>
 
-        {/* Top bar — Back */}
-        <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginBottom: '40px' }}>
-          <Link
-            href="/blog"
-            className="btn-back"
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '8px',
-              backgroundColor: 'rgb(255,255,255)', borderRadius: '99px',
-              padding: '8px 18px', fontSize: '14px', fontWeight: 300,
-              color: 'rgb(1,1,1)', textDecoration: 'none',
-            }}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5M12 19l-7-7 7-7"/>
-            </svg>
-            Back
-          </Link>
-        </div>
-
         {/* Title */}
         <h1 style={{ fontSize: 'clamp(32px, 7vw, 48px)', fontWeight: 500, lineHeight: '1.18', margin: '0 0 12px', color: 'rgb(1,1,1)' }}>
           {post.title}
@@ -124,12 +105,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
         {/* Hero image */}
         <div className="reveal" style={{ width: '100%', height: '420px', position: 'relative', borderRadius: '24px', overflow: 'hidden', marginBottom: '48px', backgroundColor: 'rgb(220,222,228)' }}>
-          <Image src={post.image} alt={post.imageAlt || post.title} fill style={{ objectFit: 'cover' }} priority />
+          <Image src={post.image} alt={post.imageAlt || post.title} fill sizes="(max-width: 832px) 100vw, 800px" style={{ objectFit: 'cover' }} priority />
         </div>
 
         {/* Article body — HTML (editor) or legacy markdown subset */}
         {post.bodyFormat === 'html' ? (
-          <div className="article-body" dangerouslySetInnerHTML={{ __html: post.body }} />
+          <div className="article-body" dangerouslySetInnerHTML={{ __html: post.body.replace(/<img\b(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"') }} />
         ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {sections.map((section, i) => {

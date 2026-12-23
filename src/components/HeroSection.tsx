@@ -283,6 +283,7 @@ export default function HeroSection() {
               alt="Yassir, professional photographer in Paris offering private photo sessions"
               width={1923}
               height={876}
+              sizes="(max-width: 840px) 100vw, 800px"
               style={{
                 width: '100%',
                 height: '100%',

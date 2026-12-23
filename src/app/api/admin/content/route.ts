@@ -51,6 +51,12 @@ export async function PUT(request: Request) {
   if (!content || !Array.isArray(content.albums) || !Array.isArray(content.posts)) {
     return json({ error: 'Contenu invalide' }, 400)
   }
+  // Optional experience overrides: absent is fine, but a present key must be a
+  // plain object (never null or an array), so a malformed save cannot land.
+  const experiences: unknown = content.experiences
+  if (experiences !== undefined && (experiences === null || typeof experiences !== 'object' || Array.isArray(experiences))) {
+    return json({ error: 'Contenu invalide' }, 400)
+  }
 
   let before: VersionedContent
   try {

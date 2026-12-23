@@ -75,7 +75,6 @@ export default function Footer() {
                       width={1500}
                       height={293}
                       style={{ width: '124px', height: 'auto', display: 'block' }}
-                      priority
                     />
                   </Link>
 

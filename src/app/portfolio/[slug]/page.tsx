@@ -213,7 +213,7 @@ export default async function PortfolioDetailPage({ params }: { params: Promise<
                 alt={img.alt}
                 fill
                 style={{ objectFit: 'cover' }}
-                sizes="(max-width: 700px) 100vw, 480px"
+                sizes={img.wide ? '(max-width: 700px) 100vw, 480px' : '(max-width: 700px) 50vw, 320px'}
                 priority={i < 2}
               />
             </div>

@@ -5,7 +5,6 @@ import ImageProtection from "@/components/ImageProtection";
 
 const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
   variable: "--font-manrope",
   display: "swap",
 });

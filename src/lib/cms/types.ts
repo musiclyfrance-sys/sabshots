@@ -56,8 +56,22 @@ export interface CmsBlogPost {
   draft?: boolean
 }
 
+// Optional per-experience override, keyed by the slug of src/lib/experiences.ts.
+// Every entry and every field is optional: an absent key means the hardcoded
+// values of the experience apply unchanged (no migration, seed untouched).
+export interface CmsExperienceOverride {
+  galleryAlbumSlug?: string // CMS album feeding the gallery and the card-cover fallback
+  cardImage?: string // card visual already cropped 3:2 (/experiences cards + More Experiences)
+  cardImagePath?: string // R2 object path (same role as CmsPhoto.path)
+  cardImageOriginal?: string // uncropped source for re-cropping (same role as CmsPhoto.original)
+  cardImageCrop?: CropArea // react-easy-crop area in percent (for re-opening the cropper)
+  cardImageAlt?: string // SEO alt of the card
+  ogImage?: string // OG + JSON-LD image; falls back to cardImage, then the hardcoded ogImage
+}
+
 export interface CmsContent {
   albums: CmsAlbum[]
   posts: CmsBlogPost[]
+  experiences?: Record<string, CmsExperienceOverride>
   version: number
 }

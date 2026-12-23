@@ -151,7 +151,7 @@ export default function ExperienceGallery({
                     fill
                     style={{ objectFit: 'cover' }}
                     sizes="700px"
-                    priority={i < 2}
+                    priority={i === 0}
                   />
                 </div>
               ))}

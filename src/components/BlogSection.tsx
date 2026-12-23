@@ -227,7 +227,7 @@ function BlogCard({ post, revealDelay }: BlogCardProps) {
           alt={post.imageAlt}
           fill
           className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, 314px"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
         />
 
         {/* arrow-up-right icon popup — hidden by default, shown on hover */}

@@ -71,7 +71,7 @@ export default function TiptapEditor({ valueHtml, onChange, folder }: { valueHtm
   function insertImage(img: ImageInsert) {
     const alt = img.alt.replace(/"/g, '&quot;')
     const radius = img.rounded ? 'border-radius:16px;' : ''
-    editor?.chain().focus().insertContent(`<img src="${img.url}" alt="${alt}" style="display:block;width:${img.width};height:auto;${radius}margin-left:auto;margin-right:auto;">`).run()
+    editor?.chain().focus().insertContent(`<img src="${img.url}" alt="${alt}" loading="lazy" decoding="async" style="display:block;width:${img.width};height:auto;${radius}margin-left:auto;margin-right:auto;">`).run()
     setImageOpen(false)
   }
 

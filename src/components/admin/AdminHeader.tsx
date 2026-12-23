@@ -9,6 +9,7 @@ import { anyActive, forgetDelivery, getLanes } from './transfer/uploadQueue'
 const LINKS = [
   { href: '/admin', label: 'Tableau de bord' },
   { href: '/admin/portfolio', label: 'Portfolio' },
+  { href: '/admin/experiences', label: 'Expériences' },
   { href: '/admin/blog', label: 'Articles' },
   { href: '/admin/transfer', label: 'Livraisons' },
 ]

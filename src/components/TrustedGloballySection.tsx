@@ -232,7 +232,6 @@ export default function TrustedGloballySection() {
                     fill
                     style={{ objectFit: 'cover' }}
                     sizes="700px"
-                    priority={i < 2}
                   />
                 </div>
               ))}

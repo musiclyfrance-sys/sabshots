@@ -45,6 +45,7 @@ function PortfolioCardItem({ project }: { project: CardProject }) {
             src={project.image}
             alt={project.imageAlt}
             fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 315px"
             className="object-cover"
             style={{
               transform: isHovered ? 'scale(1.05)' : 'scale(1)',

@@ -10,17 +10,24 @@ export default function CtaSection() {
   const bookingUrl = useBookingUrl()
   const videoRef = useRef<HTMLVideoElement>(null)
 
-  // Force video play (handles browsers where autoplay attribute alone is insufficient)
+  // The video downloads nothing until the section approaches the viewport
+  // (preload none + play on intersection), and pauses once it leaves the screen.
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     video.muted = true
-    const attempt = () => video.play().catch(() => {})
-    if (video.readyState >= 2) {
-      attempt()
-    } else {
-      video.addEventListener('canplay', attempt, { once: true })
-    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) video.play().catch(() => {})
+          else video.pause()
+        })
+      },
+      { rootMargin: '200px 0px' }
+    )
+    observer.observe(video)
+    return () => observer.disconnect()
   }, [])
 
   // Scroll reveal via IntersectionObserver
@@ -95,10 +102,11 @@ export default function CtaSection() {
               {/* Background video — z:0 so it renders above element background */}
               <video
                 ref={videoRef}
-                autoPlay
                 muted
                 loop
                 playsInline
+                preload="none"
+                poster="/assets/cta-poster.jpg"
                 style={{
                   position: 'absolute',
                   top: 0,
@@ -111,7 +119,7 @@ export default function CtaSection() {
                   zIndex: 0,
                 }}
               >
-                <source src="/assets/cta-video.mp4" type="video/mp4" />
+                <source src="/assets/cta-video-960.mp4" type="video/mp4" />
               </video>
               {/* Dark overlay — darkened for text legibility */}
               <div

@@ -2,7 +2,8 @@
 // to the seed). React `cache` dedupes the fetch within a single render/request.
 import { cache } from 'react'
 import { getContent } from './store'
-import type { CmsAlbum, CmsBlogPost } from './types'
+import type { CmsAlbum, CmsBlogPost, CmsExperienceOverride } from './types'
+import type { Experience } from '@/lib/experiences'
 
 export interface PublicPhoto {
   src: string
@@ -61,6 +62,41 @@ export const getGalleryAlbum = cache(
     return album ? toPublicAlbum(album) : null
   }
 )
+
+// Optional per-experience override (gallery album, card image, OG image).
+// An absent entry means the hardcoded experience values apply unchanged.
+export const getExperienceOverride = cache(
+  async (slug: string): Promise<CmsExperienceOverride | null> => {
+    const content = await getContent()
+    return content.experiences?.[slug] ?? null
+  }
+)
+
+export interface ExperienceCardMedia {
+  image: string
+  imageAlt: string
+  ogImage: string
+}
+
+// Resolves the card visual of an experience, byte-for-byte compatible with the
+// pre-override behavior when no override exists:
+//   image = override.cardImage ?? effective album cover ?? galleryPhotos[0].src ?? ogImage
+//   alt   = override.cardImageAlt ?? coverAlt ?? hardcoded alt
+//   og    = override.ogImage ?? override.cardImage ?? hardcoded ogImage
+// `album` must already be the EFFECTIVE album (override.galleryAlbumSlug ?? exp.galleryAlbumSlug).
+export function resolveExperienceCard(
+  exp: Experience,
+  override: CmsExperienceOverride | null,
+  album: PublicAlbum | null
+): ExperienceCardMedia {
+  const fallbackImage = album?.image || (exp.galleryPhotos?.[0]?.src ?? exp.ogImage)
+  const fallbackAlt = album?.image ? album.imageAlt : (exp.galleryPhotos?.[0]?.alt ?? exp.h1)
+  return {
+    image: override?.cardImage || fallbackImage,
+    imageAlt: override?.cardImageAlt || fallbackAlt,
+    ogImage: override?.ogImage || override?.cardImage || exp.ogImage,
+  }
+}
 
 // Public blog: drafts are excluded everywhere (list, homepage, sitemap, article
 // pages), so an unpublished article cannot be read through its direct address.

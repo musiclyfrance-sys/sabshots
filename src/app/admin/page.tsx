@@ -3,6 +3,7 @@ import AdminHeader from '@/components/admin/AdminHeader'
 import ChangePasswordCard from '@/components/admin/ChangePasswordCard'
 import { getContent } from '@/lib/cms/store'
 import { isStorageConfigured } from '@/lib/cms/storage'
+import { EXPERIENCES } from '@/lib/experiences'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,6 +66,17 @@ export default async function AdminDashboard() {
             </div>
             <div style={{ color: 'rgb(107,114,128)', fontSize: '14px' }}>{photoCount} photos au total</div>
             <div style={{ marginTop: '18px', fontWeight: 600, fontSize: '14px' }}>Gérer les albums →</div>
+          </Link>
+
+          <Link href="/admin/experiences" style={cardStyle}>
+            <div style={{ fontSize: '13px', fontWeight: 600, color: 'rgb(37,211,102)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Expériences
+            </div>
+            <div style={{ fontSize: '40px', fontWeight: 700, margin: '10px 0 4px', letterSpacing: '-0.03em' }}>
+              {EXPERIENCES.length} <span style={{ fontSize: '18px', fontWeight: 500, color: 'rgb(107,114,128)' }}>pages</span>
+            </div>
+            <div style={{ color: 'rgb(107,114,128)', fontSize: '14px' }}>Image de carte et galerie de chaque page</div>
+            <div style={{ marginTop: '18px', fontWeight: 600, fontSize: '14px' }}>Gérer les expériences →</div>
           </Link>
 
           <Link href="/admin/blog" style={cardStyle}>
