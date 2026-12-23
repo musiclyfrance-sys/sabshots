@@ -9,18 +9,32 @@ import ExperienceGallery from '@/components/experience/ExperienceGallery'
 import ExperienceSpots from '@/components/experience/ExperienceSpots'
 import ExperienceFaq from '@/components/experience/ExperienceFaq'
 import MoreExperiences from '@/components/experience/MoreExperiences'
-import { EXPERIENCES, getExperience } from '@/lib/experiences'
-import { getExperienceOverride, getGalleryAlbum, resolveExperienceCard } from '@/lib/cms/public-data'
+import { EXPERIENCES } from '@/lib/experiences'
+import {
+  getEffectiveExperience,
+  getEffectiveExperiences,
+  getExperienceOverride,
+  getGalleryAlbum,
+  resolveExperienceCard,
+} from '@/lib/cms/public-data'
 
-export const dynamicParams = false
+export const dynamicParams = true
 
-export function generateStaticParams() {
-  return EXPERIENCES.map((e) => ({ slug: e.slug }))
+export async function generateStaticParams() {
+  // Admin-created experiences live in R2: when it cannot be read at build time,
+  // fall back to the seed slugs alone instead of failing the build (the custom
+  // pages are then rendered on demand thanks to dynamicParams).
+  try {
+    const experiences = await getEffectiveExperiences()
+    return experiences.map((e) => ({ slug: e.slug }))
+  } catch {
+    return EXPERIENCES.map((e) => ({ slug: e.slug }))
+  }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const exp = getExperience(slug)
+  const exp = await getEffectiveExperience(slug)
   if (!exp) return { title: 'Not Found' }
   // The OG image follows the admin override (override.ogImage, then the
   // override card image), falling back to the hardcoded one.
@@ -44,15 +58,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ExperiencePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const exp = getExperience(slug)
+  const exp = await getEffectiveExperience(slug)
   if (!exp) notFound()
 
-  // Gallery photos: from the linked CMS album (editable in the admin, hidden
-  // albums included) when available, otherwise the curated list. The admin can
-  // point the gallery to another album through the experience override.
+  // Gallery photos: the merged experience already resolved the admin override.
+  // A page-specific gallery cleared galleryAlbumSlug, so all its photos scroll;
+  // an album-fed gallery keeps showing the first six photos of the album.
   const override = await getExperienceOverride(slug)
   let galleryPhotos = exp.galleryPhotos ?? []
-  const galleryAlbumSlug = override?.galleryAlbumSlug ?? exp.galleryAlbumSlug
+  const galleryAlbumSlug = exp.galleryAlbumSlug
   if (galleryAlbumSlug) {
     const album = await getGalleryAlbum(galleryAlbumSlug)
     if (album && album.images.length > 0) {
@@ -60,16 +74,16 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
     }
   }
 
-  // Sibling experiences for the cross-link grid (next three, cyclic). Card
-  // images follow each sibling's own override, then its CMS album cover, so
-  // admin edits show up here too.
-  const index = EXPERIENCES.findIndex((e) => e.slug === slug)
-  const siblings = [1, 2, 3].map((offset) => EXPERIENCES[(index + offset) % EXPERIENCES.length])
+  // Sibling experiences for the cross-link grid (next three, cyclic, over the
+  // effective list so admin-created pages appear too). Card images follow each
+  // sibling's own override, then its effective CMS album cover.
+  const all = await getEffectiveExperiences()
+  const index = all.findIndex((e) => e.slug === slug)
+  const siblings = [1, 2, 3].map((offset) => all[(index + offset) % all.length])
   const siblingCards = await Promise.all(
     siblings.map(async (s) => {
       const sOverride = await getExperienceOverride(s.slug)
-      const sAlbumSlug = sOverride?.galleryAlbumSlug ?? s.galleryAlbumSlug
-      const albumCover = sAlbumSlug ? await getGalleryAlbum(sAlbumSlug) : null
+      const albumCover = s.galleryAlbumSlug ? await getGalleryAlbum(s.galleryAlbumSlug) : null
       const media = resolveExperienceCard(s, sOverride, albumCover)
       return {
         href: `/experiences/${s.slug}`,
@@ -127,7 +141,9 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
       style={{ background: 'rgb(247, 248, 253)', color: 'rgb(1, 1, 1)' }}
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      {exp.faq.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      )}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <NavBar />
       <ExperienceHero
@@ -138,14 +154,18 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
         secondaryLabel={exp.secondaryCta.label}
       />
       <ExperienceGallery title={exp.galleryH2} subtitle={exp.gallerySubtitle} photos={galleryPhotos} />
-      <ExperienceIntro h2={exp.introH2} paragraphs={exp.introParagraphs} buttons={exp.introButtons} />
-      <ExperienceSpots h2={exp.spotsH2} spots={exp.spots} />
+      {exp.introParagraphs.length > 0 && (
+        <ExperienceIntro h2={exp.introH2} paragraphs={exp.introParagraphs} buttons={exp.introButtons} />
+      )}
+      {exp.spots.length > 0 && <ExperienceSpots h2={exp.spotsH2} spots={exp.spots} />}
       <ProcessSection />
-      <ExperienceFaq
-        title={`${exp.name} Photoshoot Questions`}
-        subtitle="The answers clients ask for before booking this experience."
-        items={exp.faq}
-      />
+      {exp.faq.length > 0 && (
+        <ExperienceFaq
+          title={`${exp.name} Photoshoot Questions`}
+          subtitle="The answers clients ask for before booking this experience."
+          items={exp.faq}
+        />
+      )}
       <MoreExperiences cards={siblingCards} />
       <CtaSection />
       <Footer />

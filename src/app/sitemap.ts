@@ -1,11 +1,14 @@
 import type { MetadataRoute } from 'next'
-import { getPortfolioItems, getBlogPosts } from '@/lib/cms/public-data'
-import { EXPERIENCES } from '@/lib/experiences'
+import { getPortfolioItems, getBlogPosts, getEffectiveExperiences } from '@/lib/cms/public-data'
 
 const BASE = 'https://www.sabshots.com'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [portfolioItems, posts] = await Promise.all([getPortfolioItems(), getBlogPosts()])
+  const [portfolioItems, posts, experienceList] = await Promise.all([
+    getPortfolioItems(),
+    getBlogPosts(),
+    getEffectiveExperiences(),
+  ])
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, changeFrequency: 'monthly', priority: 1 },
@@ -16,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/experiences`, changeFrequency: 'monthly', priority: 0.8 },
   ]
 
-  const experiences: MetadataRoute.Sitemap = EXPERIENCES.map((exp) => ({
+  const experiences: MetadataRoute.Sitemap = experienceList.map((exp) => ({
     url: `${BASE}/experiences/${exp.slug}`,
     changeFrequency: 'monthly',
     priority: 0.75,

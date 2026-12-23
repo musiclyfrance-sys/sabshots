@@ -12,6 +12,11 @@ export default async function AdminDashboard() {
   const albumCount = content.albums.length
   const photoCount = content.albums.reduce((n, a) => n + a.photos.length, 0)
   const postCount = content.posts.length
+  // The seed pages plus the experiences created from the admin.
+  const customExperienceCount = Object.entries(content.experiences ?? {}).filter(
+    ([slug, override]) => override.custom && !EXPERIENCES.some((e) => e.slug === slug)
+  ).length
+  const experienceCount = EXPERIENCES.length + customExperienceCount
   const configured = await isStorageConfigured()
 
   const cardStyle: React.CSSProperties = {
@@ -73,9 +78,9 @@ export default async function AdminDashboard() {
               Expériences
             </div>
             <div style={{ fontSize: '40px', fontWeight: 700, margin: '10px 0 4px', letterSpacing: '-0.03em' }}>
-              {EXPERIENCES.length} <span style={{ fontSize: '18px', fontWeight: 500, color: 'rgb(107,114,128)' }}>pages</span>
+              {experienceCount} <span style={{ fontSize: '18px', fontWeight: 500, color: 'rgb(107,114,128)' }}>pages</span>
             </div>
-            <div style={{ color: 'rgb(107,114,128)', fontSize: '14px' }}>Image de carte et galerie de chaque page</div>
+            <div style={{ color: 'rgb(107,114,128)', fontSize: '14px' }}>Textes, image de carte et galerie de chaque page</div>
             <div style={{ marginTop: '18px', fontWeight: 600, fontSize: '14px' }}>Gérer les expériences →</div>
           </Link>
 

@@ -67,6 +67,23 @@ export interface CmsExperienceOverride {
   cardImageCrop?: CropArea // react-easy-crop area in percent (for re-opening the cropper)
   cardImageAlt?: string // SEO alt of the card
   ogImage?: string // OG + JSON-LD image; falls back to cardImage, then the hardcoded ogImage
+  // Text overrides: a present, non-empty value replaces the hardcoded field.
+  name?: string
+  badge?: string
+  h1?: string
+  heroSubtitle?: string
+  cardTagline?: string
+  titleTag?: string
+  metaDescription?: string
+  introH2?: string
+  introParagraphs?: string[]
+  galleryH2?: string
+  gallerySubtitle?: string
+  // Page-specific gallery: when present and non-empty, it feeds the public
+  // gallery INSTEAD of the linked album, so crops here never touch the portfolio.
+  galleryPhotos?: CmsPhoto[]
+  // True for experiences created from the admin (slug absent from the seed).
+  custom?: boolean
 }
 
 export interface CmsContent {

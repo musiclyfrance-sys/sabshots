@@ -19,12 +19,16 @@ export default function CropModal({
   const [pct, setPct] = useState<Area | null>(initial ?? null)
   const [px, setPx] = useState<Area | null>(null)
   const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
 
   async function valider() {
     if (!px || !pct) return
     setBusy(true)
+    setErr('')
     try {
       await onSave(pct, px)
+    } catch (e) {
+      setErr((e as Error).message || 'Recadrage impossible. Réessaie dans un instant.')
     } finally {
       setBusy(false)
     }
@@ -56,6 +60,9 @@ export default function CropModal({
         <p style={{ margin: '10px 0 0', fontSize: '12px', color: 'rgb(107,114,128)' }}>
           Déplace l&apos;image et zoome pour cadrer. Le cadre est verrouillé au bon format.
         </p>
+        {err && (
+          <p style={{ margin: '10px 0 0', fontSize: '13px', fontWeight: 600, color: 'rgb(220,38,38)' }}>{err}</p>
+        )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '16px' }}>
           <button onClick={onCancel} disabled={busy} style={{ padding: '10px 16px', borderRadius: '10px', border: '1px solid rgb(224,226,232)', background: 'white', cursor: 'pointer', fontSize: '14px' }}>Annuler</button>
           <button onClick={valider} disabled={busy || !px} style={{ padding: '10px 18px', borderRadius: '10px', border: 'none', background: 'rgb(17,17,19)', color: 'white', fontWeight: 600, cursor: busy || !px ? 'default' : 'pointer', fontSize: '14px', opacity: busy || !px ? 0.6 : 1 }}>

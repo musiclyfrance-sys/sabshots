@@ -51,11 +51,30 @@ export async function PUT(request: Request) {
   if (!content || !Array.isArray(content.albums) || !Array.isArray(content.posts)) {
     return json({ error: 'Contenu invalide' }, 400)
   }
-  // Optional experience overrides: absent is fine, but a present key must be a
-  // plain object (never null or an array), so a malformed save cannot land.
+  // Optional experience overrides: absent is fine, but a present record must be
+  // a plain object of plain objects, so a malformed save cannot land. Arrays
+  // must be arrays, and an admin-created experience must carry its name (the
+  // public page is built from it).
   const experiences: unknown = content.experiences
-  if (experiences !== undefined && (experiences === null || typeof experiences !== 'object' || Array.isArray(experiences))) {
-    return json({ error: 'Contenu invalide' }, 400)
+  if (experiences !== undefined) {
+    if (experiences === null || typeof experiences !== 'object' || Array.isArray(experiences)) {
+      return json({ error: 'Contenu invalide' }, 400)
+    }
+    for (const value of Object.values(experiences)) {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+        return json({ error: 'Contenu invalide' }, 400)
+      }
+      const override = value as Record<string, unknown>
+      if (override.galleryPhotos !== undefined && !Array.isArray(override.galleryPhotos)) {
+        return json({ error: 'Contenu invalide' }, 400)
+      }
+      if (override.introParagraphs !== undefined && !Array.isArray(override.introParagraphs)) {
+        return json({ error: 'Contenu invalide' }, 400)
+      }
+      if (override.custom === true && (typeof override.name !== 'string' || !override.name.trim())) {
+        return json({ error: 'Contenu invalide' }, 400)
+      }
+    }
   }
 
   let before: VersionedContent

@@ -3,7 +3,8 @@
 import { cache } from 'react'
 import { getContent } from './store'
 import type { CmsAlbum, CmsBlogPost, CmsExperienceOverride } from './types'
-import type { Experience } from '@/lib/experiences'
+import { EXPERIENCES, type Experience } from '@/lib/experiences'
+import { mergeExperience } from '@/lib/experience-merge'
 
 export interface PublicPhoto {
   src: string
@@ -69,6 +70,32 @@ export const getExperienceOverride = cache(
   async (slug: string): Promise<CmsExperienceOverride | null> => {
     const content = await getContent()
     return content.experiences?.[slug] ?? null
+  }
+)
+
+// Effective experiences: the 12 seed ones (merged with their overrides), then
+// the admin-created ones in insertion order.
+export const getEffectiveExperiences = cache(async (): Promise<Experience[]> => {
+  const content = await getContent()
+  const overrides = content.experiences ?? {}
+  const seedSlugs = new Set(EXPERIENCES.map((e) => e.slug))
+  const experiences: Experience[] = []
+  for (const seed of EXPERIENCES) {
+    const merged = mergeExperience(seed, overrides[seed.slug], seed.slug)
+    if (merged) experiences.push(merged)
+  }
+  for (const [slug, override] of Object.entries(overrides)) {
+    if (seedSlugs.has(slug)) continue
+    const merged = mergeExperience(undefined, override, slug)
+    if (merged) experiences.push(merged)
+  }
+  return experiences
+})
+
+export const getEffectiveExperience = cache(
+  async (slug: string): Promise<Experience | null> => {
+    const experiences = await getEffectiveExperiences()
+    return experiences.find((e) => e.slug === slug) ?? null
   }
 )
 

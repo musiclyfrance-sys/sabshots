@@ -5,8 +5,7 @@ import Footer from '@/components/Footer'
 import CtaSection from '@/components/CtaSection'
 import FaqSection from '@/components/FaqSection'
 import PageHero from '@/components/PageHero'
-import { EXPERIENCES } from '@/lib/experiences'
-import { getExperienceOverride, getGalleryAlbum, resolveExperienceCard } from '@/lib/cms/public-data'
+import { getEffectiveExperiences, getExperienceOverride, getGalleryAlbum, resolveExperienceCard } from '@/lib/cms/public-data'
 
 export const metadata = {
   title: 'SabShots | Paris Photoshoot Experiences, Spots and Themes',
@@ -35,27 +34,30 @@ const breadcrumbJsonLd = {
   ],
 }
 
-const itemListJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  name: 'Paris Photoshoot Experiences',
-  itemListElement: EXPERIENCES.map((e, i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
-    name: e.h1,
-    url: `${base}/experiences/${e.slug}`,
-  })),
-}
-
 export default async function ExperiencesPage() {
-  // Card images follow the admin override first, then the CMS album covers
-  // (hidden albums included), so the main photo of each experience stays
+  // Effective experiences: the seed pages merged with their admin overrides
+  // (texts included), followed by the experiences created from the admin.
+  const experiences = await getEffectiveExperiences()
+
+  const itemListJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Paris Photoshoot Experiences',
+    itemListElement: experiences.map((e, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: e.h1,
+      url: `${base}/experiences/${e.slug}`,
+    })),
+  }
+
+  // Card images follow the admin override first, then the effective CMS album
+  // covers (hidden albums included), so the main photo of each experience stays
   // editable from the admin.
   const cards = await Promise.all(
-    EXPERIENCES.map(async (e) => {
+    experiences.map(async (e) => {
       const override = await getExperienceOverride(e.slug)
-      const albumSlug = override?.galleryAlbumSlug ?? e.galleryAlbumSlug
-      const albumCover = albumSlug ? await getGalleryAlbum(albumSlug) : null
+      const albumCover = e.galleryAlbumSlug ? await getGalleryAlbum(e.galleryAlbumSlug) : null
       const media = resolveExperienceCard(e, override, albumCover)
       return {
         slug: e.slug,
