@@ -18,9 +18,6 @@ export default function AdminHeader() {
   const pathname = usePathname()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  // On narrow screens the links move to their own line, so none is cut off. The delivery
-  // pages keep their header exactly as it was.
-  const wraps = !pathname.startsWith('/admin/transfer')
 
   async function logout() {
     // Without the session nothing more can be sent, so ask before stopping an upload.
@@ -46,26 +43,27 @@ export default function AdminHeader() {
           borderBottom: '1px solid rgb(229, 231, 235)',
         }}
       >
+        {/* On narrow screens the links move to their own line, so none is cut off. */}
         <div
-          className={wraps ? 'flex-wrap lg:flex-nowrap' : undefined}
+          className="flex-wrap"
           style={{
             maxWidth: '1120px',
             margin: '0 auto',
             padding: '14px 24px',
             display: 'flex',
             alignItems: 'center',
-            gap: wraps ? '10px 20px' : '20px',
-            whiteSpace: wraps ? 'nowrap' : undefined,
+            gap: '10px 20px',
+            whiteSpace: 'nowrap',
           }}
         >
           <Link
             href="/admin"
             style={{ fontWeight: 700, fontSize: '18px', letterSpacing: '-0.02em', color: 'rgb(17,17,19)' }}
           >
-            SabShots<span className={wraps ? 'max-[430px]:hidden' : undefined} style={{ color: 'rgb(37, 211, 102)' }}> Admin</span>
+            SabShots<span className="max-[430px]:hidden" style={{ color: 'rgb(37, 211, 102)' }}> Admin</span>
           </Link>
 
-          <nav className={wraps ? 'order-last w-full flex-wrap lg:order-none lg:ml-2 lg:w-auto lg:flex-nowrap' : undefined} style={{ display: 'flex', gap: '4px', marginLeft: wraps ? undefined : '8px' }}>
+          <nav className="order-last w-full flex-wrap lg:order-none lg:ml-2 lg:w-auto lg:flex-nowrap" style={{ display: 'flex', gap: '4px' }}>
             {LINKS.map((l) => {
               const active = l.href === '/admin' ? pathname === '/admin' : pathname.startsWith(l.href)
               return (

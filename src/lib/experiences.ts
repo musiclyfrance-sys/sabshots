@@ -622,8 +622,8 @@ export const EXPERIENCES: Experience[] = [
       }
     ],
     "ogImage": "/assets/paris-instagrammable-photoshoot-01.jpg",
-    "metaDescription": "Book an Instagram photographer in Paris for feed-ready photos: pastel streets, cafe scenes and aesthetic spots, edited and delivered within about three days.",
-    "heroSubtitle": "I photograph creators and travelers who want feed-ready photos: pastel streets, cafe scenes, and aesthetic light, edited and delivered within about three days.",
+    "metaDescription": "Book an Instagram photographer in Paris for feed-ready photos: pastel streets, cafe scenes and aesthetic spots, with all your photos delivered the same day.",
+    "heroSubtitle": "I photograph creators and travelers who want feed-ready photos: pastel streets, cafe scenes, and aesthetic light. You receive all your photos the same day.",
     "introH2": "An Instagram Photographer in Paris Who Shoots for Your Feed",
     "introParagraphs": [
       "If your camera roll never quite matches the Paris you pictured, that is where I come in. As an Instagram photographer in Paris, I plan every session around backdrops that photograph beautifully together. After more than ten years as a Paris photographer, I know which pastel streets, cafe terraces, and corners catch the light, and I know exactly when to shoot them.",
@@ -669,7 +669,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How fast do we get the photos?",
-        "answer": "Photos come back post-ready within about three days, sized for your feed. Many clients are still in Paris when the gallery lands, which means you can publish with the city outside your window."
+        "answer": "You receive all the photos from your session the same day, in your private gallery. If you add professional editing, the edited photos follow within the next 24 hours. Many clients are still in Paris when the gallery lands, which means you can publish with the city outside your window."
       },
       {
         "question": "How do I book an Instagram photographer in Paris?",
