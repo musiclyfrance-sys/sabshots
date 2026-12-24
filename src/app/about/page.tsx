@@ -43,7 +43,7 @@ const gear = [
 ]
 
 const stats = [
-  { value: '8', label: 'Years of experience' },
+  { value: '10+', label: 'Years of experience' },
   { value: '1,000+', label: 'Clients photographed' },
   { value: '80+', label: 'Nationalities' },
   { value: '∞', label: 'Satisfaction' },
