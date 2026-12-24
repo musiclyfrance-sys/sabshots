@@ -1,8 +1,21 @@
 import { cookies } from 'next/headers'
 import { verifyCredentials } from '@/lib/cms/auth'
+import { isLoginAllowed } from '@/lib/cms/login-limit'
 import { createSession, SESSION_COOKIE } from '@/lib/cms/session'
 
 export async function POST(request: Request) {
+  // Another website can make the owner's browser send a plain form here, but not
+  // JSON: refuse it before it counts as a try.
+  if (!request.headers.get('content-type')?.startsWith('application/json')) {
+    return Response.json({ error: 'Requête invalide' }, { status: 415 })
+  }
+  if (!(await isLoginAllowed(request))) {
+    return Response.json(
+      { error: "Trop d'essais. Attends une minute, puis réessaie." },
+      { status: 429, headers: { 'Retry-After': '60' } }
+    )
+  }
+
   let email = ''
   let password = ''
   try {

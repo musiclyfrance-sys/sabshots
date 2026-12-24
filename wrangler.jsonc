@@ -28,6 +28,11 @@
 		// Photo delivery tool: galleries, photos and client activity
 		{ "binding": "TDB", "database_name": "sabshots-transfer", "database_id": "bc4f4ff2-1492-4a19-9c0a-e0868d06b031" }
 	],
+	// Admin login: 5 tries per minute for each internet connection
+	// (src/lib/cms/login-limit.ts). Cloudflare counts per data center, roughly.
+	"ratelimits": [
+		{ "name": "LOGIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+	],
 	// Hourly: erases delivery galleries whose grace period is over
 	"triggers": { "crons": ["17 * * * *"] },
 	"images": {
