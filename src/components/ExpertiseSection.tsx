@@ -6,12 +6,12 @@ import { cn } from '@/lib/utils'
 
 const SLIDES = [
   { src: '/assets/paris-help-01.jpg', alt: 'Man on the Pont de Bir-Hakeim bridge during a Paris photo session by SabShots' },
-  { src: '/assets/paris-help-02.jpg', alt: 'Couple kissing by the Eiffel Tower during a Paris photo session by SabShots' },
+  { src: '/assets/paris-help-02.jpg', alt: 'Smiling couple about to kiss by the Eiffel Tower during a Paris photo session by SabShots' },
   { src: '/assets/paris-help-03.jpg', alt: 'Woman in a Parisian courtyard during a fashion photo session by SabShots' },
   { src: '/assets/paris-help-04.jpg', alt: 'Man in a Haussmann street during a Paris street style session by SabShots' },
-  { src: '/assets/paris-help-05.jpg', alt: 'Surprise marriage proposal at Trocadero by the Eiffel Tower by SabShots' },
-  { src: '/assets/paris-help-06.jpg', alt: 'Editorial portrait against an ochre Paris wall by SabShots' },
-  { src: '/assets/paris-help-07.jpg', alt: 'Woman in a lace gown at night by the illuminated Eiffel Tower by SabShots' },
+  { src: '/assets/paris-help-05.jpg', alt: 'Surprise marriage proposal at Trocadero in Paris with the Eiffel Tower behind the couple by SabShots' },
+  { src: '/assets/paris-help-06.jpg', alt: 'Woman in a white shirt and wide black trousers by a fruit stand, style idea for a Paris photoshoot by SabShots' },
+  { src: '/assets/paris-help-07.jpg', alt: 'Woman in a black lace gown at night by the illuminated Eiffel Tower in Paris by SabShots' },
 ]
 
 function TagBadge({ label }: { label: string }) {
@@ -312,7 +312,7 @@ export default function ExpertiseSection() {
                 >
                   <Image
                     src="/assets/expertise-image.png"
-                    alt="Gear lens"
+                    alt="Black camera lens with a petal hood, illustrating the gear behind SabShots photo sessions in Paris"
                     fill
                     style={{ objectFit: 'cover' }}
                     sizes="267px"

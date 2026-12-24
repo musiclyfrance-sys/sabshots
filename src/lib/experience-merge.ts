@@ -2,7 +2,7 @@
 // experiences the public pages render. Pure module (no 'use client', no server
 // imports): the server pages and the admin client share the exact same logic.
 import { EXPERIENCES, type Experience, type ExperiencePhoto } from '@/lib/experiences'
-import type { CmsContent, CmsExperienceOverride } from '@/lib/cms/types'
+import type { CmsAlbum, CmsContent, CmsExperienceOverride, CmsPhoto } from '@/lib/cms/types'
 
 // Gallery photo of an experience page: shown in landscape (3:2) unless it was
 // switched to portrait (2:3) in the admin.
@@ -46,7 +46,7 @@ export function photoshootSubject(name: string): string {
   return name.replace(/\s+(((photo[ -]?)?(shoots?|sessions?)|photos|photograph(y|ers?))(\s+(in\s+)?paris)?|in\s+paris)$/i, '')
 }
 
-const faqTitle = (name: string) => `${photoshootSubject(name)} Photoshoot Questions`
+export const faqTitle = (name: string) => `${photoshootSubject(name)} Photoshoot Questions`
 
 // Returns the effective experience for `slug`: the seed merged with its
 // override, a full synthetic experience for admin-created ones (override.custom
@@ -129,15 +129,25 @@ export function mergeExperience(
 
 // Photo illustrating the card of an experience while the page has no cover of its
 // own: the cover of its linked album, otherwise the first photo of its gallery.
-// `album` is the one named by exp.coverAlbumSlug.
+// `album` is the one named by exp.coverAlbumSlug. `picture` is the full picture behind
+// it, the same however it is cropped: it stays on the server and in the admin.
 export function fallbackCover(
   exp: EffectiveExperience,
-  album: { cover: string; coverAlt: string; photos: ExperiencePhoto[] } | null | undefined
-): ExperiencePhoto | null {
-  if (album?.cover) return { src: album.cover, alt: album.coverAlt }
+  o: CmsExperienceOverride | null | undefined,
+  album: CmsAlbum | null | undefined
+): (ExperiencePhoto & { picture: string }) | null {
+  if (album?.cover) return { src: album.cover, alt: album.coverAlt, picture: album.coverOriginal || album.cover }
   const firstOfAlbum = exp.galleryAlbumSlug ? album?.photos[0] : undefined
-  const first = firstOfAlbum ?? exp.galleryPhotos?.[0]
-  return first ? { src: first.src, alt: first.alt } : null
+  const first: Pick<CmsPhoto, 'src' | 'alt' | 'original'> | undefined =
+    firstOfAlbum ?? (hasCustomGallery(o) ? o?.galleryPhotos?.[0] : exp.galleryPhotos?.[0])
+  return first ? { src: first.src, alt: first.alt, picture: first.original || first.src } : null
+}
+
+// Alt text written on the page for its cover. Without a cover of its own, the text goes
+// with the picture it was written for: it does not describe the next one.
+export function writtenCoverAlt(o: CmsExperienceOverride | null | undefined, picture: string | undefined): string | undefined {
+  const outdated = !o?.cardImage && o?.cardImageAltFor && o.cardImageAltFor !== picture
+  return outdated ? undefined : o?.cardImageAlt
 }
 
 // Every experience, in display order: the order chosen in the admin when there is

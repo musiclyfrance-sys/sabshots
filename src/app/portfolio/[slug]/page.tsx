@@ -235,7 +235,7 @@ export default async function PortfolioDetailPage({ params }: { params: Promise<
                     overflow: 'hidden', backgroundColor: 'rgb(200,202,208)', cursor: 'pointer',
                   }}
                 >
-                  <Image src={other.image} alt={other.title} fill style={{ objectFit: 'cover' }} sizes="320px" />
+                  <Image src={other.image} alt={other.imageAlt || other.title} fill style={{ objectFit: 'cover' }} sizes="320px" />
                   <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'flex-end', padding: '14px 16px', background: 'linear-gradient(to right, rgba(0,0,0,0.6) 0%, transparent 70%)' }}>
                     <span style={{ color: 'white', fontSize: '15px', fontWeight: 500 }}>{other.title}</span>
                   </div>

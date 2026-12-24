@@ -47,10 +47,10 @@ export default async function PortfolioPage() {
             >
               {/* Stacked album photos peeking behind the cover */}
               <div className="album-layer album-layer-2" aria-hidden="true">
-                <Image src={item.images[2]?.src || item.image} alt="" fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+                <Image src={item.images[2]?.src || item.image} alt={item.images[2]?.alt || item.imageAlt} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
               </div>
               <div className="album-layer album-layer-1" aria-hidden="true">
-                <Image src={item.images[1]?.src || item.image} alt="" fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+                <Image src={item.images[1]?.src || item.image} alt={item.images[1]?.alt || item.imageAlt} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
               </div>
 
               {/* Cover */}

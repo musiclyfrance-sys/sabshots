@@ -85,15 +85,17 @@ export function ExperiencePhotosGrid({
   const [cropId, setCropId] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const msgTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  // Latest list, so sequential uploads (and a reorder landing mid-upload)
-  // build on the freshest state even though the component is controlled.
+  // Latest list and alt text, so sequential uploads (and a reorder or a new page name
+  // landing mid-upload) build on the freshest state even though the component is controlled.
   const photosRef = useRef(photos)
+  const altRef = useRef(defaultAlt)
   // Framing each photo had in the format it left, to find it back when the format
   // is switched to and fro.
   const framings = useRef(new Map<string, Pick<CmsPhoto, 'src' | 'crop'>>())
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
 
   useEffect(() => { photosRef.current = photos }, [photos])
+  useEffect(() => { altRef.current = defaultAlt }, [defaultAlt])
 
   function apply(next: CmsPhoto[]) {
     photosRef.current = next
@@ -140,7 +142,7 @@ export function ExperiencePhotosGrid({
         if (!res) { unreadable.push(file.name); continue }
         const photo: CmsPhoto = {
           id: uid(), src: res.url, original: res.url, path: res.path,
-          alt: defaultAlt,
+          alt: altRef.current,
           wide: res.wide, width: res.width, height: res.height,
         }
         apply([...photosRef.current, photo])

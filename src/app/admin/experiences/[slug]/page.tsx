@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import type { Area } from 'react-easy-crop'
 import AdminHeader from '@/components/admin/AdminHeader'
+import { CoverAltField } from '@/components/admin/CoverAltField'
 import CropModal from '@/components/admin/CropModal'
 import { heldChanges } from '@/components/admin/held-changes'
 import { ExperiencePhotosGrid } from '@/components/admin/ExperiencePhotosGrid'
@@ -14,7 +15,7 @@ import { useContent } from '@/components/admin/useContent'
 import { useLeaveGuard } from '@/components/admin/useLeaveGuard'
 import { uploadImage, bakeCrop } from '@/components/admin/upload-image'
 import { getExperience, type Experience } from '@/lib/experiences'
-import { fallbackCover, mergeExperience, photoshootSubject } from '@/lib/experience-merge'
+import { fallbackCover, faqTitle, mergeExperience, photoshootSubject, writtenCoverAlt } from '@/lib/experience-merge'
 import type { CmsAlbum, CmsContent, CmsExperienceOverride, CmsPhoto } from '@/lib/cms/types'
 
 const TEXT_KEYS = [
@@ -28,17 +29,30 @@ const MAX_LENGTH: Partial<Record<TextKey, number>> = { name: 40, badge: 45 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
+// A created page whose name is being retyped gets a stand-in.
+const pageName = (o: CmsExperienceOverride, seed: Experience | undefined) => o.name?.trim() || seed?.name || 'Sans titre'
+
+// The texts of an original page, shown until they are rewritten here. The title of its
+// questions is built from its name.
+const originalTexts = (seed: Experience | undefined, name: string) => seed && { ...seed, faqH2: faqTitle(name) }
+
+// Alt text of a photo nobody has described: on its arrival, then at each save while it is empty.
+const plainAlt = (name: string) => `${photoshootSubject(name)} photoshoot in Paris by SabShots`
+
 // What content.json stores: only what differs from the original page, so an emptied
 // field goes back to its original text. An emptied list is kept when the original
 // page has one, because it hides that section. Returns null when nothing is left to
 // store; a created page always remains, since its entry IS the page.
 function cleanOverride(o: CmsExperienceOverride, seed: Experience | undefined): CmsExperienceOverride | null {
   const next: CmsExperienceOverride = { ...o }
+  const name = pageName(o, seed)
+  const original = originalTexts(seed, name)
   for (const key of TEXT_KEYS) {
     const text = o[key]?.trim()
-    next[key] = text && text !== seed?.[key] ? text : undefined
+    next[key] = text && text !== original?.[key] ? text : undefined
   }
   next.cardImageAlt = o.cardImageAlt?.trim() || undefined
+  if (o.cardImage || !next.cardImageAlt) next.cardImageAltFor = undefined
   const paragraphs = (o.introParagraphs ?? []).join('\n\n').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
   next.introParagraphs = paragraphs.length > 0 && !same(paragraphs, seed?.introParagraphs) ? paragraphs : undefined
   const spots = o.spots
@@ -49,7 +63,9 @@ function cleanOverride(o: CmsExperienceOverride, seed: Experience | undefined): 
     ?.map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
     .filter((f) => f.question || f.answer)
   next.faq = same(faq, seed?.faq ?? []) ? undefined : faq
-  if (!o.galleryPhotos?.length) next.galleryPhotos = undefined
+  next.galleryPhotos = o.galleryPhotos?.length
+    ? o.galleryPhotos.map((p) => (p.template ? p : { ...p, alt: p.alt.trim() || plainAlt(name) }))
+    : undefined
   const stored = JSON.parse(JSON.stringify(next)) as CmsExperienceOverride // drops the undefined keys
   return seed && Object.keys(stored).length === 0 ? null : stored
 }
@@ -145,18 +161,21 @@ export default function ExperienceEditor() {
   const isCustom = !seed
   const known = !!seed || !!stored?.custom
 
-  // The page as it will be once saved. A created page whose name is being retyped
-  // gets a stand-in, so its cover and suggested texts stay on screen.
-  const name = override.name?.trim() || seed?.name || 'Sans titre'
+  // The page as it will be once saved. The stand-in name keeps its cover and suggested
+  // texts on screen.
+  const name = pageName(override, seed)
+  const original = originalTexts(seed, name)
   const exp = slug ? mergeExperience(seed, cleanOverride({ ...override, name }, seed), slug) : null
   const album = content?.albums.find((a) => a.slug === exp?.coverAlbumSlug)
   const albumPhotos = inheritedPhotos(album, seed)
   const photos = override.galleryPhotos ?? albumPhotos
-  const defaultAlt = `${photoshootSubject(name)} photoshoot in Paris by SabShots`
+  const defaultAlt = plainAlt(name)
 
   // Cover shown on the card, and the full picture its crop starts from.
-  const inheritedCover = exp ? fallbackCover(exp, album) : null
+  const inheritedCover = exp ? fallbackCover(exp, override, album) : null
   const coverSrc = override.cardImage || inheritedCover?.src
+  const writtenAlt = writtenCoverAlt(override, inheritedCover?.picture)
+  const siteAlt = override.cardImage ? exp?.h1 : inheritedCover?.alt // used while none is written here
   const cropFrom = override.cardImage
     ? { src: override.cardImageOriginal || override.cardImage, crop: override.cardImageCrop }
     : album?.cover
@@ -168,7 +187,15 @@ export default function ExperienceEditor() {
   // The page cannot be touched during a save, and a change landing then is ignored.
   function update(mut: (o: CmsExperienceOverride) => void) {
     if (saving) return
-    setOverride((prev) => { const next = structuredClone(prev); mut(next); return next })
+    setOverride((prev) => {
+      const next = structuredClone(prev)
+      mut(next)
+      // The automatic alt texts follow the name of the page until they are rewritten.
+      const [before, after] = [prev, next].map((o) => plainAlt(pageName(o, seed)))
+      if (next.cardImageAlt === before) next.cardImageAlt = after
+      next.galleryPhotos?.forEach((p) => { if (p.alt === before) p.alt = after })
+      return next
+    })
     setDirty(true)
     setProblem('')
   }
@@ -194,7 +221,8 @@ export default function ExperienceEditor() {
     setCoverBusy(true)
     try {
       const res = await uploadImage(files[0], slug)
-      setCover(res.url, res.url, defaultAlt, res.path)
+      setCover(res.url, res.url, undefined, res.path)
+      update((o) => { o.cardImageAlt = plainAlt(pageName(o, seed)) }) // the name may have changed since
     } catch (e) {
       setProblem((e as Error).message)
     } finally {
@@ -206,7 +234,7 @@ export default function ExperienceEditor() {
   async function onCoverCrop(percent: Area, pixels: Area) {
     if (!cropFrom) return
     const { url, path } = await bakeCrop(cropFrom.src, pixels)
-    setCover(url, cropFrom.src, override.cardImageAlt || (override.cardImage ? undefined : inheritedCover?.alt), path, percent)
+    setCover(url, cropFrom.src, writtenAlt || (override.cardImage ? undefined : inheritedCover?.alt), path, percent)
     setCoverCropOpen(false)
   }
 
@@ -223,7 +251,9 @@ export default function ExperienceEditor() {
     setProblem(reason)
     if (reason) return
     const experiences = { ...(content.experiences ?? {}) }
-    const cleaned = cleanOverride(override, seed)
+    // An alt text identical to the one of the album is not copied, even with a space added.
+    const cardImageAlt = writtenAlt?.trim() === siteAlt?.trim() ? undefined : writtenAlt
+    const cleaned = cleanOverride({ ...override, cardImageAlt, cardImageAltFor: inheritedCover?.picture }, seed)
     if (cleaned) experiences[slug] = cleaned
     else delete experiences[slug]
     const ok = await save({ ...content, experiences: Object.keys(experiences).length > 0 ? experiences : undefined })
@@ -233,12 +263,12 @@ export default function ExperienceEditor() {
   // Text field: shows the current text, or in grey the one used while it is empty.
   function text(key: TextKey, rows = 1) {
     const props = {
-      value: override[key] ?? seed?.[key] ?? '',
+      value: override[key] ?? original?.[key] ?? '',
       placeholder: exp?.[key],
       maxLength: MAX_LENGTH[key],
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { value } = e.target
-        update((o) => { o[key] = value })
+        update((o) => { o[key] = value === original?.[key] ? undefined : value })
       },
     }
     return rows > 1
@@ -313,7 +343,7 @@ export default function ExperienceEditor() {
               <div style={{ ...blockStyle, display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
                 <div style={{ position: 'relative', width: '220px', aspectRatio: '3 / 2', borderRadius: '12px', overflow: 'hidden', background: 'rgb(232,234,239)', flexShrink: 0 }}>
                   {coverSrc ? (
-                    <Image src={coverSrc} alt={override.cardImageAlt || inheritedCover?.alt || name} fill style={{ objectFit: 'cover' }} sizes="220px" />
+                    <Image src={coverSrc} alt={writtenAlt || siteAlt || name} fill style={{ objectFit: 'cover' }} sizes="220px" />
                   ) : (
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'rgb(150,154,162)', fontSize: '13px' }}>Aucune cover</div>
                   )}
@@ -330,11 +360,15 @@ export default function ExperienceEditor() {
                       </button>
                     )}
                   </div>
-                  <div style={{ marginTop: '12px' }}>
-                    <Field label="Texte alt de la cover (SEO)">
-                      <input value={override.cardImageAlt ?? ''} onChange={(e) => { const { value } = e.target; update((o) => { o.cardImageAlt = value }) }} placeholder={override.cardImage ? exp.h1 : inheritedCover?.alt} style={{ ...fieldStyle, fontSize: '12px', padding: '8px 10px' }} />
-                    </Field>
-                  </div>
+                  <CoverAltField
+                    value={writtenAlt ?? siteAlt ?? ''}
+                    placeholder={siteAlt}
+                    disabled={coverBusy}
+                    onChange={(value) => update((o) => {
+                      o.cardImageAlt = value === siteAlt ? undefined : value
+                      o.cardImageAltFor = inheritedCover?.picture
+                    })}
+                  />
                   <p style={helpStyle}>C’est l’image de la carte sur la page Experiences. Tu peux aussi prendre une photo de la page avec son bouton «&nbsp;Cover&nbsp;» ci-dessous.</p>
                 </div>
               </div>

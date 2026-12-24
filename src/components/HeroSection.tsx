@@ -280,7 +280,7 @@ export default function HeroSection() {
             {/* Main hero portrait — bottom faded with a mask to remove the white cut */}
             <Image
               src="/assets/sabshots-hero.png"
-              alt="Yassir, professional photographer in Paris offering private photo sessions"
+              alt="Yassir of SabShots, professional photographer in Paris, in round pink sunglasses under blue and pink light"
               width={1923}
               height={876}
               sizes="(max-width: 840px) 100vw, 800px"
@@ -302,7 +302,7 @@ export default function HeroSection() {
             {/* Thumbnail 1 — base, bottom-left (90x90, top:270, left:80) */}
             <Image
               src="/assets/paris-portrait-photoshoot.jpg"
-              alt="Portrait photo session in Paris by SabShots"
+              alt="Man with tousled brown hair in a dark green sweatshirt against a bright blue sky, Paris portrait photography by SabShots"
               className="htn htn-2"
               width={90}
               height={90}
@@ -321,7 +321,7 @@ export default function HeroSection() {
             {/* Thumbnail 2 — _4, top-left (70x70, top:20, left:160) */}
             <Image
               src="/assets/paris-lifestyle-photoshoot.jpg"
-              alt="Lifestyle photo session in a Paris street by SabShots"
+              alt="Smiling woman in a white shirt and dark jacket covering her eyes with her hands on a Paris street by SabShots"
               className="htn-sm htn-1"
               width={70}
               height={70}
@@ -340,7 +340,7 @@ export default function HeroSection() {
             {/* Thumbnail 3 — _1, top-right (90x90, top:0, left:630) */}
             <Image
               src="/assets/paris-street-style-photoshoot.jpg"
-              alt="Street style photo session in a Paris street by SabShots"
+              alt="Woman in a gray blazer and white crop top leaning against a post by a crosswalk, style idea for a Paris photoshoot by SabShots"
               className="htn htn-3"
               width={90}
               height={90}
@@ -359,7 +359,7 @@ export default function HeroSection() {
             {/* Thumbnail 4 — _4 _6, small center-top (45x45, top:8, left:459) */}
             <Image
               src="/assets/paris-editorial-portrait-photoshoot.jpg"
-              alt="Editorial portrait photo session in Paris by SabShots"
+              alt="Woman in a brown coat looking over her shoulder by a busy street, portrait idea for a Paris photoshoot by SabShots"
               className="htn-sm htn-4"
               width={45}
               height={45}
@@ -378,7 +378,7 @@ export default function HeroSection() {
             {/* Thumbnail 5 — _4 _5, mid-right (70x70, top:230, left:530) */}
             <Image
               src="/assets/paris-candid-photoshoot-sunglasses.jpg"
-              alt="Candid photo session in a Paris street by SabShots"
+              alt="Woman in large black sunglasses throwing her head back on a crosswalk, playful Paris street photography by SabShots"
               className="htn htn-5"
               width={70}
               height={70}

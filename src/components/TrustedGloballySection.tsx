@@ -4,12 +4,12 @@ import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 
 const SLIDES = [
-  { src: '/assets/paris-showcase-01.jpg', alt: 'Woman in a beret on Pont de Bir-Hakeim with the Eiffel Tower and the Seine in Paris by SabShots' },
+  { src: '/assets/paris-showcase-01.jpg', alt: 'Woman in a beret on the Debilly footbridge with the Eiffel Tower and the Seine in Paris by SabShots' },
   { src: '/assets/paris-showcase-02.jpg', alt: 'Bride and groom wedding photo session on the grand staircase of Chateau de Fontainebleau near Paris by SabShots' },
   { src: '/assets/paris-showcase-03.jpg', alt: 'Fashion portrait session among the columns of Palais de Tokyo at golden hour in Paris by SabShots' },
   { src: '/assets/paris-showcase-04.jpg', alt: 'Woman laughing beside the glowing Louvre Pyramid at sunset in Paris by SabShots' },
-  { src: '/assets/paris-showcase-05.jpg', alt: 'Editorial photo session on the Debilly footbridge over the Seine in Paris by SabShots' },
-  { src: '/assets/paris-showcase-06.jpg', alt: 'Joyful street style portrait session at the Palais de Tokyo colonnade in Paris by SabShots' },
+  { src: '/assets/paris-showcase-05.jpg', alt: 'Woman in a cream turtleneck and checked trousers walking along the Seine near the Debilly footbridge in Paris by SabShots' },
+  { src: '/assets/paris-showcase-06.jpg', alt: 'Man in black wraparound sunglasses showing his metal grillz by the Palais de Tokyo columns in Paris by SabShots' },
 ]
 
 // Doubled for seamless CSS loop

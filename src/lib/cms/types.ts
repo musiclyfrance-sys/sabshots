@@ -67,6 +67,7 @@ export interface CmsExperienceOverride {
   cardImageOriginal?: string // uncropped source for re-cropping (same role as CmsPhoto.original)
   cardImageCrop?: CropArea // react-easy-crop area in percent (for re-opening the cropper)
   cardImageAlt?: string // SEO alt of the card
+  cardImageAltFor?: string // full picture of the fallback cover this alt describes: another one brings its own alt
   ogImage?: string // OG + JSON-LD image; falls back to cardImage, then the hardcoded ogImage
   // Text overrides: a present, non-empty value replaces the hardcoded field.
   name?: string

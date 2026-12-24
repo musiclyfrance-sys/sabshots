@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import AdminHeader from '@/components/admin/AdminHeader'
+import { CoverAltField } from '@/components/admin/CoverAltField'
 import TiptapEditor from '@/components/admin/TiptapEditor'
 import { useContent } from '@/components/admin/useContent'
 import { uploadImage, bakeCrop } from '@/components/admin/upload-image'
@@ -20,6 +21,12 @@ const fieldStyle: React.CSSProperties = {
 }
 const labelStyle: React.CSSProperties = { fontSize: '13px', fontWeight: 600, color: 'rgb(80,84,92)', marginBottom: '6px', display: 'block' }
 const statusColor: Record<SeoStatus, string> = { ok: 'rgb(22,163,74)', warn: 'rgb(202,138,4)', fail: 'rgb(220,38,38)' }
+
+// Alt text of a cover nobody has described: on its arrival, then at each save while it is empty.
+const plainAlt = (post: CmsBlogPost) => `${post.title.trim()}, photo by SabShots`
+
+// What a new article shows until it gets its own picture. It is not a SabShots photo.
+const TEMPLATE_IMAGE = '/assets/blog-1.png'
 
 export default function BlogEditor() {
   const slug = useParams<{ slug: string }>()?.slug
@@ -48,7 +55,14 @@ export default function BlogEditor() {
   }, [content, slug])
 
   function update(mut: (p: CmsBlogPost) => void) {
-    setPost((prev) => { if (!prev) return prev; const n = structuredClone(prev); mut(n); return n })
+    setPost((prev) => {
+      if (!prev) return prev
+      const n = structuredClone(prev)
+      mut(n)
+      // The automatic alt text follows the title until it is rewritten.
+      if (n.imageAlt === plainAlt(prev)) n.imageAlt = plainAlt(n)
+      return n
+    })
     setDirty(true)
   }
 
@@ -62,7 +76,7 @@ export default function BlogEditor() {
     setCoverBusy(true)
     try {
       const res = await uploadImage(files[0], 'blog')
-      update((p) => { p.image = res.url; p.imageOriginal = res.url; p.imagePath = res.path; p.imageCrop = undefined })
+      update((p) => { p.image = res.url; p.imageOriginal = res.url; p.imagePath = res.path; p.imageCrop = undefined; p.imageAlt = plainAlt(p) })
     } catch (e) {
       alert((e as Error).message)
     } finally {
@@ -75,7 +89,9 @@ export default function BlogEditor() {
     if (!content || !post) return
     const words = wordCount(stripHtml(bodyHtml))
     const readTime = `${Math.max(1, Math.round(words / 200))} min read`
-    const updated: CmsBlogPost = { ...post, body: bodyHtml, bodyFormat: 'html', readTime, updatedAt: new Date().toISOString() }
+    const ownImage = post.image && (post.imageOriginal || post.image) !== TEMPLATE_IMAGE
+    const imageAlt = post.imageAlt?.trim() || (ownImage ? plainAlt(post) : undefined)
+    const updated: CmsBlogPost = { ...post, imageAlt, body: bodyHtml, bodyFormat: 'html', readTime, updatedAt: new Date().toISOString() }
     const next: CmsContent = { ...content, posts: content.posts.map((p) => (p.slug === slug ? updated : p)) }
     const ok = await save(next)
     if (ok) { setPost(updated); setDirty(false); setMsg('Enregistré ✓'); setTimeout(() => setMsg(''), 2500) }
@@ -130,13 +146,13 @@ export default function BlogEditor() {
                   <div style={{ position: 'relative', width: '160px', aspectRatio: '16 / 9', borderRadius: '10px', overflow: 'hidden', background: 'rgb(232,234,239)', flexShrink: 0 }}>
                     {post.image && <Image src={post.image} alt={post.imageAlt || post.title} fill style={{ objectFit: 'cover' }} sizes="160px" />}
                   </div>
-                  <div>
+                  <div style={{ flex: '1 1 320px', minWidth: 0 }}>
                     <input ref={coverRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => onCover(e.target.files)} />
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                       <button onClick={() => coverRef.current?.click()} disabled={coverBusy} style={{ padding: '9px 15px', borderRadius: '10px', border: '1px solid rgb(224,226,232)', background: 'white', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>{coverBusy ? 'Upload…' : 'Changer l’image de couverture'}</button>
                       <button onClick={() => setCoverCropOpen(true)} disabled={!post.image} style={{ padding: '9px 15px', borderRadius: '10px', border: '1px solid rgb(224,226,232)', background: 'white', fontSize: '13px', fontWeight: 600, cursor: post.image ? 'pointer' : 'default', color: post.image ? 'rgb(40,44,52)' : 'rgb(170,174,182)' }}>Recadrer (16:9)</button>
                     </div>
-                    <input value={post.imageAlt || ''} onChange={(e) => update((p) => { p.imageAlt = e.target.value })} placeholder="Alt de la cover (SEO)" style={{ ...fieldStyle, marginTop: '8px', fontSize: '12px', padding: '8px 10px' }} />
+                    <CoverAltField value={post.imageAlt || ''} disabled={coverBusy} onChange={(value) => update((p) => { p.imageAlt = value })} />
                   </div>
                 </div>
 

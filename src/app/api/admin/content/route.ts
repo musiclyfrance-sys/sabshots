@@ -33,7 +33,8 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
 // from. Every setting is optional.
 const EXPERIENCE_TEXTS = [
   'name', 'badge', 'h1', 'heroSubtitle', 'cardTagline', 'titleTag', 'metaDescription', 'introH2',
-  'galleryH2', 'gallerySubtitle', 'spotsH2', 'faqH2', 'galleryAlbumSlug', 'cardImage', 'cardImageAlt', 'ogImage',
+  'galleryH2', 'gallerySubtitle', 'spotsH2', 'faqH2', 'galleryAlbumSlug', 'cardImage', 'cardImageAlt',
+  'cardImageAltFor', 'ogImage',
 ]
 const EXPERIENCE_LISTS = {
   galleryPhotos: ['id', 'src', 'alt'],

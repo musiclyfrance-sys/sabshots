@@ -3,7 +3,7 @@
 import { cache } from 'react'
 import { getContent } from './store'
 import type { CmsAlbum, CmsBlogPost, CmsExperienceOverride } from './types'
-import { fallbackCover, listExperiences, type EffectiveExperience } from '@/lib/experience-merge'
+import { fallbackCover, listExperiences, writtenCoverAlt, type EffectiveExperience } from '@/lib/experience-merge'
 
 export interface PublicPhoto {
   src: string
@@ -54,12 +54,12 @@ export const getPortfolioItem = cache(
 )
 
 // Experience-page galleries: also reaches albums hidden from the portfolio,
-// so every experience gallery stays editable in the admin.
+// so every experience gallery stays editable in the admin. The album comes as it is
+// stored, uncropped pictures included: never hand it whole to a client component.
 export const getGalleryAlbum = cache(
-  async (slug: string): Promise<PublicAlbum | null> => {
+  async (slug: string): Promise<CmsAlbum | null> => {
     const { albums } = await getContent()
-    const album = albums.find((a) => a.slug === slug)
-    return album ? toPublicAlbum(album) : null
+    return albums.find((a) => a.slug === slug) ?? null
   }
 )
 
@@ -107,15 +107,12 @@ export interface ExperienceCardMedia {
 export function resolveExperienceCard(
   exp: EffectiveExperience,
   override: CmsExperienceOverride | null,
-  album: PublicAlbum | null
+  album: CmsAlbum | null
 ): ExperienceCardMedia {
-  const fallback = fallbackCover(
-    exp,
-    album && { cover: album.image, coverAlt: album.imageAlt, photos: album.images }
-  ) ?? { src: exp.ogImage, alt: exp.h1 }
+  const fallback = fallbackCover(exp, override, album) ?? { src: exp.ogImage, alt: exp.h1, picture: exp.ogImage }
   return {
     image: override?.cardImage || fallback.src,
-    imageAlt: override?.cardImageAlt || (override?.cardImage ? exp.h1 : fallback.alt),
+    imageAlt: writtenCoverAlt(override, fallback.picture) || (override?.cardImage ? exp.h1 : fallback.alt),
     ogImage: override?.ogImage || override?.cardImage || exp.ogImage,
   }
 }

@@ -32,8 +32,8 @@ export default async function ExperiencePageView({ exp }: { exp: EffectiveExperi
   const galleryAlbumSlug = exp.galleryAlbumSlug
   if (galleryAlbumSlug) {
     const album = await getGalleryAlbum(galleryAlbumSlug)
-    if (album && album.images.length > 0) {
-      galleryPhotos = album.images.slice(0, 6).map((img) => ({ src: img.src, alt: img.alt }))
+    if (album && album.photos.length > 0) {
+      galleryPhotos = album.photos.slice(0, 6).map((p) => ({ src: p.src, alt: p.alt }))
     }
   }
 

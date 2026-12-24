@@ -63,7 +63,7 @@ export function changedPublicUrls(before: CmsContent, after: CmsContent): string
   const experienceCards = (c: CmsContent) =>
     publicExperiences(c).map((e) => [
       e.slug, e.exp.name, e.exp.cardTagline, e.exp.h1, e.override?.cardImage, e.override?.cardImageAlt,
-      fallbackCover(e.exp, album(c, e.exp.coverAlbumSlug)),
+      fallbackCover(e.exp, e.override, album(c, e.exp.coverAlbumSlug)),
     ])
   if (!same(experienceCards(before), experienceCards(after))) paths.add('/experiences')
 

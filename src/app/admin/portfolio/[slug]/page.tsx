@@ -16,6 +16,7 @@ import { SortableContext, useSortable, rectSortingStrategy, arrayMove } from '@d
 import { CSS } from '@dnd-kit/utilities'
 import type { Area } from 'react-easy-crop'
 import AdminHeader from '@/components/admin/AdminHeader'
+import { CoverAltField } from '@/components/admin/CoverAltField'
 import CropModal from '@/components/admin/CropModal'
 import { useContent } from '@/components/admin/useContent'
 import { uploadImage, bakeCrop } from '@/components/admin/upload-image'
@@ -32,6 +33,9 @@ const TPL_PORT = ['/assets/portrait-1.avif', '/assets/portrait-2.avif', '/assets
 function makeTemplate(src: string, wide: boolean): CmsPhoto {
   return { id: uid(), src, original: src, alt: wide ? 'Photo paysage à remplacer par SabShots' : 'Photo portrait à remplacer par SabShots', wide, template: true }
 }
+
+// Alt text of a photo nobody has described: on its arrival, then at each save while it is empty.
+const plainAlt = (album: CmsAlbum) => `${album.title.trim()} photo session in Paris by SabShots`.trim()
 
 // Reorders photos into repeating [2 landscapes + 6 portraits] blocks, padding any
 // empty slot with a recognizable template. Real photos are preserved, in order.
@@ -123,6 +127,10 @@ export default function AlbumEditor() {
       if (!prev) return prev
       const next = structuredClone(prev)
       mut(next)
+      // The automatic alt texts follow the title until they are rewritten.
+      const [before, after] = [prev, next].map(plainAlt)
+      if (next.coverAlt === before) next.coverAlt = after
+      next.photos.forEach((p) => { if (p.alt === before) p.alt = after })
       return next
     })
     setDirty(true)
@@ -145,13 +153,11 @@ export default function AlbumEditor() {
     try {
       for (const file of Array.from(files)) {
         const res = await uploadImage(file, slug || 'album')
-        const photo: CmsPhoto = {
+        const photo = {
           id: uid(), src: res.url, original: res.url, path: res.path,
-          alt: `${album.title} photo session in Paris by SabShots`,
           wide: res.wide, width: res.width, height: res.height,
         }
-        setAlbum((prev) => (prev ? { ...prev, photos: [...prev.photos, photo] } : prev))
-        setDirty(true)
+        update((a) => { a.photos.push({ ...photo, alt: plainAlt(a) }) })
       }
       setMsg('Photos ajoutées ✓')
       setTimeout(() => setMsg(''), 2500)
@@ -165,7 +171,12 @@ export default function AlbumEditor() {
 
   async function persist() {
     if (!content || !album) return
-    const next: CmsContent = { ...content, albums: content.albums.map((a) => (a.slug === slug ? album : a)) }
+    const described: CmsAlbum = {
+      ...album,
+      coverAlt: album.cover ? album.coverAlt.trim() || plainAlt(album) : '',
+      photos: album.photos.map((p) => (p.template ? p : { ...p, alt: p.alt.trim() || plainAlt(album) })),
+    }
+    const next: CmsContent = { ...content, albums: content.albums.map((a) => (a.slug === slug ? described : a)) }
     const ok = await save(next)
     if (ok) { setDirty(false); setMsg('Enregistré ✓'); setTimeout(() => setMsg(''), 2500) }
   }
@@ -229,10 +240,11 @@ export default function AlbumEditor() {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'rgb(150,154,162)', fontSize: '13px' }}>Aucune cover</div>
                 )}
               </div>
-              <div>
+              <div style={{ flex: '1 1 320px', minWidth: 0 }}>
                 <label style={labelStyle}>Photo de couverture (3:2)</label>
                 <button onClick={() => setCropTarget({ kind: 'cover' })} disabled={!album.cover} style={{ padding: '9px 15px', borderRadius: '10px', border: '1px solid rgb(224,226,232)', background: 'white', fontSize: '13px', fontWeight: 600, cursor: album.cover ? 'pointer' : 'default', color: album.cover ? 'rgb(40,44,52)' : 'rgb(170,174,182)' }}>Recadrer la cover</button>
-                <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgb(107,114,128)', maxWidth: '320px' }}>Choisis une photo comme cover via son bouton « Cover » ci-dessous, puis recadre-la ici.</p>
+                <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgb(107,114,128)' }}>Choisis une photo comme cover via son bouton «&nbsp;Cover&nbsp;» ci-dessous, puis recadre-la ici.</p>
+                {album.cover && <CoverAltField value={album.coverAlt} onChange={(value) => update((a) => { a.coverAlt = value })} />}
               </div>
             </div>
 

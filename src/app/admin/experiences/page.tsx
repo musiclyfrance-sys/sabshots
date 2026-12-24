@@ -54,7 +54,7 @@ function ExperienceCard({ entry, albums, onDelete }: {
   const album = albums.find((a) => a.slug === exp.coverAlbumSlug)
   const cover = override?.cardImage
     ? { src: override.cardImage, alt: override.cardImageAlt || exp.h1 }
-    : fallbackCover(exp, album)
+    : fallbackCover(exp, override, album)
 
   return (
     <div
