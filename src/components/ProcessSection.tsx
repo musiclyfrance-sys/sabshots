@@ -31,7 +31,7 @@ const PROCESS_SVG_ICONS = [
 const processCards: ProcessCard[] = [
   { title: 'Plan Your Session', description: 'We choose the spot, the time, and the style that fit your vision.' },
   { title: 'Shoot Across Paris', description: 'We meet on location and capture natural, striking images.' },
-  { title: 'Receive Your Photos', description: 'All the photos from your session arrive the same day, in your private gallery.' },
+  { title: 'Receive Your Photos', description: 'For a photoshoot, all your photos arrive the same day, in your private gallery.' },
 ]
 
 export default function ProcessSection() {

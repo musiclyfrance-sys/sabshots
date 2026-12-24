@@ -5,6 +5,9 @@
 // publish (where Wrangler works):
 //
 //   node scripts/indexnow-add.mjs /blog/my-article /blog /
+//
+// Not while someone saves in the admin: a save that lands between the read and the
+// write below drops out of the list, and the final check cannot see it.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
