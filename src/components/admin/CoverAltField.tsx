@@ -25,7 +25,7 @@ export function CoverAltField({ value, placeholder, disabled, onChange }: {
             if (!text.includes('\n')) return
             e.preventDefault()
             // Typed into the field rather than set as its value, so that undo still works.
-            document.execCommand('insertText', false, text.trim().replace(/\s*\n\s*/g, ' '))
+            document.execCommand('insertText', false, text.trimEnd().replace(/\s*\n\s*/g, ' '))
           }}
           onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
           style={{
