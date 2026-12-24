@@ -24,7 +24,8 @@ export function useLeaveGuard(active: boolean, onForced?: () => void) {
     // Listening on the window, in the capture phase, runs before Next.js does.
     const onClick = (e: MouseEvent) => {
       const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a, [data-leave]') : null
-      if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return
+      // A link inside a text being edited only takes the cursor.
+      if (!link || link.isContentEditable || link.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return
       if (ask()) return
       e.preventDefault()
       e.stopPropagation()

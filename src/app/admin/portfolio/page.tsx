@@ -22,6 +22,7 @@ import { CSS } from '@dnd-kit/utilities'
 import AdminHeader from '@/components/admin/AdminHeader'
 import { useContent, slugify } from '@/components/admin/useContent'
 import type { CmsAlbum, CmsContent } from '@/lib/cms/types'
+import { listExperiences } from '@/lib/experience-merge'
 
 function GripIcon() {
   return (
@@ -140,7 +141,9 @@ export default function AdminPortfolioList() {
   }
 
   function deleteAlbum(slug: string) {
-    if (!confirm('Supprimer cet album ? Cette action sera appliquée à l’enregistrement.')) return
+    const usedBy = content ? listExperiences(content).filter(({ exp }) => exp.coverAlbumSlug === slug).map(({ exp }) => exp.name) : []
+    const warning = usedBy.length > 0 ? `\n\nCet album est aussi utilisé par : ${usedBy.join(', ')}.` : ''
+    if (!confirm(`Supprimer cet album ? Cette action sera appliquée à l’enregistrement.${warning}`)) return
     setAlbums((prev) => prev.filter((a) => a.slug !== slug))
     setDirty(true)
   }

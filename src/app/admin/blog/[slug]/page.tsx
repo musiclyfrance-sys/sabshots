@@ -8,6 +8,7 @@ import AdminHeader from '@/components/admin/AdminHeader'
 import { CoverAltField } from '@/components/admin/CoverAltField'
 import TiptapEditor from '@/components/admin/TiptapEditor'
 import { useContent } from '@/components/admin/useContent'
+import { useLeaveGuard } from '@/components/admin/useLeaveGuard'
 import { uploadImage, bakeCrop } from '@/components/admin/upload-image'
 import CropModal from '@/components/admin/CropModal'
 import type { Area } from 'react-easy-crop'
@@ -39,9 +40,11 @@ export default function BlogEditor() {
   const [coverBusy, setCoverBusy] = useState(false)
   const [coverCropOpen, setCoverCropOpen] = useState(false)
   const coverRef = useRef<HTMLInputElement>(null)
+  useLeaveGuard(dirty || saving || coverBusy)
 
+  // Only the first load fills the page: a save must not take back what arrived since the click.
   useEffect(() => {
-    if (content && slug) {
+    if (content && slug && !ready) {
       const found = content.posts.find((p) => p.slug === slug)
       if (found) {
         const p = structuredClone(found)
@@ -52,7 +55,7 @@ export default function BlogEditor() {
       }
       setReady(true)
     }
-  }, [content, slug])
+  }, [content, slug, ready])
 
   function update(mut: (p: CmsBlogPost) => void) {
     setPost((prev) => {
@@ -93,10 +96,14 @@ export default function BlogEditor() {
     const imageAlt = post.imageAlt?.trim() || (ownImage ? plainAlt(post) : undefined)
     const updated: CmsBlogPost = { ...post, imageAlt, body: bodyHtml, bodyFormat: 'html', readTime, updatedAt: new Date().toISOString() }
     const next: CmsContent = { ...content, posts: content.posts.map((p) => (p.slug === slug ? updated : p)) }
+    // Clean from the click on, so a cover or a text that lands during the save still counts as unsaved.
+    setPost(updated)
+    setDirty(false)
     const ok = await save(next)
-    if (ok) { setPost(updated); setDirty(false); setMsg('Enregistré ✓'); setTimeout(() => setMsg(''), 2500) }
+    if (ok) { setMsg('Enregistré ✓'); setTimeout(() => setMsg(''), 2500) } else setDirty(true)
   }
 
+  const canSave = dirty && !saving && !coverBusy
   const metaLen = (post?.metaDescription || '').length
   const scoreColor = report ? (report.score >= 80 ? 'rgb(22,163,74)' : report.score >= 50 ? 'rgb(202,138,4)' : 'rgb(220,38,38)') : '#999'
 
@@ -118,16 +125,17 @@ export default function BlogEditor() {
                 {msg && <span style={{ color: 'rgb(22,163,74)', fontSize: '14px', fontWeight: 600 }}>{msg}</span>}
                 {notice && <span style={{ color: 'rgb(180,120,20)', fontSize: '14px' }}>{notice}</span>}
                 {error && <span style={{ color: 'rgb(220,38,38)', fontSize: '13px' }}>{error}</span>}
-                <button onClick={() => update((p) => { p.draft = !p.draft })} style={{ padding: '10px 14px', borderRadius: '11px', border: '1px solid rgb(224,226,232)', background: post.draft ? 'white' : 'rgb(236,253,243)', color: post.draft ? 'rgb(120,124,132)' : 'rgb(22,163,74)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
+                <button onClick={() => update((p) => { p.draft = !p.draft })} disabled={saving} style={{ padding: '10px 14px', borderRadius: '11px', border: '1px solid rgb(224,226,232)', background: post.draft ? 'white' : 'rgb(236,253,243)', color: post.draft ? 'rgb(120,124,132)' : 'rgb(22,163,74)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
                   {post.draft ? 'Brouillon' : 'Publié'}
                 </button>
-                <button onClick={persist} disabled={!dirty || saving} style={{ padding: '10px 18px', borderRadius: '11px', border: 'none', fontSize: '14px', fontWeight: 600, background: dirty && !saving ? 'rgb(37,211,102)' : 'rgb(220,222,228)', color: dirty && !saving ? 'white' : 'rgb(140,144,152)', cursor: dirty && !saving ? 'pointer' : 'default' }}>
-                  {saving ? 'Enregistrement…' : 'Enregistrer'}
+                <button onClick={persist} disabled={!canSave} style={{ padding: '10px 18px', borderRadius: '11px', border: 'none', fontSize: '14px', fontWeight: 600, background: canSave ? 'rgb(37,211,102)' : 'rgb(220,222,228)', color: canSave ? 'white' : 'rgb(140,144,152)', cursor: canSave ? 'pointer' : 'default' }}>
+                  {saving ? 'Enregistrement…' : coverBusy ? 'Envoi en cours…' : 'Enregistrer'}
                 </button>
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '22px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+            {/* The page cannot be touched during a save. */}
+            <div inert={saving} style={{ display: 'flex', gap: '22px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
               {/* Main column */}
               <div style={{ flex: '1 1 540px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ background: 'white', border: '1px solid rgb(236,238,242)', borderRadius: '16px', padding: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>

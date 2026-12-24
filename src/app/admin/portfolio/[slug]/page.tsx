@@ -19,6 +19,7 @@ import AdminHeader from '@/components/admin/AdminHeader'
 import { CoverAltField } from '@/components/admin/CoverAltField'
 import CropModal from '@/components/admin/CropModal'
 import { useContent } from '@/components/admin/useContent'
+import { useLeaveGuard } from '@/components/admin/useLeaveGuard'
 import { uploadImage, bakeCrop } from '@/components/admin/upload-image'
 import type { CmsAlbum, CmsContent, CmsPhoto } from '@/lib/cms/types'
 
@@ -109,11 +110,13 @@ export default function AlbumEditor() {
   const [cropTarget, setCropTarget] = useState<CropTarget>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
+  useLeaveGuard(dirty || saving || uploading)
 
+  // Only the first load fills the page: a save must not take back what arrived since the click.
   useEffect(() => {
     if (content && slug) {
       const found = content.albums.find((a) => a.slug === slug)
-      setAlbum(found ? structuredClone(found) : null)
+      setAlbum((current) => current ?? (found ? structuredClone(found) : null))
     }
   }, [content, slug])
 
@@ -177,8 +180,11 @@ export default function AlbumEditor() {
       photos: album.photos.map((p) => (p.template ? p : { ...p, alt: p.alt.trim() || plainAlt(album) })),
     }
     const next: CmsContent = { ...content, albums: content.albums.map((a) => (a.slug === slug ? described : a)) }
+    // Clean from the click on, so a photo that lands during the save still counts as unsaved.
+    setAlbum(described)
+    setDirty(false)
     const ok = await save(next)
-    if (ok) { setDirty(false); setMsg('Enregistré ✓'); setTimeout(() => setMsg(''), 2500) }
+    if (ok) { setMsg('Enregistré ✓'); setTimeout(() => setMsg(''), 2500) } else setDirty(true)
   }
 
   async function onCropSave(percent: Area, pixels: Area) {
@@ -205,6 +211,7 @@ export default function AlbumEditor() {
   const cropSrc = cropTarget?.kind === 'cover' ? (album?.coverOriginal || album?.cover || '') : (cropPhoto?.original || cropPhoto?.src || '')
   const cropAspect = cropTarget?.kind === 'cover' ? 3 / 2 : cropPhoto?.wide ? 3 / 2 : 2 / 3
   const cropInitial = cropTarget?.kind === 'cover' ? album?.coverCrop : cropPhoto?.crop
+  const canSave = dirty && !saving && !uploading
 
   return (
     <>
@@ -225,82 +232,85 @@ export default function AlbumEditor() {
                 {msg && <span style={{ color: msg.includes('✓') ? 'rgb(22,163,74)' : 'rgb(220,38,38)', fontSize: '14px', fontWeight: 600 }}>{msg}</span>}
                 {notice && <span style={{ color: 'rgb(180,120,20)', fontSize: '14px' }}>{notice}</span>}
                 {error && <span style={{ color: 'rgb(220,38,38)', fontSize: '13px' }}>{error}</span>}
-                <button onClick={persist} disabled={!dirty || saving} style={{ padding: '10px 18px', borderRadius: '11px', border: 'none', fontSize: '14px', fontWeight: 600, background: dirty && !saving ? 'rgb(37,211,102)' : 'rgb(220,222,228)', color: dirty && !saving ? 'white' : 'rgb(140,144,152)', cursor: dirty && !saving ? 'pointer' : 'default' }}>
-                  {saving ? 'Enregistrement…' : 'Enregistrer'}
+                <button onClick={persist} disabled={!canSave} style={{ padding: '10px 18px', borderRadius: '11px', border: 'none', fontSize: '14px', fontWeight: 600, background: canSave ? 'rgb(37,211,102)' : 'rgb(220,222,228)', color: canSave ? 'white' : 'rgb(140,144,152)', cursor: canSave ? 'pointer' : 'default' }}>
+                  {saving ? 'Enregistrement…' : uploading ? 'Envoi en cours…' : 'Enregistrer'}
                 </button>
               </div>
             </div>
 
-            {/* Cover */}
-            <div style={{ display: 'flex', gap: '18px', alignItems: 'center', background: 'white', border: '1px solid rgb(236,238,242)', borderRadius: '16px', padding: '16px', marginBottom: '16px', flexWrap: 'wrap' }}>
-              <div style={{ position: 'relative', width: '220px', aspectRatio: '3 / 2', borderRadius: '12px', overflow: 'hidden', background: 'rgb(232,234,239)', flexShrink: 0 }}>
-                {album.cover ? (
-                  <Image src={album.cover} alt={album.coverAlt || album.title} fill style={{ objectFit: 'cover' }} sizes="220px" />
-                ) : (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'rgb(150,154,162)', fontSize: '13px' }}>Aucune cover</div>
-                )}
-              </div>
-              <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-                <label style={labelStyle}>Photo de couverture (3:2)</label>
-                <button onClick={() => setCropTarget({ kind: 'cover' })} disabled={!album.cover} style={{ padding: '9px 15px', borderRadius: '10px', border: '1px solid rgb(224,226,232)', background: 'white', fontSize: '13px', fontWeight: 600, cursor: album.cover ? 'pointer' : 'default', color: album.cover ? 'rgb(40,44,52)' : 'rgb(170,174,182)' }}>Recadrer la cover</button>
-                <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgb(107,114,128)' }}>Choisis une photo comme cover via son bouton «&nbsp;Cover&nbsp;» ci-dessous, puis recadre-la ici.</p>
-                {album.cover && <CoverAltField value={album.coverAlt} onChange={(value) => update((a) => { a.coverAlt = value })} />}
-              </div>
-            </div>
-
-            {/* Fields (no year) */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', background: 'white', border: '1px solid rgb(236,238,242)', borderRadius: '16px', padding: '18px', marginBottom: '24px' }}>
-              <div><label style={labelStyle}>Titre</label><input value={album.title} onChange={(e) => update((a) => { a.title = e.target.value })} style={fieldStyle} /></div>
-              <div><label style={labelStyle}>Catégorie</label><input value={album.category} onChange={(e) => update((a) => { a.category = e.target.value })} style={fieldStyle} /></div>
-              <div style={{ gridColumn: '1 / -1' }}><label style={labelStyle}>Description</label><textarea value={album.description} onChange={(e) => update((a) => { a.description = e.target.value })} rows={2} style={{ ...fieldStyle, resize: 'vertical' }} /></div>
-              <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <input
-                  id="album-hidden"
-                  type="checkbox"
-                  checked={!!album.hidden}
-                  onChange={(e) => update((a) => { a.hidden = e.target.checked })}
-                  style={{ width: '16px', height: '16px', accentColor: 'rgb(17,17,19)', cursor: 'pointer' }}
-                />
-                <label htmlFor="album-hidden" style={{ fontSize: '13px', color: 'rgb(60,64,72)', cursor: 'pointer' }}>
-                  Masquer du portfolio public (galerie réservée à une page Experience)
-                </label>
-              </div>
-            </div>
-
-            {/* Upload */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '18px', flexWrap: 'wrap' }}>
-              <input ref={fileRef} type="file" accept="image/*" multiple onChange={(e) => onFiles(e.target.files)} style={{ display: 'none' }} />
-              <button onClick={() => fileRef.current?.click()} disabled={uploading} style={{ padding: '12px 20px', borderRadius: '12px', border: 'none', background: 'rgb(17,17,19)', color: 'white', fontSize: '14px', fontWeight: 600, cursor: uploading ? 'default' : 'pointer' }}>
-                {uploading ? 'Compression + upload…' : '+ Ajouter des photos'}
-              </button>
-              <button onClick={() => { update((a) => { a.photos = arrangeBlocks(a.photos) }); setMsg('Photos rangées en blocs ✓'); setTimeout(() => setMsg(''), 2500) }} style={{ padding: '12px 18px', borderRadius: '12px', border: '1px solid rgb(224,226,232)', background: 'white', color: 'rgb(40,44,52)', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
-                Ranger en blocs (2 paysages + 6 portraits)
-              </button>
-              <span style={{ color: 'rgb(107,114,128)', fontSize: '13px' }}>Compression et SEO automatiques. Glisse les photos pour les réordonner.</span>
-            </div>
-
-            {/* Photos grid */}
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-              <SortableContext items={album.photos.map((p) => p.id)} strategy={rectSortingStrategy}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 180px), 1fr))', gap: '14px', alignItems: 'start' }}>
-                  {album.photos.map((photo) => (
-                    <PhotoCard
-                      key={photo.id}
-                      photo={photo}
-                      isCover={album.cover === photo.src}
-                      onChange={(next) => update((a) => { a.photos = a.photos.map((p) => (p.id === next.id ? next : p)) })}
-                      onDelete={() => update((a) => { a.photos = a.photos.filter((p) => p.id !== photo.id) })}
-                      onSetCover={() => update((a) => { a.cover = photo.src; a.coverAlt = photo.alt; a.coverPath = photo.path; a.coverOriginal = photo.original || photo.src; a.coverCrop = undefined; setMsg('Cover définie ✓') })}
-                      onCrop={() => setCropTarget({ kind: 'photo', id: photo.id })}
-                    />
-                  ))}
+            {/* The page cannot be touched during a save. */}
+            <div inert={saving}>
+              {/* Cover */}
+              <div style={{ display: 'flex', gap: '18px', alignItems: 'center', background: 'white', border: '1px solid rgb(236,238,242)', borderRadius: '16px', padding: '16px', marginBottom: '16px', flexWrap: 'wrap' }}>
+                <div style={{ position: 'relative', width: '220px', aspectRatio: '3 / 2', borderRadius: '12px', overflow: 'hidden', background: 'rgb(232,234,239)', flexShrink: 0 }}>
+                  {album.cover ? (
+                    <Image src={album.cover} alt={album.coverAlt || album.title} fill style={{ objectFit: 'cover' }} sizes="220px" />
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'rgb(150,154,162)', fontSize: '13px' }}>Aucune cover</div>
+                  )}
                 </div>
-              </SortableContext>
-            </DndContext>
+                <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+                  <label style={labelStyle}>Photo de couverture (3:2)</label>
+                  <button onClick={() => setCropTarget({ kind: 'cover' })} disabled={!album.cover} style={{ padding: '9px 15px', borderRadius: '10px', border: '1px solid rgb(224,226,232)', background: 'white', fontSize: '13px', fontWeight: 600, cursor: album.cover ? 'pointer' : 'default', color: album.cover ? 'rgb(40,44,52)' : 'rgb(170,174,182)' }}>Recadrer la cover</button>
+                  <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgb(107,114,128)' }}>Choisis une photo comme cover via son bouton «&nbsp;Cover&nbsp;» ci-dessous, puis recadre-la ici.</p>
+                  {album.cover && <CoverAltField value={album.coverAlt} onChange={(value) => update((a) => { a.coverAlt = value })} />}
+                </div>
+              </div>
 
-            {album.photos.length === 0 && (
-              <p style={{ color: 'rgb(107,114,128)', marginTop: '8px' }}>Aucune photo. Ajoute tes premières photos ci-dessus.</p>
-            )}
+              {/* Fields (no year) */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', background: 'white', border: '1px solid rgb(236,238,242)', borderRadius: '16px', padding: '18px', marginBottom: '24px' }}>
+                <div><label style={labelStyle}>Titre</label><input value={album.title} onChange={(e) => update((a) => { a.title = e.target.value })} style={fieldStyle} /></div>
+                <div><label style={labelStyle}>Catégorie</label><input value={album.category} onChange={(e) => update((a) => { a.category = e.target.value })} style={fieldStyle} /></div>
+                <div style={{ gridColumn: '1 / -1' }}><label style={labelStyle}>Description</label><textarea value={album.description} onChange={(e) => update((a) => { a.description = e.target.value })} rows={2} style={{ ...fieldStyle, resize: 'vertical' }} /></div>
+                <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <input
+                    id="album-hidden"
+                    type="checkbox"
+                    checked={!!album.hidden}
+                    onChange={(e) => update((a) => { a.hidden = e.target.checked })}
+                    style={{ width: '16px', height: '16px', accentColor: 'rgb(17,17,19)', cursor: 'pointer' }}
+                  />
+                  <label htmlFor="album-hidden" style={{ fontSize: '13px', color: 'rgb(60,64,72)', cursor: 'pointer' }}>
+                    Masquer du portfolio public (galerie réservée à une page Experience)
+                  </label>
+                </div>
+              </div>
+
+              {/* Upload */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '18px', flexWrap: 'wrap' }}>
+                <input ref={fileRef} type="file" accept="image/*" multiple onChange={(e) => onFiles(e.target.files)} style={{ display: 'none' }} />
+                <button onClick={() => fileRef.current?.click()} disabled={uploading} style={{ padding: '12px 20px', borderRadius: '12px', border: 'none', background: 'rgb(17,17,19)', color: 'white', fontSize: '14px', fontWeight: 600, cursor: uploading ? 'default' : 'pointer' }}>
+                  {uploading ? 'Compression + upload…' : '+ Ajouter des photos'}
+                </button>
+                <button onClick={() => { update((a) => { a.photos = arrangeBlocks(a.photos) }); setMsg('Photos rangées en blocs ✓'); setTimeout(() => setMsg(''), 2500) }} style={{ padding: '12px 18px', borderRadius: '12px', border: '1px solid rgb(224,226,232)', background: 'white', color: 'rgb(40,44,52)', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+                  Ranger en blocs (2 paysages + 6 portraits)
+                </button>
+                <span style={{ color: 'rgb(107,114,128)', fontSize: '13px' }}>Compression et SEO automatiques. Glisse les photos pour les réordonner.</span>
+              </div>
+
+              {/* Photos grid */}
+              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+                <SortableContext items={album.photos.map((p) => p.id)} strategy={rectSortingStrategy}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 180px), 1fr))', gap: '14px', alignItems: 'start' }}>
+                    {album.photos.map((photo) => (
+                      <PhotoCard
+                        key={photo.id}
+                        photo={photo}
+                        isCover={album.cover === photo.src}
+                        onChange={(next) => update((a) => { a.photos = a.photos.map((p) => (p.id === next.id ? next : p)) })}
+                        onDelete={() => update((a) => { a.photos = a.photos.filter((p) => p.id !== photo.id) })}
+                        onSetCover={() => update((a) => { a.cover = photo.src; a.coverAlt = photo.alt; a.coverPath = photo.path; a.coverOriginal = photo.original || photo.src; a.coverCrop = undefined; setMsg('Cover définie ✓') })}
+                        onCrop={() => setCropTarget({ kind: 'photo', id: photo.id })}
+                      />
+                    ))}
+                  </div>
+                </SortableContext>
+              </DndContext>
+
+              {album.photos.length === 0 && (
+                <p style={{ color: 'rgb(107,114,128)', marginTop: '8px' }}>Aucune photo. Ajoute tes premières photos ci-dessus.</p>
+              )}
+            </div>
           </>
         )}
       </main>
