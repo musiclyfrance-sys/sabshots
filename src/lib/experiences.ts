@@ -222,7 +222,7 @@ export const EXPERIENCES: Experience[] = [
       },
       {
         "question": "How soon will I get my edited photos?",
-        "answer": "Most galleries are delivered the same day, and it can take a little longer depending on the session. After more than ten years of Paris photography, I have a streamlined editing process, so you can post your favorites while you are still traveling instead of waiting weeks for your gallery."
+        "answer": "You receive all the photos from your session the same day, so you can post your favorites while you are still traveling. If you add professional editing, the edited photos follow within the next 24 hours."
       }
     ]
   },

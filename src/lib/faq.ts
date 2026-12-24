@@ -125,7 +125,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         question: "Do delivery times depend on the type of session?",
-        answer: "Delivery times depend on the kind of session you book. Eiffel Tower galleries arrive the same day, Instagram sessions are ready in about three days, and wedding galleries take about one week. For events, we settle the delivery date together when you book.",
+        answer: "For a photoshoot, all your photos arrive the same day, wherever we meet in Paris. Wedding galleries take about one week. For events, we settle the delivery date together when you book.",
       },
     ],
   },

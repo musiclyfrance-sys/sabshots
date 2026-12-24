@@ -13,10 +13,23 @@ export const INDEXNOW_HOST = 'www.sabshots.com'
 export const INDEXNOW_KEY = 'd11bb203093a37cba5a3b82f099c91c2'
 export const INDEXNOW_PENDING_KEY = 'indexnow/pending.json'
 
-// Several doors to the same protocol: a submission to any of them reaches all the
-// engines. The shared exit addresses of Cloudflare Workers are sometimes rate
-// limited (429) by one door, so the next one is tried in that case.
-const ENDPOINTS = ['https://api.indexnow.org/indexnow', 'https://www.bing.com/indexnow']
+// Doors of the protocol, in the order they are tried. An engine passes the pages it
+// accepts on to all the others: on 2026-12-24, Bing crawled pages sent to Seznam,
+// Amazon and Naver about 20 seconds later. Microsoft's own two doors come last: all
+// Cloudflare Workers look like a single client to them, and that client is over the
+// limit around the clock (429).
+const ENDPOINTS = [
+  'https://search.seznam.cz/indexnow',
+  'https://indexnow.amazonbot.amazon/indexnow',
+  'https://searchadvisor.naver.com/indexnow',
+  'https://yandex.com/indexnow',
+  'https://indexnow.yep.com/indexnow',
+  'https://www.bing.com/indexnow',
+  'https://api.indexnow.org/indexnow',
+]
+// One acceptance is enough for the protocol. A second one, from another engine, keeps
+// Bing informed even if the first silently stops passing pages on.
+const WANTED = 2
 // A page is announced once it has not changed for this long.
 const SETTLE_MS = 10 * 60 * 1000
 // A page that could not be announced for this long is dropped from the list (the
@@ -43,7 +56,10 @@ interface DataBucket {
     options?: { httpMetadata?: { contentType?: string; cacheControl?: string }; onlyIf?: { etagMatches: string } }
   ): Promise<unknown | null>
 }
-type Send = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{ status: number }>
+type Send = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body: string; redirect: 'manual'; signal?: AbortSignal }
+) => Promise<{ status: number; body?: { cancel(): Promise<void> } | null }>
 
 export function isPublicUrl(url: string): boolean {
   return PUBLIC_URL.test(url)
@@ -88,7 +104,7 @@ export async function flushIndexNow(
     const due = Object.keys(pending).filter((url) => age(pending[url]) >= SETTLE_MS)
     if (due.length === 0) return 0
 
-    let status = 0
+    let acceptances = 0
     const body = JSON.stringify({
       host: INDEXNOW_HOST,
       key: INDEXNOW_KEY,
@@ -96,23 +112,29 @@ export async function flushIndexNow(
       urlList: due,
     })
     for (const endpoint of ENDPOINTS) {
+      let status = 0
       try {
         const response = await send(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json; charset=utf-8' },
           body,
+          // A redirect (captcha page, moved address) must not pass for an acceptance.
+          redirect: 'manual',
           signal: AbortSignal.timeout(10_000),
         })
         status = response.status
+        // Only the status matters: let go of the rest of the answer.
+        response.body?.cancel().catch(() => {})
       } catch (e) {
-        status = 0
         console.warn('indexnow: not sent via', new URL(endpoint).host + ',', (e as Error).message)
       }
       console.log(`indexnow: status ${status} at ${new URL(endpoint).host} for ${due.length} page(s)`)
       // 200: received. 202: received, the key is being checked (first use).
-      if (status === 200 || status === 202) break
+      if (status === 200 || status === 202) acceptances++
+      if (acceptances === WANTED) break
     }
-    const accepted = status === 200 || status === 202
+    const accepted = acceptances > 0
+    if (!accepted) console.warn(`indexnow: refused by every engine, ${due.length} page(s) not announced`)
 
     // Accepted pages leave the list. Refused ones stay for the next hour, unless
     // they have been waiting for too long.
