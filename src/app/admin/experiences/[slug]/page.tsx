@@ -16,7 +16,7 @@ import { useLeaveGuard } from '@/components/admin/useLeaveGuard'
 import { uploadImage, bakeCrop } from '@/components/admin/upload-image'
 import { getExperience, type Experience } from '@/lib/experiences'
 import { fallbackCover, faqTitle, mergeExperience, photoshootSubject, writtenCoverAlt } from '@/lib/experience-merge'
-import type { CmsAlbum, CmsContent, CmsExperienceOverride, CmsPhoto } from '@/lib/cms/types'
+import type { CmsAlbum, CmsExperienceOverride, CmsPhoto } from '@/lib/cms/types'
 
 const TEXT_KEYS = [
   'name', 'cardTagline', 'h1', 'heroSubtitle', 'badge', 'galleryH2', 'gallerySubtitle',
@@ -144,15 +144,15 @@ export default function ExperienceEditor() {
   const msgTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const stored = slug ? content?.experiences?.[slug] : undefined
   const uploading = coverBusy || galleryBusy
-  useLeaveGuard(dirty || uploading, () => { if (dirty && slug) heldChanges.set(slug, { base: stored, override }) })
+  useLeaveGuard(dirty || saving || uploading, () => { if ((dirty || saving) && slug) heldChanges.set(slug, { base: stored, override }) })
 
-  // Editable copy of the stored settings, resynchronized during render when the
-  // document changes (initial load, then after each save).
-  const [synced, setSynced] = useState<CmsContent | null>(null)
-  if (content && slug && synced !== content) {
-    const held = synced ? undefined : heldChanges.get(slug)
+  // Editable copy of the stored settings, filled during render on the first load only: a
+  // save must not take back what arrived since the click.
+  const [synced, setSynced] = useState(false)
+  if (content && slug && !synced) {
+    const held = heldChanges.get(slug)
     const found = held && same(held.base, stored) ? held.override : undefined
-    setSynced(content)
+    setSynced(true)
     setOverride(found ?? structuredClone(stored ?? {}))
     if (found) setDirty(true)
   }
@@ -184,9 +184,8 @@ export default function ExperienceEditor() {
         ? { src: photos[0].original || photos[0].src, crop: photos[0].wide ? photos[0].crop : undefined }
         : null
 
-  // The page cannot be touched during a save, and a change landing then is ignored.
+  // Also called by a photo that lands during a save: it then waits for the next one.
   function update(mut: (o: CmsExperienceOverride) => void) {
-    if (saving) return
     setOverride((prev) => {
       const next = structuredClone(prev)
       mut(next)
@@ -256,8 +255,12 @@ export default function ExperienceEditor() {
     const cleaned = cleanOverride({ ...override, cardImageAlt, cardImageAltFor: inheritedCover?.picture }, seed)
     if (cleaned) experiences[slug] = cleaned
     else delete experiences[slug]
+    // Clean from the click on, so a photo that lands during the save still counts as unsaved.
+    setOverride(cleaned ?? {})
+    setDirty(false)
     const ok = await save({ ...content, experiences: Object.keys(experiences).length > 0 ? experiences : undefined })
-    if (ok) { setDirty(false); flash('Enregistré ✓') }
+    if (ok) flash('Enregistré ✓')
+    else setDirty(true)
   }
 
   // Text field: shows the current text, or in grey the one used while it is empty.
@@ -333,7 +336,7 @@ export default function ExperienceEditor() {
               </div>
             </div>
 
-            {/* Nothing can be touched during a save: its result replaces the local copy. */}
+            {/* The page cannot be touched during a save. */}
             <div inert={saving}>
               {draftNotice && (
                 <p style={{ background: 'rgb(254,243,199)', color: 'rgb(92,55,3)', borderRadius: '14px', padding: '12px 16px', fontSize: '14px', margin: '0 0 16px' }}>{draftNotice}</p>
