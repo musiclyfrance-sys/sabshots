@@ -65,7 +65,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     articleSection: post.tag,
     wordCount: articleWords,
     ...(post.keyword ? { keywords: post.keyword } : {}),
-    ...(post.updatedAt ? { datePublished: post.updatedAt, dateModified: post.updatedAt } : {}),
+    ...(post.updatedAt ? { datePublished: post.publishedAt ?? post.updatedAt, dateModified: post.updatedAt } : {}),
   }
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',

@@ -54,6 +54,7 @@ export interface CmsBlogPost {
   metaDescription?: string
   keyword?: string
   updatedAt?: string
+  publishedAt?: string // first publication, kept when a later update moves updatedAt
   draft?: boolean
 }
 
