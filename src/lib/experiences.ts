@@ -26,6 +26,7 @@ export interface ExperiencePhoto {
 
 export interface Experience {
   slug: string
+  updatedAt?: string // day its texts last changed (YYYY-MM-DD), told to search engines in the sitemap
   name: string
   cardTagline: string
   badge: string
@@ -52,6 +53,7 @@ export interface Experience {
 export const EXPERIENCES: Experience[] = [
   {
     "slug": "eiffel-tower-photographer",
+    "updatedAt": "2026-12-22",
     "name": "Eiffel Tower",
     "cardTagline": "Trocadero, Bir-Hakeim, and the classic postcard frames.",
     "badge": "Eiffel Tower Sessions",
@@ -131,6 +133,7 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "louvre-photoshoot",
+    "updatedAt": "2026-12-24",
     "name": "The Louvre",
     "cardTagline": "The pyramid, the Cour Carree, and golden reflections.",
     "badge": "Louvre Photoshoot",
@@ -228,6 +231,7 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "arc-de-triomphe-photoshoot",
+    "updatedAt": "2026-12-12",
     "name": "Arc de Triomphe",
     "cardTagline": "The Etoile, the Champs-Elysees, and monumental frames.",
     "badge": "Arc de Triomphe Sessions",
@@ -321,6 +325,7 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "montmartre-photographer",
+    "updatedAt": "2026-12-22",
     "name": "Montmartre",
     "cardTagline": "Cobbled lanes, staircases, and the village charm.",
     "badge": "Montmartre Sessions",
@@ -414,6 +419,7 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "sacre-coeur-photoshoot",
+    "updatedAt": "2026-12-22",
     "name": "Sacré-Cœur",
     "cardTagline": "The grand steps, all of Paris below.",
     "badge": "Sacré-Cœur Sessions",
@@ -507,6 +513,7 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "le-marais-photoshoot",
+    "updatedAt": "2026-12-22",
     "name": "Le Marais",
     "cardTagline": "Hidden courtyards, ancient doors, and Place des Vosges.",
     "badge": "Le Marais Sessions",
@@ -600,6 +607,7 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "instagram-photographer-paris",
+    "updatedAt": "2026-12-24",
     "name": "Instagram Friendly",
     "cardTagline": "Feed-ready photos at the city's most aesthetic spots.",
     "badge": "Creator Sessions",
@@ -679,6 +687,7 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "couple-photoshoot-paris",
+    "updatedAt": "2026-12-22",
     "name": "Couples",
     "cardTagline": "Honeymoons, anniversaries, and love stories across Paris.",
     "badge": "Couple Sessions",
@@ -762,6 +771,7 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "family-photoshoot-paris",
+    "updatedAt": "2026-12-22",
     "name": "Families",
     "cardTagline": "Short walks, playful kids, and portraits for every generation.",
     "badge": "Family Sessions",
@@ -845,12 +855,13 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "surprise-proposal-paris",
-    "name": "Surprise Proposals",
-    "cardTagline": "The kneel, the yes, and the tears, captured in secret.",
+    "updatedAt": "2026-12-26",
+    "name": "Proposals",
+    "cardTagline": "As a surprise, or during a normal photoshoot.",
     "badge": "Proposal Sessions",
-    "h1": "Paris Photographer for Surprise Proposals",
-    "titleTag": "Surprise Proposal Photographer in Paris",
-    "keyword": "surprise proposal in Paris",
+    "h1": "Paris Proposal Photographer",
+    "titleTag": "Paris Proposal Photographer at the Eiffel Tower",
+    "keyword": "Paris proposal photographer",
     "secondaryCta": {
       "href": "/portfolio/proposals",
       "label": "See real proposals"
@@ -866,72 +877,90 @@ export const EXPERIENCES: Experience[] = [
         "label": "How to propose guide"
       }
     ],
-    "ogImage": "/assets/paris-proposal-photoshoot-03.jpg",
-    "metaDescription": "Plan a surprise proposal in Paris with a hidden photographer who blends in like a tourist, captures the yes, and delivers all your photos the same day.",
-    "heroSubtitle": "I hide in plain sight, plan every detail with you on WhatsApp, and capture the moment your partner never saw coming.",
-    "introH2": "How I Photograph a Surprise Proposal in Paris",
+    "ogImage": "/assets/paris-proposal-photographer.jpg",
+    "metaDescription": "Plan your proposal with Yassir, a Paris proposal photographer. Make it a surprise or propose during a normal photoshoot. All your photos arrive the same day.",
+    "heroSubtitle": "Your proposal can be a surprise, or part of a normal photoshoot. Either way, you get all the photos the same day.",
+    "introH2": "Meet the Photographer for Your Paris Proposal",
     "introParagraphs": [
-      "Pulling off a surprise proposal in Paris comes down to one thing: your partner cannot suspect a photographer is there. That is exactly what a surprise proposal photographer in Paris is for, and it has been my specialty for more than ten years. I pose as just another tourist with a camera, standing exactly where we agreed, ready for the second you reach for the ring.",
-      "A surprise proposal in Paris is a planned engagement where a hidden photographer documents the moment without the partner knowing. Everything is arranged in advance: the exact spot, the time, where the photographer stands, and a discreet signal. The result is candid photos of the kneel, the reaction, and the ring."
+      "Hey, I'm Yassir, the Paris proposal photographer behind SabShots. If you want a surprise, I blend in with the tourists until the yes. If you'd rather have a normal couples session, you can propose during the shoot. Tell me on WhatsApp what you have in mind, even if nothing is decided yet.",
+      "You message me directly, and I'm the one who shows up with the camera. I've spent more than ten years photographing people in Paris, and I speak English, French, Arabic, and Spanish. My rating on GetYourGuide is 4.9, with more than 480 reviews across all my sessions. Luis, who proposed near the Eiffel Tower at night, wrote about me on Google: \"he was super discreet to keep the surprise safe.\""
     ],
-    "spotsH2": "Where Should You Propose in Paris?",
+    "spotsH2": "Not Sure Where to Propose in Paris?",
     "spots": [
       {
         "title": "Trocadero Esplanade",
-        "text": "The grand stage facing the Eiffel Tower, the classic knee-drop frame."
+        "text": "This is the classic Eiffel Tower proposal, on a high, wide terrace with the whole tower straight ahead. Once it's dark, the tower sparkles for five minutes at the start of every hour."
       },
       {
-        "title": "The Seine Quays",
-        "text": "Water, stone and the tower behind you, intimate and calm for the question."
+        "title": "Avenue de New York",
+        "text": "You're right across the Seine from the tower, closer than at Trocadero, and you see it at an angle. The spot is at street level, so it's easy to reach."
+      },
+      {
+        "title": "Port Debilly",
+        "text": "Stairs take you down from Avenue de New York to the water, next to the moored boats. You're right by the Seine, with the Eiffel Tower on the other side."
       },
       {
         "title": "Pont de Bir-Hakeim",
-        "text": "Architectural drama and privacy in the same frame."
+        "text": "This bridge has two levels. The metro runs above you, which gives you a roof if it rains. You also get long rows of columns, with the Eiffel Tower to one side."
       },
       {
-        "title": "A Candlelit Setup",
-        "text": "Roses, candles and a styled tablescape facing the Eiffel Tower."
+        "title": "Rue de l'Universite",
+        "text": "You turn the corner, and the Eiffel Tower is right there at the end of a cobbled street. It looks huge from here, and the buildings on both sides frame it in your photos."
       },
       {
-        "title": "Palais-Royal Gardens",
-        "text": "A quieter, elegant choice away from the tourist flow."
-      },
-      {
-        "title": "Montmartre and the Views",
-        "text": "The hilltop option, village charm with all of Paris behind the yes."
+        "title": "Avenue de Camoens",
+        "text": "This short street is a few minutes' walk from Trocadero. It ends at a stone railing above a staircase, with the Eiffel Tower rising between the buildings."
       }
     ],
-    "galleryH2": "Real Proposals I Captured in Paris",
-    "gallerySubtitle": "A few of the kneels, gasps, and happy tears I have photographed while pretending to admire the view.",
+    "galleryH2": "Real Proposals I Photographed in Paris",
+    "gallerySubtitle": "You'll see the question, the first reaction, and a few photos taken after the yes.",
+    "faqH2": "Proposal Photoshoot Questions",
     "faq": [
       {
-        "question": "Where does the photographer hide during a proposal in Paris?",
-        "answer": "I arrive early, scout my position, and shoot like a tourist taking street photos. Your partner never notices me until you are down on one knee, and by then the real frames are already taken."
+        "question": "Can I propose during a normal photoshoot?",
+        "answer": "Yes. We do a couples session like any other, and you ask the question whenever you like. If you tell me your plan in advance on WhatsApp, I'll be ready when it happens. You can tell your partner too, or keep it a secret. It's up to you."
       },
       {
-        "question": "How do we plan a surprise proposal in Paris together?",
-        "answer": "Everything happens over WhatsApp: the exact spot, where I stand, and the signal you give when you are ready. You get a clear plan, so the only surprise left is theirs."
+        "question": "Can my proposal be a complete surprise?",
+        "answer": "Yes. I'm in place before you two arrive, taking pictures of Paris like everybody else. If your partner sees me, they see one more tourist with a camera, and this city is full of them. To get your partner to the spot, a walk to see the Eiffel Tower is all the excuse you need."
       },
       {
-        "question": "What happens right after the yes?",
-        "answer": "We continue with a short celebration session while the emotion is real: the ring, the hug, the happy tears. Your full gallery usually follows the same day, ready for the announcement."
+        "question": "I've never been to Paris. Can you help me plan my proposal?",
+        "answer": "Yes, we plan the whole proposal together on WhatsApp, even if you don't know Paris at all. Send me your dates and a few words about the two of you, and I'll suggest spots that could suit you."
       },
       {
-        "question": "What if the weather turns bad?",
-        "answer": "Paris rain is usually light and short, and covered spots like bridges and arcades can save the moment beautifully. We agree on a plan B in advance, so nothing can shake the plan."
+        "question": "Is the Eiffel Tower too crowded for a proposal?",
+        "answer": "No, a proposal facing the Eiffel Tower works even when it's busy, because I know the angles that keep other people out of your photos. The crowd is my problem, not yours. If Trocadero feels like too much, Avenue de New York is another option, closer to the tower."
       },
       {
-        "question": "Can my family and friends secretly watch the proposal?",
-        "answer": "Yes, and it works beautifully. We place them out of sight before you two arrive, I know the angles where they can watch without being spotted, and they stay hidden until the yes. Once the ring is on, they join you, and their reactions become part of the gallery."
+        "question": "How much does a proposal photographer cost in Paris?",
+        "answer": "At SabShots, the price depends on the spot, the time of day, how long you want me there, and the number of people. Instead of a fixed package, I send you a personal quote on WhatsApp within a few hours, before you book anything. All your photos are included. Professional editing and a bouquet of flowers are paid options."
       },
       {
-        "question": "What is the best time of day for a surprise proposal in Paris?",
-        "answer": "There is no single best hour for a proposal, because each one has its own magic, soft morning light, golden sunset or the sparkling tower at night. Crowds are my problem, not yours: I know the angles and spots that stay calm at any hour, so the surprise works whenever you are ready. For a special date like Valentine's Day, write to me on WhatsApp as early as you can so we can lock the spot and the time."
+        "question": "I'm nervous. What do I have to do?",
+        "answer": "Not much. You ask when you feel ready, and I take care of the photos. For a surprise, I show you ahead of time exactly where to stand, and we agree on a simple signal. You can also send me a photo of the two of you to help me recognize you. Being nervous is normal, so take your time."
+      },
+      {
+        "question": "What if it rains on the day of my proposal?",
+        "answer": "Light rain doesn't stop your proposal. We choose a covered plan B in advance, like Pont de Bir-Hakeim, so you already know where to go that day. If it really pours, we simply move everything to another time."
+      },
+      {
+        "question": "What happens after the yes?",
+        "answer": "If you'd like, we can take more photos of the two of you. You don't need to know how to pose. I guide you if you want me to, or I give you space if you don't. Family and friends can be there too, and join you for the photos."
+      },
+      {
+        "question": "When do we get the photos, and are they edited?",
+        "answer": "You get all the photos the same day, in a private online gallery. Professional editing is a paid option, and the edited photos follow within 24 hours. The gallery doesn't appear on Google, and nothing is published unless you both agree."
+      },
+      {
+        "question": "How far in advance should I book a proposal photographer in Paris?",
+        "answer": "Message me as soon as you know your travel dates, and I'll tell you within 24 hours if I'm free. If you're already in Paris and you decide at the last minute, reach out anyway. It's always worth asking."
       }
     ]
   },
   {
     "slug": "wedding-photoshoot-paris",
+    "updatedAt": "2026-12-22",
     "name": "Weddings & Elopements",
     "cardTagline": "Chateau ceremonies, rooftop vows, and day-after shoots.",
     "badge": "Wedding Sessions",
@@ -1011,6 +1040,7 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     "slug": "event-photographer-paris",
+    "updatedAt": "2026-12-22",
     "name": "Nightlife & Events",
     "cardTagline": "Club nights, DJ sets, and parties in their real light.",
     "badge": "Event Coverage",

@@ -38,10 +38,10 @@ const ALBUM_SEO: Record<string, { h1: string; titleTag: string; metaDescription:
       'Book a couple photoshoot in Paris with SabShots, from the Eiffel Tower at sunrise to quiet cobbled streets, for natural photos of you two in the city of love.',
   },
   proposals: {
-    h1: 'Paris Proposal Photographer',
-    titleTag: 'Paris Proposal Photographer, Surprise Proposals',
+    h1: 'Paris Proposal Photos',
+    titleTag: 'Paris Proposal Photos of Real Couples',
     metaDescription:
-      'Plan a surprise proposal in Paris with SabShots: a discreet proposal photographer at the Trocadero or by the Seine, capturing the exact moment they say yes.',
+      'See real Paris proposal photos by Yassir, from Trocadero to the quays of the Seine, by day and at night: the open ring box, then the first reaction.',
   },
   families: {
     h1: 'Family Photoshoot in Paris',
@@ -70,7 +70,7 @@ const ALBUM_EXPERIENCE: Record<string, { href: string; label: string }> = {
   'instagrammable-paris': { href: '/experiences/instagram-photographer-paris', label: 'Instagram photoshoot' },
   'street-photography': { href: '/experiences/le-marais-photoshoot', label: 'Le Marais photoshoot' },
   couples: { href: '/experiences/eiffel-tower-photographer', label: 'Eiffel Tower photoshoot' },
-  proposals: { href: '/experiences/surprise-proposal-paris', label: 'Surprise proposal in Paris' },
+  proposals: { href: '/experiences/surprise-proposal-paris', label: 'Paris proposal photographer' },
   families: { href: '/experiences/eiffel-tower-photographer', label: 'Eiffel Tower photoshoot' },
   weddings: { href: '/experiences/wedding-photoshoot-paris', label: 'Wedding photoshoot in Paris' },
   nightclubs: { href: '/experiences/event-photographer-paris', label: 'Event photographer in Paris' },

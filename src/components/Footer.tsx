@@ -206,7 +206,7 @@ export default function Footer() {
                         display: 'block',
                       }}
                     >
-                      Informations
+                      Information
                     </span>
                   </div>
                   <div style={{ padding: '8px 6px' }}>

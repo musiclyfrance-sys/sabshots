@@ -28,7 +28,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'Do you photograph couples and proposals?',
-    answer: 'Yes, I photograph couples, solo travelers, families, and surprise marriage proposals.',
+    answer: 'Yes, I photograph couples, solo travelers, families, and marriage proposals.',
   },
   {
     question: 'Do you speak my language?',

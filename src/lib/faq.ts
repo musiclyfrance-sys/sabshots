@@ -142,7 +142,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         question: "Do you photograph couples and proposals?",
-        answer: "Yes, I photograph couples, solo travelers, families, and surprise marriage proposals.",
+        answer: "Yes, I photograph couples, solo travelers, families, and marriage proposals.",
       },
       {
         question: "Who is the photographer behind SabShots?",

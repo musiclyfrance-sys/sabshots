@@ -10,7 +10,7 @@ import { getEffectiveExperiences, getExperienceOverride, getGalleryAlbum, resolv
 export const metadata = {
   title: 'SabShots | Paris Photoshoot Experiences, Spots and Themes',
   description:
-    'Explore Paris photoshoot experiences with SabShots: the Eiffel Tower, the Louvre, the Arc de Triomphe, Montmartre, surprise proposals, weddings and nights out.',
+    'Explore Paris photoshoot experiences with SabShots: the Eiffel Tower, the Louvre, the Arc de Triomphe, Montmartre, proposals, weddings and nights out.',
   alternates: { canonical: '/experiences' },
   openGraph: {
     type: 'website',
@@ -18,7 +18,7 @@ export const metadata = {
     url: 'https://www.sabshots.com/experiences',
     title: 'SabShots | Paris Photoshoot Experiences, Spots and Themes',
     description:
-      'Explore Paris photoshoot experiences with SabShots: the Eiffel Tower, the Louvre, the Arc de Triomphe, Montmartre, surprise proposals, weddings and nights out.',
+      'Explore Paris photoshoot experiences with SabShots: the Eiffel Tower, the Louvre, the Arc de Triomphe, Montmartre, proposals, weddings and nights out.',
     images: ['/seo/og-image.jpg'],
   },
 }
@@ -103,7 +103,7 @@ export default async function ExperiencesPage() {
           Every great Paris photography session starts with the right setting. As a Paris
           photographer, I shoot each of these experiences week after week: the Eiffel
           Tower, the Louvre, the Arc de Triomphe above the Champs-Elysees, quiet lanes
-          in Montmartre and Le Marais, surprise proposals, weddings, and nights out.
+          in Montmartre and Le Marais, proposals, weddings, and nights out.
           Choose yours below, and I will handle the route and every detail.
         </p>
       </section>

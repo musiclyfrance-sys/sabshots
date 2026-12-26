@@ -33,8 +33,9 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const pageName = (o: CmsExperienceOverride, seed: Experience | undefined) => o.name?.trim() || seed?.name || 'Sans titre'
 
 // The texts of an original page, shown until they are rewritten here. The title of its
-// questions is built from its name.
-const originalTexts = (seed: Experience | undefined, name: string) => seed && { ...seed, faqH2: faqTitle(name) }
+// questions is built from its name, unless the page has its own.
+const originalTexts = (seed: Experience | undefined, name: string) =>
+  seed && { ...seed, faqH2: seed.faqH2 ?? faqTitle(name) }
 
 // Alt text of a photo nobody has described: on its arrival, then at each save while it is empty.
 const plainAlt = (name: string) => `${photoshootSubject(name)} photoshoot in Paris by SabShots`

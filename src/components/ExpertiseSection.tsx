@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
 const SLIDES = [
@@ -14,27 +15,34 @@ const SLIDES = [
   { src: '/assets/paris-help-07.jpg', alt: 'Woman in a black lace gown at night by the illuminated Eiffel Tower in Paris by SabShots' },
 ]
 
-function TagBadge({ label }: { label: string }) {
+const TAG_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'row',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: '8px',
+  height: '30px',
+  padding: '4px 12px',
+  backgroundColor: 'rgb(245, 245, 245)',
+  borderRadius: '26px',
+  color: 'rgb(1, 1, 1)',
+  fontSize: '14px',
+  fontWeight: 300,
+  lineHeight: '22px',
+}
+
+// Same pill with or without an address. With one, it leads to the page it names,
+// and the area that answers to a finger is 44px high around the 30px pill.
+function TagBadge({ label, href }: { label: string; href?: string }) {
+  if (!href) return <div style={TAG_STYLE}>{label}</div>
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: '8px',
-        height: '30px',
-        padding: '4px 12px',
-        backgroundColor: 'rgb(245, 245, 245)',
-        borderRadius: '26px',
-        color: 'rgb(1, 1, 1)',
-        fontSize: '14px',
-        fontWeight: 300,
-        lineHeight: '22px',
-      }}
+    <Link
+      href={href}
+      className="btn-back relative before:absolute before:inset-x-0 before:-inset-y-[7px] before:content-['']"
+      style={TAG_STYLE}
     >
       {label}
-    </div>
+    </Link>
   )
 }
 
@@ -643,9 +651,9 @@ export default function ExpertiseSection() {
                     width: '100%',
                   }}
                 >
-                  <TagBadge label="Couples" />
-                  <TagBadge label="Solo" />
-                  <TagBadge label="Proposals" />
+                  <TagBadge label="Couples" href="/experiences/couple-photoshoot-paris" />
+                  <TagBadge label="Solo" href="/blog/solo-photoshoot-paris" />
+                  <TagBadge label="Proposals" href="/experiences/surprise-proposal-paris" />
                 </div>
               </div>
             </div>

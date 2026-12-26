@@ -81,7 +81,7 @@ export function mergeExperience(
       spotsH2: pick(o?.spotsH2, seed.spotsH2),
       spots: o?.spots ?? seed.spots,
       faq: o?.faq ?? seed.faq,
-      faqH2: pick(o?.faqH2, faqTitle(name)),
+      faqH2: pick(o?.faqH2, seed.faqH2 ?? faqTitle(name)),
       // A custom gallery replaces the album: the page's existing "no album slug,
       // use galleryPhotos" logic then applies unchanged.
       galleryAlbumSlug: customGallery ? undefined : linkedAlbum,
